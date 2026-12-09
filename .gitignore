@@ -13,8 +13,10 @@ wally.lock
 # Toolchain
 sourcemap.json
 
-# Secrets
+# Secrets & local MCP configs
 .env
+.mcp.json
+.claude/settings.local.json
 
 # OS
 .DS_Store

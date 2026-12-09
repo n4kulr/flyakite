@@ -33,7 +33,7 @@ We create **one Roblox Group** (Zatch = Owner, Kaif = Developer) so we share all
 
 - **Roblox Studio MCP (built-in):** Roblox Studio ships its own native MCP server now—just open a place → **Assistant** → `⋯` → **Manage MCP Servers** → turn it on and hit **Quick connect** (works for Claude Code, Antigravity, Cursor, VS Code on both Mac & Windows).
   - *Rule:* Never let Studio MCP edit Rojo-managed code (`Server/`, `Shared/`, `Client/`). Use it for inspecting the scene, tweaking `Workspace`/`Lighting`/`SoundService`, and running playtests!
-- **Rokit + Rojo (`rokit install`):** Gives Mac and Windows the exact same versions of `rojo`, `stylua`, `selene`, and `wally`. Always keep `.gitattributes` LF line endings and **never use symlinks** (breaks Windows).
+- **Rokit + Rojo (`rokit install` then `rojo plugin install`):** Gives Mac and Windows the exact same versions of `rojo`, `stylua`, `selene`, `wally`, `blink`, `lune`, and `luau-lsp`, plus the exact matching Rojo Studio plugin. Always keep `.gitattributes` LF line endings and **never use symlinks** (breaks Windows).
 - **Sculta 3D (`npx -y sculta-3d`):** Zatch-only. Fast Rust/WASM 3D engine that turns clean text scripts into watertight `.glb` creatures/props + 4-view PNG previews in milliseconds.
 - **Discord Doc Sync (`node scripts/sync-discord-docs.mjs`):** Zatch runs this whenever we update `docs/discord/*.md` to refresh these channels cleanly. `.mcp.json` and `.env` are gitignored so secrets never leak to GitHub.
 

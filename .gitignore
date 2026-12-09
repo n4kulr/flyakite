@@ -4,11 +4,10 @@
 *.rbxl.lock
 *.rbxlx.lock
 
-# Wally
+# Wally (commit wally.lock so Mac and Windows resolve identical versions)
 Packages/
 ServerPackages/
 DevPackages/
-wally.lock
 
 # Toolchain
 sourcemap.json

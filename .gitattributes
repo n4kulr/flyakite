@@ -2,10 +2,14 @@
 *.png binary
 *.jpg binary
 *.jpeg binary
+*.webp binary
 *.glb binary
 *.fbx binary
+*.blend binary
 *.rbxl binary
 *.rbxm binary
 *.ogg binary
 *.mp3 binary
 *.wav binary
+*.ttf binary
+*.otf binary

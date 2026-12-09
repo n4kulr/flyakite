@@ -1,0 +1,4 @@
+src/shared/Generated/**
+Packages/**
+ServerPackages/**
+DevPackages/**

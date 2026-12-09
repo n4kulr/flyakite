@@ -1,6 +1,6 @@
 # Roblox Studio & Engine Engineering Guide (Late-2026 Verified)
 
-Consolidated technical reference for **Kite Game** (`docs/plan/GAMEPLAN.md` v4.3 — Zatch on macOS + Kaif on Windows, Rojo 7 + Rokit + Wally + Blink + Sculta + Roblox Studio MCP). Every API, property, enum, and tool path below was verified directly against `create.roblox.com` (`2026-12-09`), `MadStudioRoblox/ProfileStore` (`v1.0.3`), `1Axen/Blink` (`v0.18.9`), and `wrong-nebula/sculta` (`v0.4.6`).
+Consolidated technical reference for **Kite Game** (`docs/GAME-PLAN.md` v4.3 — Zatch on macOS + Kaif on Windows, Rojo 7 + Rokit + Wally + Blink + Sculta + Roblox Studio MCP). Every API, property, enum, and tool path below was verified directly against `create.roblox.com` (`2026-12-09`), `MadStudioRoblox/ProfileStore` (`v1.0.3`), `1Axen/Blink` (`v0.18.9`), and `wrong-nebula/sculta` (`v0.4.6`).
 
 ---
 
@@ -205,7 +205,7 @@ Sculta automatically converts Z-up → glTF Y-up `(x, z, -y)`, flips UV V, prese
 - **Passes:** On join, `task.spawn` all 6 `UserOwnsGamePassAsync(userId, passId)` checks concurrently (engine auto-batches). Listen to `PromptGamePassPurchaseFinished` **on Server ONLY** for grants. Never permanently save pass ownership into `ProfileStore` (keeps compatibility with refunds & Dec 2026 Pass Free Trials; keep Free Trials OFF at launch, or check `GetPassOwnershipAsync(player, passId).Owned`).
 - **Developer Products & `ProcessReceipt`:**
   - Assign **`MarketplaceService.ProcessReceipt` ONCE** globally on the server (stick with `ProcessReceipt` over `BindReceiptHandler` because `ProcessReceipt` exposes `receiptInfo.ProductPurchaseChannel`, needed for `Enum.ProductPurchaseChannel.AdReward`).
-  - **Idempotent `ProfileStore` pattern:** Store a rolling 100-entry `profile.Data.PurchaseIdCache`. On receipt: verify `profile:IsActive()` + compliance gates (`PolicyService`, `!hasStarterPack`) → if `PurchaseId` not in cache, `pcall(grant)` and append → call `profile:Save()` and yield on `profile.OnAfterSave:Wait()` until `PurchaseId` appears in **`profile.LastSavedData.PurchaseIdCache`** → ONLY THEN return `Enum.ProductPurchaseDecision.PurchaseGranted` (else `NotProcessedYet`).
+  - **Idempotent `ProfileStore` pattern:** Store a rolling 100-entry `profile.Data.purchaseIdCache`. On receipt: verify `profile:IsActive()` + compliance gates (`PolicyService`, `!hasStarterPack`) → if `PurchaseId` not in cache, `pcall(grant)` and append → call `profile:Save()` and yield on `profile.OnAfterSave:Wait()` until `PurchaseId` appears in **`profile.LastSavedData.purchaseIdCache`** → ONLY THEN return `Enum.ProductPurchaseDecision.PurchaseGranted` (else `NotProcessedYet`).
 - **Dynamic & Regional Pricing:**
   - Call **`MarketplaceService:GetProductInfoAsync(id, Enum.InfoType.GamePass | Enum.InfoType.Product)`** *(note: singular `GamePass`! `GetProductInfo` is deprecated)* **strictly on the CLIENT** for UI price labels — server calls lack local player context and return global base prices instead of Regional Pricing / Price Optimization / Roblox Plus discounts! Display `info.PriceInRobux`.
   - **Verified Anti-Arbitrage API (Week-1 Gifting):** `MarketplaceService:GetUsersPriceLevelsAsync(userIds: { number })` returns `{ { UserId: number, PriceLevel: number } }` (`1..1000`, `1000` = global price). Never cache across sessions; require `senderPriceLevel >= recipientPriceLevel`.

@@ -1,8 +1,13 @@
 [package]
-name = "you/kite-fight"
+name = "n4kulr/flyakite"
 version = "0.1.0"
 registry = "https://github.com/UpliftGames/wally-index"
 realm = "shared"
+
+# Day 3 note: when uncommenting dependencies below, also:
+# 1. Run `wally install` and commit the generated `wally.lock`
+# 2. Add `Packages` (under ReplicatedStorage) and `ServerPackages` (under ServerScriptService) to `default.project.json`
+# 3. Add `wally install` to `.github/workflows/ci.yml`
 
 [dependencies]
 # Promise = "evaera/promise@4"

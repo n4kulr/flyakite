@@ -3,7 +3,7 @@
 > 💰 Creator Rewards alone caps near **0.4–0.7 net Earned R$/DAU/day** `[est]`. Stacking direct sales, contextual rooftop offers, repeat consumables, and ads on the same player base lifts total earnings to **2.5–5.0 net Earned R$/DAU/day** (~4×–7× more) **without** reducing Creator Rewards—and boosts Recommended-For-You (RFY) distribution via `Spend days per user` and `Robux spent per user`.
 
 For the full launch store SKU table, prices, contents, and exact offer moments, see [GAME-PLAN.md](GAME-PLAN.md).
-**Tags:** Official Roblox rules are unmarked (verified Dec 2026) · `[est]` = projection/benchmark · `[verify API]` = API name not yet checked against Roblox docs; confirm before coding.
+**Tags:** Official Roblox rules are unmarked (verified Dec 2026) · `[est]` = projection/benchmark.
 
 ---
 
@@ -44,7 +44,7 @@ Modeled conservatively at `$0.0038 / Earned R$` DevEx (`DAU = Avg CCU × 1440 / 
 4. **Break the ice at ~3:00 with the 49 R$ Starter Pack** (true server-enforced 24 h window from `firstJoinTime`). Moving a player from 0 R$ to their first purchase unlocks repeat spend.
 5. **Price to mobile wallet breakpoints + charm pricing:** `400 R$` = $4.99 mobile (500 web); `800 R$` = $9.99 mobile (1,000 web). End prices in `9` (`19, 29, 49, 79, 99, 129, 149, 199, 299, 349, 449, 799`). `Pro Sky Bundle (349)` + `Starter Pack (49)` = 398 R$ (fits one 400 R$ pack).
 6. **Fetch every displayed price dynamically via `MarketplaceService:GetProductInfoAsync`.** Hard-coded prices break Regional Pricing and disqualify Price Optimization. Verify with Creator Hub's Dynamic Price Check.
-7. **Keep Managed Regional Pricing ON** (auto-discounts 30%–100% of base price; never above base). For Week-1 Pass Gifting, call `MarketplaceService:GetUsersPriceLevelsAsync` `[verify API]` per session (do not cache across sessions) and require `senderPriceLevel >= recipientPriceLevel` to block regional arbitrage.
+7. **Keep Managed Regional Pricing ON** (auto-discounts 30%–100% of base price; never above base). For Week-1 Pass Gifting, call `MarketplaceService:GetUsersPriceLevelsAsync` per session (do not cache across sessions) and require `senderPriceLevel >= recipientPriceLevel` to block regional arbitrage.
 8. **Design for ≥10-min sessions and top-3 daily habit** (Cloud Sea PvP at 6–7 min, revenge loop 7–12 min, capped Rooftop Vault + 7-day streak at login) to win Creator Rewards *and* repeat `Spend days`.
 9. **Turn on Rewarded Video at ≥2,000 MAU** with **"Exclude likely spenders" ON** for `2× Offline Claim` and `Cut Shield` (rooftop-only; optional unique rooftop `5m 2× Cash` ad can keep exclusion OFF).
 10. **Stay 100% policy-clean:** Group Join rewards only (`IsInGroup`, never likes/favorites) · `Kite Storm` 100% deterministic (5 fixed 1.5× Storm Gold, zero RNG) · no fake timers or fake slashed prices · no reward-driven media feeds · no "Free Robux" / clickbait metadata · follow Paid Luck compliance rules below.
@@ -55,7 +55,7 @@ Modeled conservatively at `$0.0038 / Earned R$` DevEx (`DAU = Avg CCU × 1440 / 
 **Pricing tactics:**
 - **Anchoring:** Put `VIP (299)` (and First Saturday's `Pro Sky Bundle 349`) top-left of Shop so `149 R$` passes and `49 R$` Starter Pack look low-risk.
 - **Decoy pricing (First Saturday dynamic Cash Packs):** `S` 29 R$ (`max($1,500, 15m $/s)`) · `M` 79 R$ (`max($6,000, 1h $/s)`, decoy) · `L` 199 R$ (`max($25,000, 4h $/s)`, "MOST POPULAR") · `XL` 449 R$ (`max($90,000, 12h $/s)`, "BEST VALUE"). Only one badge per row.
-- **Segment-aware Shop (`AnalyticsService:GetPlayerSegmentsAsync` `[verify API]`):** Show non-payers `Starter Pack`, `Cut Shield`, `+4 Pen Slots`, `2× Cash` first; show payers `VIP`, `Kite Storm`, and (Week 1+) `Pro Sky Bundle`, `Cash Pack L/XL`, and Gifting first.
+- **Segment-aware Shop (`AnalyticsService:GetPlayerSegmentsAsync`):** Show non-payers `Starter Pack`, `Cut Shield`, `+4 Pen Slots`, `2× Cash` first; show payers `VIP`, `Kite Storm`, and (Week 1+) `Pro Sky Bundle`, `Cash Pack L/XL`, and Gifting first.
 
 **Offer timeline (aligned to launch vs. First Saturday scope):**
 - **0:00–3:00:** Zero offers.

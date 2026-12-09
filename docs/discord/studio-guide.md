@@ -11,7 +11,7 @@ Think of Roblox Studio's Explorer as two sides: **Server-only (safe from exploit
 - **`ServerScriptService`** *(Server-only, Rojo-owned)* — All real game logic: catching, Pech duels, cash/economy, `ProfileStore` saving, `ProcessReceipt` purchases, codes. Exploiters can never see inside here.
 - **`ServerStorage`** *(Server-only, Studio-owned)* — Unlaunched maps, future event props, server-only templates.
 - **`ReplicatedStorage`** *(Public to all clients, Hybrid)*
-  - `Shared/` + `Packages/` (**Rojo**) — Shared `Types`, `Config`, Blink networking, shared utilities. Never put secrets here.
+  - `Shared/` (**Rojo**) — Shared `Types`, `Config`, Blink networking, shared utilities *(plus `Packages/` on Day 3 when Wally deps land)*. Never put secrets here.
   - `Assets/` (**Studio**) — Our 12 Sculta creatures, shared kite mesh, VFX, skyboxes.
 - **`Workspace`** *(Public, Studio-owned)* — The sunset rooftop map, pens, vaults, `Terrain`/`Clouds`, and each player's local `CurrentCamera`.
   - *Important altitude trick:* Roblox streams out server parts beyond ~1024 studs, but our kites climb to 1600–2600+ studs! So we **render kites, strings, and sky creatures on the client** (from fast 15 Hz server updates)—client-created objects never stream out and feel buttery smooth at 60 FPS!

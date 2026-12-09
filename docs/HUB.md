@@ -6,7 +6,7 @@
 
 ## Docs
 - [SETUP.md](SETUP.md) — Mac (Zatch) & Windows (Kaif) onboarding, Rojo + Studio MCP, Sculta, Discord sync.
-- [GAME-PLAN.md](GAME-PLAN.md) — Spec, economy, Pech PvP, store, tech stack, art, schedule (source: `docs/plan/GAMEPLAN.md`).
+- [GAME-PLAN.md](GAME-PLAN.md) — Canonical v4.3 spec: economy, Pech PvP, store, tech stack, art, schedule.
 - [MONETIZATION.md](MONETIZATION.md) — Revenue streams, 10 rules, offer timeline, policy, dashboards, price testing.
 - [ROBLOX-STUDIO-GUIDE.md](reference/ROBLOX-STUDIO-GUIDE.md) — Late-2026 Roblox Studio Explorer, MCP + Rojo rules, Sculta `.glb` pipeline, APIs.
 - [ARCHIVE.md](ARCHIVE.md) — Planning history, decision rationale, changelog, repo links.

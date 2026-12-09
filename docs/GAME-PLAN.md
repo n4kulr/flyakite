@@ -1,6 +1,6 @@
 # Game Plan
 
-Repo source of truth: `docs/plan/GAMEPLAN.md`.
+Canonical game spec (v4.3). Frozen peer-review snapshot: `docs/plan/GAMEPLAN.md`.
 **Tags:** `[tune]` = tune from playtests and analytics · `[est]` = estimate without an official source.
 
 ## 0. Pitch, positioning & pillars

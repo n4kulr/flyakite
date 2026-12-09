@@ -1,4 +1,5 @@
 std = "roblox"
+exclude = ["src/shared/Generated/*"]
 
 [lints]
 global_usage = "deny"

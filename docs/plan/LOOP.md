@@ -1,3 +1,5 @@
+> **Loop closed (2026-12-09):** The `src/` freeze below is **lifted**. Active project & Neon ↔ Opus 5.5 peer-review rules now live in [../../AGENTS.md](../../AGENTS.md).
+
 # Kite Fight game-plan loop (protocol + state)
 
 This folder holds a game plan that two AI agents write together, reviewing each other as peers:
@@ -16,7 +18,7 @@ Write one complete, opinionated game plan for Kite Fight in `GAMEPLAN.md`. The u
 
 It must also cover monetization, levels/progression, the UI workflow, a modelling tech stack, an animation tech stack, the art pipeline, team split, and a build schedule.
 
-Context: `../HANDOFF.md` (research, chosen idea, 7-day plan), `../../src/shared/Types.luau`.
+Context: `legacy/HANDOFF.md` (research, chosen idea, 7-day plan), `../../src/shared/Types.luau`.
 
 ## Roles
 - **Neon owns all web research** (Google search). Every factual claim about the market, tools or prices should cite a URL and its date. Research goes in `research/R<n>-neon.md`.

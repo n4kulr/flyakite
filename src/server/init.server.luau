@@ -1,5 +1,5 @@
 --!strict
--- kite-fight server entry point. Two-phase bootstrap: init() all systems,
+-- flyakite server entry point. Two-phase bootstrap: init() all systems,
 -- then start() all systems in deterministic order.
 
 local Systems = script:FindFirstChild("Systems")
@@ -37,7 +37,7 @@ end)
 
 local loaded: { any } = {}
 for _, mod in modules do
-	table.insert(loaded, require(mod))
+	table.insert(loaded, (require :: any)(mod))
 end
 
 for _, system in loaded do
@@ -52,4 +52,4 @@ for _, system in loaded do
 	end
 end
 
-print("[kite-fight] server started")
+print("[flyakite] server started")

@@ -13,9 +13,13 @@ Roblox game built with [Rojo](https://rojo.space) and [Sculta](https://github.co
 
 ## Development
 
-1. Install the toolchain: `rokit install`
+1. Install the toolchain & matching Studio plugin:
+   ```sh
+   rokit install
+   rojo plugin install
+   ```
 2. Start syncing: `rojo serve`
-3. In Roblox Studio, connect with the Rojo plugin.
+3. In Roblox Studio, connect with the Rojo plugin (in your personal `USER` place).
 
 ## Structure
 
@@ -25,5 +29,6 @@ Roblox game built with [Rojo](https://rojo.space) and [Sculta](https://github.co
 
 ## Checks
 
-- Format: `stylua src`
+- Format: `stylua --check src`
 - Lint: `selene src`
+- Build: `rojo build -o ci.rbxl`

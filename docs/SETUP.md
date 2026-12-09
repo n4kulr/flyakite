@@ -44,16 +44,15 @@ Install **Rokit** (toolchain manager — reads `rokit.toml` so Mac and Windows r
 Then inside `flyakite/`:
 ```sh
 rokit install
+rojo plugin install
 ```
-This installs `rojo`, `wally`, `selene`, and `stylua` pinned in `rokit.toml`.
-
-**Install the Rojo Studio Plugin:**
-- Install **Rojo 7** plugin inside Roblox Studio (Creator Store) so Studio can connect to `rojo serve`.
+This installs `rojo`, `wally`, `selene`, `stylua`, `blink`, `lune`, and `luau-lsp` pinned in `rokit.toml`, and installs the exact matching Rojo plugin into Roblox Studio (don't install a mismatched version from the Creator Store).
 
 **Local checks before pushing:**
 ```sh
 stylua --check src
 selene src
+rojo build -o ci.rbxl
 ```
 
 ---
@@ -106,7 +105,7 @@ npx -y sculta-3d --version
 claude mcp add --scope user sculta -- npx -y -p sculta-3d sculta-mcp
 ```
 
-**Agent Skill:** Already committed to this repo at `.agents/skills/sculta/SKILL.md` (auto-discovered by Antigravity, Codex, and Cursor; copy to `.claude/skills/sculta/SKILL.md` if you also want Claude Code to auto-load it).
+**Agent Skill:** Already committed to this repo at `.agents/skills/sculta/SKILL.md` (auto-discovered by Antigravity, Codex, and Cursor; `AGENTS.md` / `CLAUDE.md` points Claude Code directly to it—no duplicate copy needed).
 
 ---
 

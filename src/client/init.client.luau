@@ -1,5 +1,5 @@
 --!strict
--- kite-fight client entry point. Two-phase bootstrap: init() all controllers,
+-- flyakite client entry point. Two-phase bootstrap: init() all controllers,
 -- then start() all controllers in deterministic order.
 
 local Controllers = script:FindFirstChild("Controllers")
@@ -37,7 +37,7 @@ end)
 
 local loaded: { any } = {}
 for _, mod in modules do
-	table.insert(loaded, require(mod))
+	table.insert(loaded, (require :: any)(mod))
 end
 
 for _, controller in loaded do
@@ -52,4 +52,4 @@ for _, controller in loaded do
 	end
 end
 
-print("[kite-fight] client started")
+print("[flyakite] client started")

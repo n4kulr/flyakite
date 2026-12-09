@@ -5,19 +5,31 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
       - name: Install toolchain
-        uses: CompeyDev/setup-rokit@v0.1.2
+        uses: CompeyDev/setup-rokit@v0.2.1
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          cache: true
 
       - name: Check formatting
         run: stylua --check src
 
       - name: Lint
         run: selene src
+
+      - name: Build Rojo place
+        run: rojo build -o ci.rbxl
+
+      - name: Type-check Luau
+        run: |
+          rojo sourcemap -o sourcemap.json
+          curl -fsSL https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.70.1/scripts/globalTypes.d.luau -o /tmp/globalTypes.d.luau
+          luau-lsp analyze --definitions=/tmp/globalTypes.d.luau --sourcemap=sourcemap.json src

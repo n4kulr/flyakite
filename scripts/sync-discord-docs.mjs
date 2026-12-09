@@ -364,33 +364,33 @@ async function main() {
 	const docChannels = [
 		{
 			name: "hub-decisions",
-			topic: "Pitch, current status, open decisions, and Zatch/Kaif ownership (source: docs/HUB.md)",
-			file: "docs/HUB.md",
+			topic: "Pitch, current status, open decisions, and Zatch/Kaif ownership (source: docs/discord/hub-decisions.md)",
+			file: "docs/discord/hub-decisions.md",
 		},
 		{
 			name: "setup-guide",
-			topic: "Mac (Zatch) & Windows (Kaif) onboarding: Git, Rokit/Rojo, Studio MCP, Sculta, Discord sync (source: docs/SETUP.md)",
-			file: "docs/SETUP.md",
+			topic: "Plain-English guide to GitHub, Rojo, Team Create, Studio MCP, Sculta & Discord sync (source: docs/discord/setup-guide.md)",
+			file: "docs/discord/setup-guide.md",
 		},
 		{
 			name: "game-plan",
-			topic: "Full v4.3 spec: core loop, economy, Pech PvP, launch store, art, 7-day schedule (source: docs/GAME-PLAN.md)",
-			file: "docs/GAME-PLAN.md",
+			topic: "Human-readable v4.3 game plan: loop, layers, Pech PvP, retention & 7-day schedule (source: docs/discord/game-plan.md)",
+			file: "docs/discord/game-plan.md",
 		},
 		{
 			name: "monetization",
-			topic: "5 revenue streams, 10 rules, offer timeline, PRI policy, weekly dashboards (source: docs/MONETIZATION.md)",
-			file: "docs/MONETIZATION.md",
+			topic: "How sales stack with Creator Rewards, 10 store rules, launch store & live-ops (source: docs/discord/monetization.md)",
+			file: "docs/discord/monetization.md",
 		},
 		{
 			name: "studio-guide",
-			topic: "Late-2026 Roblox Studio Explorer, Studio MCP + Rojo rules, Sculta .glb pipeline, APIs (source: docs/reference/ROBLOX-STUDIO-GUIDE.md)",
-			file: "docs/reference/ROBLOX-STUDIO-GUIDE.md",
+			topic: "Practical Roblox Studio cheat sheet: folders, MCP + Rojo, Sculta .glb, playtesting (source: docs/discord/studio-guide.md)",
+			file: "docs/discord/studio-guide.md",
 		},
 		{
 			name: "archive",
-			topic: "Decision rationale & changelog (source: docs/ARCHIVE.md)",
-			file: "docs/ARCHIVE.md",
+			topic: "Why we made our biggest design calls (source: docs/discord/archive.md)",
+			file: "docs/discord/archive.md",
 		},
 	];
 

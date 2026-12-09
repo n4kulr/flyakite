@@ -1,6 +1,15 @@
-# Kite Fight
+# Kite Game (flyakite)
 
-Roblox game built with [Rojo](https://rojo.space). Design: [docs/DESIGN.md](docs/DESIGN.md).
+Roblox game built with [Rojo](https://rojo.space) and [Sculta](https://github.com/wrong-nebula/sculta).
+
+## Docs
+
+- [Hub & Open Decisions](docs/HUB.md)
+- [Team Setup Guide (Mac & Windows)](docs/SETUP.md)
+- [Game Plan (v4.3)](docs/GAME-PLAN.md)
+- [Monetization Playbook](docs/MONETIZATION.md)
+- [Roblox Studio & Engine Guide](docs/reference/ROBLOX-STUDIO-GUIDE.md)
+- [Archive & Decision Log](docs/ARCHIVE.md)
 
 ## Development
 

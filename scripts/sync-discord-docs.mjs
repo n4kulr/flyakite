@@ -87,11 +87,13 @@ function formatForDiscord(raw) {
 			.join("\n")
 	);
 
-	// Convert [[Page]] links to channel pointers
+	// Convert relative doc links to Discord channel pointers
 	md = md
-		.replace(/\[\[Game Plan\]\]/g, "`#game-plan`")
-		.replace(/\[\[Monetization\]\]/g, "`#monetization`")
-		.replace(/\[\[Archive\]\]/g, "`#archive`");
+		.replace(/\[SETUP\.md\]\([^)]+\)/g, "`#setup-guide`")
+		.replace(/\[GAME-PLAN\.md\]\([^)]+\)/g, "`#game-plan`")
+		.replace(/\[MONETIZATION\.md\]\([^)]+\)/g, "`#monetization`")
+		.replace(/\[ROBLOX-STUDIO-GUIDE\.md\]\([^)]+\)/g, "`#studio-guide`")
+		.replace(/\[ARCHIVE\.md\]\([^)]+\)/g, "`#archive`");
 
 	// Convert Markdown tables (outside code fences) into compact bullet lists
 	const lines = md.split("\n");
@@ -313,8 +315,8 @@ async function main() {
 	const docChannels = [
 		{
 			name: "hub-decisions",
-			topic: "Pitch, current status, open decisions, and Zatch/Kaif ownership (source: docs/notion/hub.md)",
-			file: "docs/notion/hub.md",
+			topic: "Pitch, current status, open decisions, and Zatch/Kaif ownership (source: docs/HUB.md)",
+			file: "docs/HUB.md",
 		},
 		{
 			name: "setup-guide",
@@ -323,13 +325,13 @@ async function main() {
 		},
 		{
 			name: "game-plan",
-			topic: "Full v4.3 spec: core loop, economy, Pech PvP, launch store, art, 7-day schedule (source: docs/notion/game-plan.md)",
-			file: "docs/notion/game-plan.md",
+			topic: "Full v4.3 spec: core loop, economy, Pech PvP, launch store, art, 7-day schedule (source: docs/GAME-PLAN.md)",
+			file: "docs/GAME-PLAN.md",
 		},
 		{
 			name: "monetization",
-			topic: "5 revenue streams, 10 rules, offer timeline, PRI policy, weekly dashboards (source: docs/notion/monetization.md)",
-			file: "docs/notion/monetization.md",
+			topic: "5 revenue streams, 10 rules, offer timeline, PRI policy, weekly dashboards (source: docs/MONETIZATION.md)",
+			file: "docs/MONETIZATION.md",
 		},
 		{
 			name: "studio-guide",
@@ -338,8 +340,8 @@ async function main() {
 		},
 		{
 			name: "archive",
-			topic: "Decision rationale & changelog (source: docs/notion/archive.md)",
-			file: "docs/notion/archive.md",
+			topic: "Decision rationale & changelog (source: docs/ARCHIVE.md)",
+			file: "docs/ARCHIVE.md",
 		},
 	];
 

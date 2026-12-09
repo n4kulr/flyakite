@@ -1,10 +1,8 @@
 # Monetization
 
-<callout icon="💰" color="green_bg">
-Creator Rewards alone caps near **0.4–0.7 net Earned R$/DAU/day** `[est]`. Stacking direct sales, contextual rooftop offers, repeat consumables, and ads on the same player base lifts total earnings to **2.5–5.0 net Earned R$/DAU/day** (~4×–7× more) **without** reducing Creator Rewards—and boosts Recommended-For-You (RFY) distribution via `Spend days per user` and `Robux spent per user`.
-</callout>
+> 💰 Creator Rewards alone caps near **0.4–0.7 net Earned R$/DAU/day** `[est]`. Stacking direct sales, contextual rooftop offers, repeat consumables, and ads on the same player base lifts total earnings to **2.5–5.0 net Earned R$/DAU/day** (~4×–7× more) **without** reducing Creator Rewards—and boosts Recommended-For-You (RFY) distribution via `Spend days per user` and `Robux spent per user`.
 
-For the full launch store SKU table, prices, contents, and exact offer moments, see [[Game Plan]].
+For the full launch store SKU table, prices, contents, and exact offer moments, see [GAME-PLAN.md](GAME-PLAN.md).
 **Tags:** Official Roblox rules are unmarked (verified Dec 2026) · `[est]` = projection/benchmark · `[verify API]` = API name not yet checked against Roblox docs; confirm before coding.
 
 ---

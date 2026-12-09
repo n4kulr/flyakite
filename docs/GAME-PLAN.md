@@ -150,7 +150,7 @@ Zero modals, zero text walls (0–60 s and 61–180 s first-play bounce is a top
 ---
 
 ## 7. Store & monetization
-See [[Monetization]] for revenue math, the 10 rules, offer cadence, dashboards, and A/B testing.
+See [MONETIZATION.md](MONETIZATION.md) for revenue math, the 10 rules, offer cadence, dashboards, and A/B testing.
 
 **Guardrails:** never sell duel strength or escape · no offers before ~3:00, never a blocking popup · max 1 contextual card per 4 min · rooftop-only offers and checkout · prices fetched live (`GetProductInfoAsync`) · Managed Regional Pricing ON.
 
@@ -174,7 +174,7 @@ See [[Monetization]] for revenue math, the 10 rules, offer cadence, dashboards, 
 - **Month 1:** Mega bundle 799 + seasonal skins.
 
 ### 7.3 Paid `2× Luck`, measurement & price testing
-Compliance rules (in-game-only Dev Product, `PolicyService` gating in UI + `ProcessReceipt`, live 100% odds behind "Info"), dashboards, telemetry and price-testing cadence: see [[Monetization]] §4–5.
+Compliance rules (in-game-only Dev Product, `PolicyService` gating in UI + `ProcessReceipt`, live 100% odds behind "Info"), dashboards, telemetry and price-testing cadence: see [MONETIZATION.md](MONETIZATION.md) §4–5.
 
 ---
 

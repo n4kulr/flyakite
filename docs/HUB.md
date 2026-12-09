@@ -1,15 +1,15 @@
 # Kite Game (Title TBD)
 
-<callout icon="🪁" color="blue_bg">
-Fly your kite above the rooftops, snag glowing sky creatures on your string, reel them home for a rarity reveal, and cut rival strings mid-haul to steal their catch. **Kai po che!**
-</callout>
+> 🪁 Fly your kite above the rooftops, snag glowing sky creatures on your string, reel them home for a rarity reveal, and cut rival strings mid-haul to steal their catch. **Kai po che!**
 
 **Status:** Plan final; nothing built. Next: lock open decisions, confirm Kaif's tools, start Day 0 setup.
 
-## Pages
-- [[Game Plan]] — Spec, economy, Pech PvP, store, tech stack, art, schedule (source: `docs/plan/GAMEPLAN.md`).
-- [[Monetization]] — Revenue streams, 10 rules, offer timeline, policy, dashboards, price testing.
-- [[Archive]] — Planning history, decision rationale, changelog, repo links.
+## Docs
+- [SETUP.md](SETUP.md) — Mac (Zatch) & Windows (Kaif) onboarding, Rojo + Studio MCP, Sculta, Discord sync.
+- [GAME-PLAN.md](GAME-PLAN.md) — Spec, economy, Pech PvP, store, tech stack, art, schedule (source: `docs/plan/GAMEPLAN.md`).
+- [MONETIZATION.md](MONETIZATION.md) — Revenue streams, 10 rules, offer timeline, policy, dashboards, price testing.
+- [ROBLOX-STUDIO-GUIDE.md](reference/ROBLOX-STUDIO-GUIDE.md) — Late-2026 Roblox Studio Explorer, MCP + Rojo rules, Sculta `.glb` pipeline, APIs.
+- [ARCHIVE.md](ARCHIVE.md) — Planning history, decision rationale, changelog, repo links.
 
 ## Decisions
 - **Already agreed:** Paid `2× Luck` (in-game gated Dev Product, 149 R$) + `Ascend` ship first Saturday with Aurora.

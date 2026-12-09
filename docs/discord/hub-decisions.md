@@ -2,7 +2,7 @@
 
 > **The game in one breath:** Fly your kite above the rooftops, snag glowing sky creatures on your string, reel them home for a rarity reveal, and cut rival strings mid-haul to steal their catch. **Kai po che!**
 
-**Where we're at:** Plan (v4.3) locked, infra live (**Naeva Studios** Group `4245211`, 3 places created, `#github-feed` webhook live), and Kaif's UI workflow confirmed (Claude Design → Claude Desktop/Code + Studio MCP in `StarterGui`, zero Rojo). Next up: lock the final title + soft-launch date, grab `DEV` / `USER - Zatch` Place IDs for `servePlaceIds`, and start Day 0/1!
+**Where we're at:** Plan (v4.3) locked, infra live (**Naeva Studios** Group `4245211`, 3 places created, `servePlaceIds` locked to `DEV` + `USER - Zatch`, `#github-feed` webhook live), and Kaif's UI workflow + `#ui-contract` locked. Next up: lock the final title + soft-launch date and start Day 0/1!
 
 ---
 

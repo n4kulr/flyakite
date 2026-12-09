@@ -2,7 +2,7 @@
 
 > 🪁 Fly your kite above the rooftops, snag glowing sky creatures on your string, reel them home for a rarity reveal, and cut rival strings mid-haul to steal their catch. **Kai po che!**
 
-**Status:** Plan final; infra live (`Naeva Studios` Group `4245211`, 3 places created, `#github-feed` webhook live); Kaif's UI workflow locked. Next: lock title + launch date, add `servePlaceIds`, start Day 0/1.
+**Status:** Plan final; infra live (`Naeva Studios` Group `4245211`, 3 places created, `servePlaceIds` locked to `DEV` + `USER - Zatch`, `#github-feed` webhook live); Kaif's UI workflow & `UI-CONTRACT.md` locked. Next: lock title + launch date, start Day 0/1.
 
 ## Docs
 - [SETUP.md](SETUP.md) — Mac (Zatch) & Windows (Kaif) onboarding, Rojo + Studio MCP, Sculta, Discord sync.

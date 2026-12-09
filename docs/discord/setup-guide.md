@@ -19,9 +19,9 @@ They solve completely different halves of the project:
 
 We share **Naeva Studios (`4245211`)** (Zatch = Owner, Kaif = Developer) so all uploaded 3D meshes, 2D skins, creature icons, audio, and animations work seamlessly across all 3 places:
 
-1. **`DEV - flyakite`** — Team Create ON, API Services ON, Avatar = R15 Only. Shared workshop where Kaif builds all visual UI with Claude + Studio MCP, Zatch imports Sculta 3D + runs `rojo serve` for integration sessions (safe because Zatch is the sole Rojo user!), and both run **Team Test**.
-2. **`USER - Zatch`** — Optional solo sandbox for unstable code experiments before syncing into `DEV`.
-3. **`PROD - flyakite`** — Live public game (API Services **OFF** in Studio so nobody ever touches real player saves). Release flow: open `DEV - flyakite` → **File → Publish to Roblox As** → overwrite `PROD - flyakite`.
+1. **`DEV - flyakite`** (`Universe 10782793210` · `Place 90273263878270`) — Team Create ON, API Services ON, Avatar = R15 Only. Shared workshop where Kaif builds all visual UI with Claude + Studio MCP, Zatch imports Sculta 3D + runs `rojo serve` for integration sessions (safe because Zatch is the sole Rojo user!), and both run **Team Test**.
+2. **`USER - Zatch`** (`Universe 10782794077` · `Place 95484689597881`) — Optional solo sandbox for unstable code experiments before syncing into `DEV`. (`servePlaceIds` in `default.project.json` is locked to `DEV` + `USER - Zatch` only.)
+3. **`PROD - flyakite`** (`Universe 10782794622` · `Place 101881205810927`) — Live public game (API Services **OFF** in Studio; blocked from `rojo serve`). Release flow: open `DEV - flyakite` → **File → Publish to Roblox As** → overwrite `PROD - flyakite`.
 
 **The 2 rules so we never clash:**
 - **Kaif's Claude + Studio MCP** modifies **only** `StarterGui/*` and `ReplicatedStorage/UI/*` (**zero scripts**; edit existing `ScreenGui`s in place).

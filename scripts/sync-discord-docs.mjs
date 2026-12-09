@@ -15,6 +15,7 @@ const ROOT = process.cwd();
 const API = "https://discord.com/api/v10";
 const MAX_LEN = 1900;
 const RESET_BUILD = process.argv.includes("--reset-build");
+const ONLY_ARG = process.argv.find((a) => a.startsWith("--only="))?.split("=")[1] ?? null;
 
 function loadCreds() {
 	let token = process.env.DISCORD_TOKEN;
@@ -309,8 +310,56 @@ async function main() {
 	const me = await discord("GET", "/users/@me");
 	const channels = await discord("GET", `/guilds/${guildId}/channels`);
 
-	const docsCat = await ensureCategory(channels, "DOCS", 0);
-	const buildCat = await ensureCategory(channels, "BUILD", 1);
+	const onboardingCat = await ensureCategory(channels, "ONBOARDING", 0);
+	const docsCat = await ensureCategory(channels, "DOCS", 1);
+	const buildCat = await ensureCategory(channels, "BUILD", 2);
+
+	// Keep category order clean: ONBOARDING (0) -> DOCS (1) -> BUILD (2)
+	await discord("PATCH", `/guilds/${guildId}/channels`, [
+		{ id: onboardingCat.id, position: 0 },
+		{ id: docsCat.id, position: 1 },
+		{ id: buildCat.id, position: 2 },
+	]);
+	await sleep(400);
+
+	const onboardingChannels = [
+		{
+			name: "start-here",
+			topic: "Welcome to flyakite — 60-second overview, channel map, and pre-Day-0 decisions",
+			messages: [
+				"## 🪁 Welcome to `flyakite`\n> Fly your kite above the rooftops, snag glowing sky creatures on your string, reel them home for a rarity reveal, and cut rival strings mid-haul to steal their catch. **Kai po che!**\n\n**How this server works (replaces Notion):**\n- **GitHub (`https://github.com/n4kulr/flyakite`)** is the single source of truth for all code and `.md` docs.\n- **`ONBOARDING`** — Start here! Complete your OS checklist (`#setup-zatch` or `#setup-kaif`) before Day 0.\n- **`DOCS`** — Read-only mirror of the repo's `.md` files (`#hub-decisions`, `#game-plan`, `#monetization`, `#studio-guide`, `#setup-guide`, `#archive`).\n- **`BUILD`** — Daily coordination (`#dev-sync`), Day 0–7 checklist (`#sprint-board`), art/UI drops (`#art-and-ui`), and live commits (`#github-feed`).",
+				"### Ownership Split\n- **Zatch (macOS):** Systems, Pech PvP, networking, saving, security, store backend/analytics, **all 3D** (Sculta `.glb` → Roblox Studio).\n- **Kaif (Windows):** **All UI** (8 launch screens, reveal feel, mobile thumb zones, retention/co-op UX) + **all 2D art** (50+ kite skins on flat UV PNG, 5 thumbnails, icon, pass icons).\n\n### 3 Quick Decisions to Lock in `#dev-sync` Before Day 0\n1. **Final game title:** *Kite Heist!* vs. *Kite Catch & Cut!* vs. *Fly a Kite For Animals* *(dropping Kite Fight due to 2.7M-visit collision)*.\n2. **Kaif's UI stack & Studio workflow:** Coding UI (e.g. Fusion via Rojo) vs. building visually inside Studio `StarterGui`?\n3. **Launch target:** ~Dec 17 soft launch (PvE fallback if Pech isn't ready Day 4) vs. waiting for Pech.\n*(Already agreed: Paid `2× Luck` 149 R$ gated Dev Product + `Ascend` + `Aurora` ship First Saturday.)*",
+			],
+		},
+		{
+			name: "setup-zatch",
+			topic: "Must-do macOS setup checklist for Zatch (Systems + all 3D)",
+			messages: [
+				"## 💻 Zatch — Must-Do Setup Checklist (macOS)\n**Already done ✅**\n- ✅ GitHub repo connected (`https://github.com/n4kulr/flyakite`) + `.gitattributes` (LF line endings) + `.mcp.json` gitignored\n- ✅ Sculta CLI (`npx -y sculta-3d`) + `.agents/skills/sculta/SKILL.md` installed\n- ✅ Discord MCP (`@quadslab.io/discord-mcp`) + `scripts/sync-discord-docs.mjs` live\n- ✅ Scaffold bugs fixed (`Types.luau`, `wally.toml`, deterministic boot order, `default.project.json`)",
+				"**Must do before Day 0 ⬜**\n1. **Fix Sculta MCP scope** (so Claude Code sees it inside `flyakite` and all repos):\n```sh\nclaude mcp add --scope user sculta -- npx -y -p sculta-3d sculta-mcp\n```\n2. **Install Roblox CLI toolchain** inside `/Users/nakul/dev/flyakite`:\n```sh\ncd /Users/nakul/dev/flyakite && rokit install\n```\n   Then install the **Rojo 7** plugin inside Roblox Studio.\n3. **Enable built-in Roblox Studio MCP:** Open a place in Studio → **Assistant** (top-right) → `⋯` → **Manage MCP Servers** → **Enable Studio as MCP server** → **Quick connect** (Claude Code / Antigravity / Cursor) → fully quit & reopen your AI client.\n4. **Enable Studio mobile testing beta:** **File → Beta Features → New Device Simulator** (includes Network Simulator for 180 ms mobile Pech lag) → restart Studio.",
+				"5. **Create the Roblox Group & Places (Critical):**\n   - Ensure Group Owner has **2FA + Government ID Verification** (needed for Audience Expansion, Rewarded Video, and Kids & Select).\n   - Create **1 Group (`100 R$`)** → add Kaif with **Developer** permissions (`Playtest`, `Edit`, `Publish`, `Manage share links`).\n   - Publish **separate Experiences (Universes)** under the Group:\n     - `DEV - KiteGame` (Team Create **ON**, `Enable Studio Access to API Services` = **ON**)\n     - `USER - Zatch` & `USER - Kaif` (personal copies via **File → Publish As** — run `rojo serve` here, **never** two people running `rojo serve` into live `DEV`!)\n     - `PROD - KiteGame` (`Enable Studio Access to API Services` = **OFF**)\n6. **Add Kaif to GitHub + wire `#github-feed`:**\n   - Invite Kaif as collaborator at `https://github.com/n4kulr/flyakite/settings/access`.\n   - Follow the 60-second webhook steps in `#github-feed`.\n\n**Golden rules:** Never let Studio MCP edit Rojo-managed scripts (`Server/`, `Shared/`, `Client/`). Upload all Sculta meshes & the 4 R15 animations to the **Group**, not your personal account.",
+			],
+		},
+		{
+			name: "setup-kaif",
+			topic: "Must-do Windows setup checklist for Kaif (All UI + All 2D Art)",
+			messages: [
+				"## 🖥️ Kaif — Must-Do Setup Checklist (Windows)\nYou **do NOT** need Blender, Sculta, or Discord MCP—Zatch owns all 3D and Discord syncing. Here is everything you need to get rolling in ~10 minutes:\n\n**1. Repo & Access ⬜**\n- Accept the GitHub collaborator invite to `https://github.com/n4kulr/flyakite`.\n- Clone the repo (Git for Windows):\n```powershell\ngit clone https://github.com/n4kulr/flyakite.git\ncd flyakite\n```\n- Accept the **Roblox Group** invite (Developer role) once Zatch sends it.",
+				"**2. Tell us your UI stack in `#dev-sync` ⬜**\n- Let Zatch know which UI tools you prefer (Claude Design? VS Code? Native Roblox Studio UI? Fusion vs. your current library?) and whether you'll sync code via **Rojo** or build UI visually inside Studio's `StarterGui`.\n- *(Either works cleanly! `default.project.json` protects `StarterGui`, so Rojo will never wipe Studio-built UI.)*\n\n**3. Roblox Studio Setup (Latest version) ⬜**\n- **Enable built-in Studio MCP** (if using Claude / Cursor / VS Code / Antigravity with Studio): open a place → **Assistant** (top-right) → `⋯` → **Manage MCP Servers** → **Enable Studio as MCP server** → **Quick connect** (Windows binary: `%LOCALAPPDATA%\\Roblox\\mcp.bat`) → fully quit & restart your AI client.\n- **Enable mobile preview beta:** **File → Beta Features → New Device Simulator** → restart Studio (use 6.1\" phone + Entry-Level Android in Landscape to check thumb zones, safe areas, ≥44 px buttons, and ≥80×80 px Pech buttons).",
+				"**4. Only if you're coding UI via Rojo (`src/`) ⬜**\n- Install **Rokit** in PowerShell, then install the pinned toolchain (`rojo`, `stylua`, `selene`, `wally`):\n```powershell\nirm https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.ps1 | iex\ncd flyakite\nrokit install\n```\n- Install the **Rojo 7** plugin in Roblox Studio.\n- Before pushing code: run `stylua --check src` and `selene src`.\n\n**5. Quick Reading (10 min) ⬜**\n- `#hub-decisions` (2 min) · `#game-plan` (§2 Juice, §3 FTUE, §8 UI, §10 Schedule) · `#monetization` (§1–3 — shows how our store stacks 4×–7× on top of Creator Rewards without hurting it).\n\n**Golden rules (Mac + Windows safety):**\n- **Never run `rojo serve` into the live `DEV` Team Create session** at the same time as Zatch—use your personal `USER - Kaif` place for `rojo serve`, and use `DEV` for visual Studio UI / Team Test / thumbnails.\n- **No symlinks** in Git, and **never commit** `.env` or `.mcp.json`.\n- Full reference anytime: `#setup-guide` & `#studio-guide`.",
+			],
+		},
+	];
+
+	if (!ONLY_ARG || ONLY_ARG === "onboarding") {
+		for (let idx = 0; idx < onboardingChannels.length; idx++) {
+			const spec = onboardingChannels[idx];
+			const ch = await ensureTextChannel(channels, spec.name, onboardingCat.id, spec.topic, idx);
+			await clearBotMessages(ch.id, me.id);
+			await postChunks(ch.id, spec.messages);
+			console.log(`✓ Synced #${spec.name} (${spec.messages.length} msgs)`);
+		}
+	}
 
 	const docChannels = [
 		{
@@ -345,15 +394,17 @@ async function main() {
 		},
 	];
 
-	for (let idx = 0; idx < docChannels.length; idx++) {
-		const spec = docChannels[idx];
-		const ch = await ensureTextChannel(channels, spec.name, docsCat.id, spec.topic, idx);
-		const raw = fs.readFileSync(path.join(ROOT, spec.file), "utf8");
-		const formatted = formatForDiscord(raw);
-		const chunks = chunkMarkdown(formatted);
-		await clearBotMessages(ch.id, me.id);
-		await postChunks(ch.id, chunks);
-		console.log(`✓ Synced #${spec.name} (${chunks.length} msg${chunks.length === 1 ? "" : "s"} from ${spec.file})`);
+	if (!ONLY_ARG || ONLY_ARG === "docs") {
+		for (let idx = 0; idx < docChannels.length; idx++) {
+			const spec = docChannels[idx];
+			const ch = await ensureTextChannel(channels, spec.name, docsCat.id, spec.topic, idx);
+			const raw = fs.readFileSync(path.join(ROOT, spec.file), "utf8");
+			const formatted = formatForDiscord(raw);
+			const chunks = chunkMarkdown(formatted);
+			await clearBotMessages(ch.id, me.id);
+			await postChunks(ch.id, chunks);
+			console.log(`✓ Synced #${spec.name} (${chunks.length} msg${chunks.length === 1 ? "" : "s"} from ${spec.file})`);
+		}
 	}
 
 	const buildChannels = [
@@ -394,19 +445,21 @@ async function main() {
 		},
 	];
 
-	for (let idx = 0; idx < buildChannels.length; idx++) {
-		const spec = buildChannels[idx];
-		const ch = await ensureTextChannel(channels, spec.name, buildCat.id, spec.topic, idx);
-		const existingMsgs = await discord("GET", `/channels/${ch.id}/messages?limit=5`);
-		if (RESET_BUILD) {
-			await clearBotMessages(ch.id, me.id);
-			await postChunks(ch.id, spec.seed);
-			console.log(`✓ Re-seeded #${spec.name}`);
-		} else if (existingMsgs.length === 0) {
-			await postChunks(ch.id, spec.seed);
-			console.log(`✓ Seeded #${spec.name}`);
-		} else {
-			console.log(`• Kept existing messages in #${spec.name}`);
+	if (!ONLY_ARG || ONLY_ARG === "build") {
+		for (let idx = 0; idx < buildChannels.length; idx++) {
+			const spec = buildChannels[idx];
+			const ch = await ensureTextChannel(channels, spec.name, buildCat.id, spec.topic, idx);
+			const existingMsgs = await discord("GET", `/channels/${ch.id}/messages?limit=5`);
+			if (RESET_BUILD) {
+				await clearBotMessages(ch.id, me.id);
+				await postChunks(ch.id, spec.seed);
+				console.log(`✓ Re-seeded #${spec.name}`);
+			} else if (existingMsgs.length === 0) {
+				await postChunks(ch.id, spec.seed);
+				console.log(`✓ Seeded #${spec.name}`);
+			} else {
+				console.log(`• Kept existing messages in #${spec.name}`);
+			}
 		}
 	}
 

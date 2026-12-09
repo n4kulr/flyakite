@@ -7,6 +7,7 @@ Roblox game built with [Rojo](https://rojo.space) and [Sculta](https://github.co
 - [Hub & Open Decisions](docs/HUB.md)
 - [Team Setup Guide (Mac & Windows)](docs/SETUP.md)
 - [Game Plan (v4.3)](docs/GAME-PLAN.md)
+- [UI Contract (Kaif Studio MCP ↔ Zatch Code)](docs/UI-CONTRACT.md)
 - [Monetization Playbook](docs/MONETIZATION.md)
 - [Roblox Studio & Engine Guide](docs/reference/ROBLOX-STUDIO-GUIDE.md)
 - [Archive & Decision Log](docs/ARCHIVE.md)

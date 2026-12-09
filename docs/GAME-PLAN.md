@@ -179,10 +179,10 @@ Compliance rules (in-game-only Dev Product, `PolicyService` gating in UI + `Proc
 ---
 
 ## 8. UI screens & workflow
-- **Launch screens:** HUD (cash, $/s, altitude bar with bands, carry pips, weather timer, index counter, Invite Friend; mobile PULL/REEL right, steer left) · Reveal cards · Upgrades · Pen + Vault · Bestiary with odds `"Info"` · Shop · Streak · Settings (Reduce Motion, audio).
-- **Week 1 screens:** Quests, Leaderboard, Ascend.
-- **Kaif's UI tools & Studio connection (TBD):** Unconfirmed — Zatch thinks Kaif uses Claude Design (and maybe VS Code) and doesn't know whether Kaif connects to Studio via the Roblox Studio MCP or Rojo, or which UI library Kaif prefers (Fusion vs. Kaif's stack). Zatch will ask Kaif before Day 0.
-- **Mobile & UX rules (tool-agnostic):** Mobile-first layout, clean thumb zones, safe areas, ≥44 px tap targets, ≥80×80 px duel buttons, contextual rooftop offers over shop browsing. Optional tool references: UILint (free plan + Studio mobile linter), FigBloxUI (14-day trial), Fusion. Zatch's systems expose a clean client state interface.
+- **Launch screens (exact paths & attributes in [UI-CONTRACT.md](UI-CONTRACT.md)):** `HUD` (cash, $/s, altitude bar, carry pips, boost tray, Tangled Spool bar, weather active/upcoming pill, next-goal pill, 4-button left rail, top-right cluster, mobile `HOLD UP`/REEL right, steer left) · `DuelScrim` · `PechDuel` · `Reveal` (auto-advancing cards + 2D creature icons) · `FlashOverlay` · `Upgrades` (with `Kites` equip tab) · `PenVault` · `Bestiary` (`n/60` + compliance `"Info"` odds popup) · `Shop` (with promo codes) · `Streak` · `Settings` · `ContextualOffer` (rooftop-only cards + D2 non-blocking `VaultClaimCard`) · `Notifications`.
+- **Week 1 screens:** Quests, Leaderboard, Ascend (hidden rail/offer slots reserved in `UI-CONTRACT.md`).
+- **Kaif's confirmed UI workflow:** Design layouts/palettes in **Claude Design**, then have **Claude Desktop / Claude Code + Roblox Studio MCP** build visual `ScreenGui`s + `StyleSheet` tokens directly inside `DEV - flyakite` (`StarterGui/*` and `ReplicatedStorage/UI/*`, **zero scripts**). Kaif does **not** use Rojo/Rokit/Git. Zatch's Rojo client controllers (`Registry.luau` + `UiFx.luau`) bind live data, button clicks, and `Fx`/`Pulse` animations to Kaif's elements.
+- **Mobile & UX rules:** 6.1" landscape phone layout (max 4 left-rail buttons), `ScreenInsets = CoreUISafeInsets`, `ZIndexBehavior = Sibling`, `ResetOnSpawn = false`, ≥44 px tap targets, ≥80×80 px Pech buttons, 2D creature icons (no `ViewportFrame`s), contextual rooftop offers over shop browsing.
 
 ---
 
@@ -199,17 +199,17 @@ Compliance rules (in-game-only Dev Product, `PolicyService` gating in UI + `Proc
 
 ## 10. Team split & build schedule
 - **Zatch (macOS):** Systems, Pech PvP, networking, saving, security, store backend/pricing/analytics, **all 3D** (kite mesh, 12 creatures, rooftop kit, map assembly via Sculta).
-- **Kaif (Windows, no 3D):** **All UI** (screens, reveals, streak, bestiary, mobile thumb zones, retention/co-op feel; UI tools/Studio connection TBD), **all 2D art** (50+ kite skins on flat UV PNG, 5 thumbnails + icon from Studio screenshots, pass/badge icons).
+- **Kaif (Windows, no 3D):** **All UI** (Claude Design → Claude Desktop/Code + Studio MCP in `StarterGui` per `UI-CONTRACT.md`, motion specs via `StyleSheet` + `Fx`/`Pulse` attributes), **all 2D art** (50+ kite skins on flat UV PNG, 12 creature icons from Sculta 4-views, 5 thumbnails + icon from Studio screenshots, pass/badge icons — uploaded under Group **Naeva Studios `4245211`**).
 
 | Day | Zatch (systems) | Kaif (UI / meta) | Art (3D = Zatch, 2D = Kaif) | Done when |
 |---|---|---|---|---|
-| 0 | Git (+ `.gitattributes`), selene, Config, Types | Wireframes (tool TBD) | — | CI green on Mac + Windows |
-| 1 | Flight, Beam string, camera, gusts | HUD shell | 3D: creature pipeline trial | Flying alone is fun for 10 min |
-| 2 | Layers, spawns, server catching, carry/weight | Reveal cards | 3D: creatures 1–3 · 2D: first kite skins on UV PNG | Greed tension felt |
-| 3 | Reel, rolls, pen + overflow, $/s, ProfileStore, Vault | **Upgrades UI** | 3D: creatures 4–6 | PvE loop saves/resumes; vault capped |
-| 4 | Crossing, Pech, loot, fairness, bots; `MarketplaceService`, `GetProductInfoAsync`, idempotent `ProcessReceipt` | **Shop UI + contextual offer cards** | 3D: creatures 7–9 | 2-client Pech fair and fun; test purchases work |
-| 5 | Sky Squad co-op, 2 weather events, codes, group reward | Streak, Bestiary + odds `"Info"` | 3D: creatures 10–12, rooftop kit | All launch systems in |
-| 6 | **§2 juice pass + mobile playtest** | Juice pass (UI) | VFX / audio | Every §2 row in; 12-year-old on phone finishes §3 unaided |
+| 0 | Git (+ `.gitattributes`), Rokit/Rojo, Config, Types, `Registry.luau` | Claude Design wireframes | — | CI green; Studio MCP + Rojo verified on `DEV` |
+| 1 | Flight, Beam string, camera, gusts | HUD shell (`StarterGui/HUD`) | 3D: creature pipeline trial | Flying alone is fun for 10 min |
+| 2 | Layers, spawns, server catching, carry/weight | Reveal cards (`Reveal`) | 3D: creatures 1–3 · 2D: first kite skins + creature icons 1–3 | Greed tension felt |
+| 3 | Reel, rolls, pen + overflow, $/s, ProfileStore, Vault | **Upgrades + Kites UI** (`Upgrades`, `PenVault`) | 3D: creatures 4–6 · 2D: creature icons 4–6 | PvE loop saves/resumes; vault capped |
+| 4 | Crossing, Pech, loot, fairness, bots; `MarketplaceService`, `GetProductInfoAsync`, idempotent `ProcessReceipt` | **Shop UI + contextual offer cards** (`Shop`, `ContextualOffer`, `PechDuel`) | 3D: creatures 7–9 · 2D: creature icons 7–9 | 2-client Pech fair and fun; test purchases work |
+| 5 | Sky Squad co-op, 2 weather events, codes, group reward | Streak, Bestiary + odds `"Info"`, Settings | 3D: creatures 10–12, rooftop kit · 2D: creature icons 10–12 | All launch systems in |
+| 6 | **§2 juice pass (`UiFx.luau` + 3D VFX) + mobile playtest** | UI motion spec (`StyleSheet` + `Fx`/`Pulse` attrs) & polish | VFX / audio | Every §2 row in; 12-year-old on phone finishes §3 unaided |
 | 7 | FTUE polish, analytics check, posed Studio screenshots, publish | Thumbnails ×5, icon, pass icons | 2D: thumbnails | Soft launch |
 | 1st Sat | Ascend + Aurora, Wild Winds, `2× Luck` (gated Dev Product) | Quests, leaderboard, Pro Bundle, Cash Packs, gifting | 3D/2D: Aurora creatures | First Saturday drop live |
 | wk 2 | Space Edge, Thunderstorm/Gale, Twin-String Titan | Festival Banner, Uttarayan prep | Space Edge assets | Week 2 update live |

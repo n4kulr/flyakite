@@ -8,14 +8,14 @@ Single reference for every tool, repo rule, and MCP integration configured for *
 
 | Tool | Zatch (macOS — Systems + 3D) | Kaif (Windows — UI + 2D Art) |
 |---|---|---|
-| **Git + GitHub** (`n4kulr/flyakite`) | Required | Required |
+| **Git + GitHub** (`n4kulr/flyakite`) | Required | Optional (read-only; reads Discord & raw GitHub URLs) |
 | **Roblox Studio** (latest) | Required | Required |
-| **Roblox Group + Team Create (`DEV`)** | Required (Owner) | Required (Developer role) |
-| **Roblox Studio MCP (built-in)** | Required | Recommended (if using Claude / Cursor / Antigravity with Studio) |
-| **Rokit + Rojo + StyLua + Selene** | Required | Required if coding UI (e.g. Fusion); optional if authoring UI visually in `StarterGui` |
-| **Node.js 18+** (v22 on Zatch's Mac) | Required (for Sculta & Discord MCP) | Optional (only if running Sculta or Discord MCP locally) |
+| **Roblox Group** (`Naeva Studios`, `4245211`) | Required (Owner) | Required (Developer role) |
+| **Roblox Studio MCP (built-in)** | Required | **Required** (via Claude Desktop or Claude Code on Windows) |
+| **Rokit + Rojo + StyLua + Selene + luau-lsp** | Required (sole Rojo user) | Not needed |
+| **Node.js 18+** (v22 on Zatch's Mac) | Required (Sculta & Discord sync) | Not needed |
 | **Sculta 3D (`sculta-3d`)** | Required (all 3D models) | Not needed (Zatch owns all 3D) |
-| **Discord MCP (`@quadslab.io/discord-mcp`)** | Configured (for syncing `docs/` → Discord) | Not needed (just read the Discord channels) |
+| **Discord MCP (`@quadslab.io/discord-mcp`)** | Configured (syncs `docs/discord/` → Discord) | Not needed (just read Discord channels) |
 
 ---
 
@@ -59,17 +59,17 @@ rojo build -o ci.rbxl
 
 ## 4. Roblox Studio Collaboration & Place Topology (CRITICAL)
 
-We use **GitHub + Rojo for code** and **Roblox Team Create for 3D maps, models, lighting, audio, and shared testing**:
+We use **GitHub + Rojo (Zatch only) for all code**, **Sculta (Zatch) for all 3D**, and **Claude Design + Studio MCP (Kaif) inside `DEV - flyakite` for all visual UI**:
 
-1. **One Roblox Group** owns all experiences and uploaded assets (meshes, skins, audio, and the 4 R15 animations — animations only play in games owned by the same Group).
-2. **Separate Experiences (Universes) under the Group:**
-   - **`DEV - KiteGame`** — Team Create ON (`Enable Studio Access to API Services = ON`). Used for map assembly, imported Sculta creatures, Lighting, Audio, Studio UI prototyping, and **Team Test** together.
-   - **`USER - Zatch`** and **`USER - Kaif`** — personal copies made via **File → Publish As**. Run `rojo serve` against **your own `USER` place only**.
-   - **`PROD - KiteGame`** — live game (`Enable Studio Access to API Services = OFF` so Studio never touches live player DataStores).
+1. **Shared Roblox Group:** **Naeva Studios (`4245211`)** — Owner meets 2FA + ID-verification requirements; Kaif (`kaifchocho`) has the **Developer** role (`822440679`). Upload all Sculta meshes, 2D kite skins, creature icons, pass/thumb icons, audio, and the 4 R15 animations under **Naeva Studios (`4245211`)**.
+2. **3 Separate Experiences (Universes) under Naeva Studios:**
+   - **`DEV - flyakite`** — Team Create ON, `Enable Studio Access to API Services = ON`, Avatar = `R15 Only`. Shared workshop where Kaif builds visual UI in `StarterGui/*` + `ReplicatedStorage/UI/*` (per [UI-CONTRACT.md](UI-CONTRACT.md)), Zatch imports Sculta 3D + runs `rojo serve` for integration sessions (safe because Zatch is the sole Rojo user), and both run **Team Test**.
+   - **`USER - Zatch`** — Optional solo sandbox for unstable code experiments before syncing into `DEV`. Lock `"servePlaceIds"` in `default.project.json` to `DEV` + `USER - Zatch` only.
+   - **`PROD - flyakite`** — Live game (`Enable Studio Access to API Services = OFF` so Studio never touches live player saves). Release by opening `DEV - flyakite` → **File → Publish to Roblox As** → overwrite `PROD - flyakite`.
 3. **Golden rules:**
-   - **Never run `rojo serve` from two machines into the same live Team Create session** (scripts overwrite each other).
-   - **Never edit Rojo-managed scripts** (`ServerScriptService/Server`, `ReplicatedStorage/Shared`, `StarterPlayerScripts/Client`) directly in Studio or via Studio MCP — Rojo is one-way Disk → Studio and will overwrite them.
-   - `default.project.json` sets `"$ignoreUnknownInstances": true` on top-level services, so Rojo will **never** touch Studio-placed 3D assets (`ReplicatedStorage/Assets`), `Workspace`, `Lighting`, `SoundService`, or `StarterGui`.
+   - **Allowlist for Kaif's Claude + Studio MCP:** Modify **only** `StarterGui/*` and `ReplicatedStorage/UI/*`; **zero scripts**; edit existing `ScreenGui`s in place (never destroy & rebuild root GUIs).
+   - **Never edit Rojo-managed scripts** (`ServerScriptService/Server`, `ReplicatedStorage/Shared`, `StarterPlayerScripts/Client`) in Studio or via Studio MCP—Rojo is one-way Disk → Studio and will overwrite them.
+   - `default.project.json` sets `"$ignoreUnknownInstances": true` on top-level services and never touches `StarterGui`, so Rojo will never wipe Kaif's UI or Studio-placed 3D assets.
 
 ---
 
@@ -79,15 +79,15 @@ Roblox Studio now ships a **native built-in 27-tool MCP server** (do **not** ins
 
 1. Update to the latest Roblox Studio and **open a place** (not just the Start Page).
 2. Click **Assistant** (top-right) → **`⋯`** → **Manage MCP Servers** → toggle **Enable Studio as MCP server** ON.
-3. Click **Quick connect** and toggle on your AI clients (**Claude Code**, **Cursor**, **VS Code**, **Antigravity**, **Claude Desktop**).
+3. Click **Quick connect** and toggle on your AI clients (**Claude Desktop**, **Claude Code**, **Cursor**, **VS Code**, **Antigravity**). *(Note: Claude Design itself does not connect to Studio MCP—Kaif uses Claude Desktop or Claude Code on Windows with Quick Connect.)*
    - Manual fallback paths if needed:
      - **macOS:** `/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP`
      - **Windows:** `cmd.exe` with args `["/c", "%LOCALAPPDATA%\\Roblox\\mcp.bat"]`
 4. Fully **quit and restart** your AI client (check macOS menu bar / Windows system tray), then verify the green connected indicator in Studio.
 
-**Recommended Studio Settings (once open):**
-- Enable **File → Beta Features → New Device Simulator** (includes the Network Simulator for testing 180 ms mobile Pech lag).
-- Keep **Test → Player Emulator** handy for testing `PolicyService` (`ArePaidRandomItemsRestricted`) and PT-BR/HI/ID text elongation.
+**Built-in Studio Testing Tools (already enabled by default):**
+- **Test → Device Simulator** (includes the integrated **Network Simulator** right in the viewport top bar for testing 6.1" phones, Entry-Level Android, and 180 ms mobile Pech lag).
+- **Test → Player Emulator** for testing `PolicyService` (`ArePaidRandomItemsRestricted`) and PT-BR/HI/ID text elongation.
 
 ---
 

@@ -6,7 +6,8 @@ Rooftop kite-flying incremental + mid-air **Pech** string-cutting PvP game for R
 
 ## 1. Source-of-Truth Docs & Precedence
 
-- **Design numbers & scope (canonical):** `docs/GAME-PLAN.md` (wins on all game/economy/PvP/store numbers).
+- **Design numbers & scope (canonical):** `docs/GAME-PLAN.md` (wins on all game/economy/PvP/store numbers and which screens exist).
+- **UI binding contract (canonical):** `docs/UI-CONTRACT.md` (wins on `StarterGui` / `ReplicatedStorage/UI` names, hierarchy, `DisplayOrder`, `SkuId`/`Surface` attributes, and StyleSheet tags).
 - **Monetization playbook:** `docs/MONETIZATION.md`.
 - **Roblox Studio & Engine APIs (canonical):** `docs/reference/ROBLOX-STUDIO-GUIDE.md` (wins on late-2026 Roblox API facts).
 - **Open decisions & status:** `docs/HUB.md` · **Mac/Windows setup:** `docs/SETUP.md` · **Changelog:** `docs/ARCHIVE.md`.
@@ -22,8 +23,8 @@ Applies to **Zatch's sessions** (Kaif's setup may not include Gemini). For any *
 
 ## 3. Non-Negotiable Engineering Guardrails
 
-- **Rojo vs. Roblox Studio MCP:** Git + Rojo owns all code under `src/` (`Server/`, `Shared/`, `Client/`). **NEVER** use Studio MCP (`multi_edit` / `.Source`) to edit Rojo-managed scripts—Rojo is one-way Disk → Studio and will overwrite them. Use Studio MCP only for Studio-owned folders (`Workspace`, `Lighting`, `SoundService`, `ReplicatedStorage/Assets`, visual `StarterGui`) and playtest inspection.
-- **Multi-dev Studio safety:** Never run `rojo serve` from two machines into the same live `DEV` Team Create session. Use personal `USER` places for `rojo serve`; upload all Sculta meshes and R15 animations to the shared **Roblox Group**.
+- **Rojo vs. Roblox Studio MCP:** Zatch is the sole Rojo user (`src/` → `Server/`, `Shared/`, `Client/`). **NEVER** use Studio MCP (`multi_edit` / `.Source`) to edit Rojo-managed scripts—Rojo is one-way Disk → Studio and will overwrite them. Kaif builds visual UI in `DEV - flyakite` via Claude Design + Claude Desktop/Code + Studio MCP strictly inside `StarterGui/*` and `ReplicatedStorage/UI/*` (**zero scripts**, per `docs/UI-CONTRACT.md`).
+- **Roblox Group & Places (`Naeva Studios`, Group ID `4245211`):** Zatch can `rojo serve` into `DEV - flyakite` for integration sessions (sole Rojo user; keep `USER - Zatch` for unstable sandbox work; set `servePlaceIds` to exclude `PROD`). Release to `PROD - flyakite` via `DEV` → **File → Publish to Roblox As**. Upload all Sculta meshes, 2D art, and R15 animations under **Naeva Studios (`4245211`)**.
 - **Cross-platform (Mac + Windows):** Keep LF line endings (`.gitattributes`), **zero symlinks** in Git, and **never commit** `.env`, `.mcp.json`, or `.claude/settings.local.json` (`n4kulr/flyakite` is public).
 - **Strict Luau (`src/` only):** Start every `.luau` file in `src/` with `--!strict`. `ModuleScript`s must **never** `return nil` (use `return {}`). Put Blink-generated modules in `src/shared/Generated/` (excluded from StyLua & Selene).
 - **Roblox engine rules:**

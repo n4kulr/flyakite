@@ -18,6 +18,7 @@ Planning history, key decision rationale, changelog, and repo pointers.
 - **All 3D to Zatch, all 2D + UI to Kaif:** Avoids splitting Blender with a 3D newcomer in a 7-day sprint.
 
 ## Changelog
+- **v4.3.2 (2026-12-09, Neon ↔ Opus 5.5):** Locked Kaif's UI workflow (Claude Design → Claude Desktop/Code + Studio MCP directly in `DEV - flyakite` `StarterGui`, no Rojo/Git), added `docs/UI-CONTRACT.md` + `docs/discord/ui-contract.md` with read-only MCP validator, recorded Roblox Group `Naeva Studios` (`4245211`) + 3 experiences + `#github-feed` webhook, updated integration/PROD publish flow.
 - **v4.3.1 (2026-12-09, Neon ↔ Opus 5.5 audit):** Added `AGENTS.md`/`CLAUDE.md` with permanent Neon ↔ Opus peer-review protocol; promoted `docs/GAME-PLAN.md` to canonical spec & froze `docs/plan/GAMEPLAN.md`; upgraded `rokit.toml` (`rojo@7.7.1`, `selene@0.33.0`, `stylua@2.6.0`, `blink@0.18.9`, `lune@0.11.2`, `luau-lsp@1.70.1`) + strict `luau-lsp` & `rojo build` CI; updated `Types.luau` to v4.3; removed `docs/notion/`; added human-readable `docs/discord/` + `ONBOARDING`.
 - **v4.3 (2026-12-09):** Switched primary 3D pipeline to Sculta (`wrong-nebula/sculta`, `.sculta` → multi-part `.glb`); Blender kept as optional fallback / 1-time kite UV template pass.
 - **v4.2 (2026-12-09):** Zatch (Mac, all 3D) / Kaif (Windows, UI + 2D) split, cross-platform repo rules, Kaif tools TBD.

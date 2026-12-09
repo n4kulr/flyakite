@@ -8,32 +8,31 @@ You don't need to memorize every tool—here's the plain-English map of how Zatc
 
 They solve completely different halves of the project:
 
-- **GitHub + Rojo owns all CODE** (`src/`, configs, networking, saving, Sculta `.sculta` files, docs).
-  - Why: AI coding agents (Claude / Antigravity / Cursor) are way faster and safer on local Git files—you get real diffs, branches, instant rollbacks, and automatic formatting/linting.
-- **Roblox Studio Team Create (`DEV` place) owns 3D & VISUALS** (imported Sculta creatures, rooftop map, Lighting, Audio, Studio-built UI, and testing together via **Team Test**).
-  - Why: `.rbxl` files are binary and can't merge in Git, and Rojo can't live-sync 3D mesh geometry anyway.
-- **Kaif's UI (`StarterGui`) works either way:** If Kaif codes UI (like Fusion), it lives in GitHub. If Kaif builds UI visually inside Roblox Studio, it lives safely in `StarterGui`—our `default.project.json` tells Rojo to **never** touch Studio-owned folders.
+- **GitHub + Rojo (Zatch only) owns all CODE** (`src/`, configs, networking, saving, Sculta `.sculta` files, docs).
+  - Why: AI coding agents are way faster and safer on local Git files—real diffs, branches, instant rollbacks, and automatic formatting/type-checking in CI.
+- **Roblox Studio Team Create (`DEV - flyakite`) owns 3D & VISUAL UI** (imported Sculta creatures, rooftop map, Lighting, Audio, Kaif's UI built via Claude Design + Claude Desktop/Code + Studio MCP, and **Team Test** together).
+  - Kaif **doesn't need Rojo, Rokit, or Git at all**—he builds visual `ScreenGui`s inside `StarterGui` + `ReplicatedStorage/UI` (per `#ui-contract`, zero scripts), and Zatch's Rojo code binds straight to them!
 
 ---
 
-## Our 4 Roblox Places (Under 1 Shared Group)
+## Our 3 Roblox Places (Under **Naeva Studios**, Group ID `4245211`)
 
-We create **one Roblox Group** (Zatch = Owner, Kaif = Developer) so we share all uploaded 3D meshes, skins, audio, and animations cleanly. Under that Group, we keep **separate Experiences** (because DataStores and Game Passes are shared per Experience):
+We share **Naeva Studios (`4245211`)** (Zatch = Owner, Kaif = Developer) so all uploaded 3D meshes, 2D skins, creature icons, audio, and animations work seamlessly across all 3 places:
 
-1. **`DEV - KiteGame`** — Team Create ON, API Services ON. Shared workshop for map assembly, 3D imports, Lighting/Audio, visual UI, and **Team Test** playtesting together.
-2. **`USER - Zatch`** & **`USER - Kaif`** — Personal copies (`File → Publish As`) for daily coding with `rojo serve`.
-3. **`PROD - KiteGame`** — Live public game (API Services **OFF** in Studio so nobody can accidentally mess with real player saves).
+1. **`DEV - flyakite`** — Team Create ON, API Services ON, Avatar = R15 Only. Shared workshop where Kaif builds all visual UI with Claude + Studio MCP, Zatch imports Sculta 3D + runs `rojo serve` for integration sessions (safe because Zatch is the sole Rojo user!), and both run **Team Test**.
+2. **`USER - Zatch`** — Optional solo sandbox for unstable code experiments before syncing into `DEV`.
+3. **`PROD - flyakite`** — Live public game (API Services **OFF** in Studio so nobody ever touches real player saves). Release flow: open `DEV - flyakite` → **File → Publish to Roblox As** → overwrite `PROD - flyakite`.
 
-**The #1 rule so we never clash:**
-- **Never run `rojo serve` from two computers into the same live `DEV` Team Create session at the same time**—scripts will overwrite each other. Code in your own `USER` place, push to GitHub, and sync `main` into `DEV`.
+**The 2 rules so we never clash:**
+- **Kaif's Claude + Studio MCP** modifies **only** `StarterGui/*` and `ReplicatedStorage/UI/*` (**zero scripts**; edit existing `ScreenGui`s in place).
+- **Never edit Rojo-managed code** (`Server/`, `Shared/`, `Client/`) inside Studio or via Studio MCP—Rojo overwrites it on next sync.
 
 ---
 
 ## Quick Tool Overview
 
-- **Roblox Studio MCP (built-in):** Roblox Studio ships its own native MCP server now—just open a place → **Assistant** → `⋯` → **Manage MCP Servers** → turn it on and hit **Quick connect** (works for Claude Code, Antigravity, Cursor, VS Code on both Mac & Windows).
-  - *Rule:* Never let Studio MCP edit Rojo-managed code (`Server/`, `Shared/`, `Client/`). Use it for inspecting the scene, tweaking `Workspace`/`Lighting`/`SoundService`, and running playtests!
-- **Rokit + Rojo (`rokit install` then `rojo plugin install`):** Gives Mac and Windows the exact same versions of `rojo`, `stylua`, `selene`, `wally`, `blink`, `lune`, and `luau-lsp`, plus the exact matching Rojo Studio plugin. Always keep `.gitattributes` LF line endings and **never use symlinks** (breaks Windows).
+- **Roblox Studio MCP (built-in):** Ships inside Studio—open a place → **Assistant** → `⋯` → **Manage MCP Servers** → turn it on and hit **Quick connect** (**Claude Desktop** or **Claude Code** on Windows for Kaif, since Claude Design itself doesn't connect to Studio MCP).
+- **Rokit + Rojo (`rokit install` then `rojo plugin install`, Zatch only):** Keeps `rojo`, `stylua`, `selene`, `wally`, `blink`, `lune`, and `luau-lsp` pinned plus the matching Studio plugin.
 - **Sculta 3D (`npx -y sculta-3d`):** Zatch-only. Fast Rust/WASM 3D engine that turns clean text scripts into watertight `.glb` creatures/props + 4-view PNG previews in milliseconds.
 - **Discord Doc Sync (`node scripts/sync-discord-docs.mjs`):** Zatch runs this whenever we update `docs/discord/*.md` to refresh these channels cleanly. `.mcp.json` and `.env` are gitignored so secrets never leak to GitHub.
 

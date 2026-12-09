@@ -25,9 +25,9 @@ Think of Roblox Studio's Explorer as two sides: **Server-only (safe from exploit
 
 - **Built-in Roblox Studio MCP:** Ships inside Studio now (27 tools—can inspect trees, run edit/play Luau, capture viewport screenshots & playtest video, read Output logs, and even call Open Cloud APIs without copying API keys).
 - **The 3 Golden Rules:**
-  1. **Code edits happen in Git/Rojo, NEVER in Studio MCP** — Rojo is one-way Disk → Studio and will overwrite edits made inside Studio.
-  2. **Scene edits (`Workspace`, `Lighting`, `SoundService`, `ReplicatedStorage/Assets`, visual `StarterGui`) happen in Studio / Studio MCP** — protected by `$ignoreUnknownInstances: true`.
-  3. **Run `rojo serve` in your personal `USER` place, NOT simultaneously in live `DEV` Team Create.**
+  1. **Code edits happen in Git/Rojo (Zatch only), NEVER in Studio MCP** — Rojo overwrites Studio edits on next sync.
+  2. **Kaif's UI (`StarterGui/*` + `ReplicatedStorage/UI/*`) happens via Claude Desktop/Code + Studio MCP in `DEV - flyakite`** — zero scripts inside `StarterGui`, following `#ui-contract`, protected by `$ignoreUnknownInstances: true`.
+  3. **Zatch runs `rojo serve` into `DEV - flyakite` for integration** (keeping `USER - Zatch` for unstable sandbox tests) and publishes to `PROD - flyakite` via `DEV` → **File → Publish to Roblox As**.
 
 ---
 
@@ -50,7 +50,7 @@ Think of Roblox Studio's Explorer as two sides: **Server-only (safe from exploit
 ## 4. Playtesting Tools & Launch Gotchas
 
 - **`Server & Clients (F7)` (2–3 local windows):** How we test **Pech string-cutting duels**, 3rd-party immunity, revenge marks, and Sky Squad Wingman proximity locally.
-- **New Device Simulator + Network Simulator:** Test on a **6.1" phone** and **Entry-Level Android** in Landscape with **Physical Size** calibrated (check thumb zones, ≥44 px buttons, ≥80×80 px Pech buttons) and a **180 ms mobile lag preset** so Power Surge sparks + Slack feel super fair.
+- **Device Simulator + Network Simulator (`Test → Device Simulator`, already enabled by default):** Test on a **6.1" phone** and **Entry-Level Android** in Landscape with **Physical Size** calibrated (check thumb zones, max 4 left-rail buttons, ≥44 px taps, ≥80×80 px Pech buttons) and a **180 ms mobile lag preset** right in the viewport top bar.
 - **Player Emulator (`Test → Player Emulator`):** Test **Brazil/UK/EU restricted policy** (`ArePaidRandomItemsRestricted`) for First Saturday's `2× Luck` + **Elongate** text stretch for Portuguese/Hindi/Indonesian UI!
 - **Dynamic Price Check (Creator Hub):** Player Emulator doesn't show Regional Pricing discounts—use Creator Hub's Dynamic Price Check before launch to verify every price label updates live via client `GetProductInfoAsync`.
 - **⚠️ HUGE Late-2026 Launch Gate (Roblox Kids & Select):**

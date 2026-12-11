@@ -407,7 +407,7 @@
       "category": "Creatures",
       "source": "creatures/paper_finch.sculta",
       "assetId": "75505216095156",
-      "tris": 260,
+      "tris": 204,
       "batch": 9
     },
     {
@@ -415,7 +415,7 @@
       "category": "Creatures",
       "source": "creatures/seed_sprite.sculta",
       "assetId": "94917587654741",
-      "tris": 948,
+      "tris": 908,
       "batch": 9
     },
     {
@@ -423,7 +423,7 @@
       "category": "Creatures",
       "source": "creatures/kite_spirit.sculta",
       "assetId": "82882749294803",
-      "tris": 462,
+      "tris": 420,
       "batch": 9
     },
     {
@@ -431,7 +431,7 @@
       "category": "Creatures",
       "source": "creatures/cloud_ray.sculta",
       "assetId": "100525440395265",
-      "tris": 496,
+      "tris": 440,
       "batch": 9
     },
     {
@@ -439,7 +439,7 @@
       "category": "Creatures",
       "source": "creatures/sky_whalelet.sculta",
       "assetId": "107734030560903",
-      "tris": 758,
+      "tris": 718,
       "batch": 9
     },
     {
@@ -447,7 +447,7 @@
       "category": "Creatures",
       "source": "creatures/rain_imp.sculta",
       "assetId": "70818879220159",
-      "tris": 604,
+      "tris": 548,
       "batch": 9
     },
     {
@@ -455,7 +455,7 @@
       "category": "Creatures",
       "source": "creatures/thunder_eel.sculta",
       "assetId": "114533825755687",
-      "tris": 866,
+      "tris": 834,
       "batch": 9
     }
   ],

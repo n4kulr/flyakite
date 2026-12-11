@@ -1,6 +1,7 @@
 # Kite Skiff — small moored boat with a patang kite sail (Sky Harbor cove; wreck variant upstairs)
 # Z-up, 1.0 = 1 stud. Pivot = waterline centre (z = 0). Bow points +Y (Roblox -Z), 4.6 x 10.
-# Teal-and-cream hull, plank seats, cedar mast (8) flying a red diamond kite sail, stern lantern.
+# Teal-and-cream hull, tapered plank floorboard, cedar mast flying a red diamond kite sail,
+# and a stern davit post holding the glowing harbour lantern.
 
 def boat(w, l) = [(0.0, l / 2), (w * 0.32, l * 0.36), (w / 2, l * 0.1), (w / 2, -l * 0.32), (w * 0.38, -l / 2), (-w * 0.38, -l / 2), (-w / 2, -l * 0.32), (-w / 2, l * 0.1), (-w * 0.32, l * 0.36)]
 
@@ -16,12 +17,19 @@ trim = loft([(0.8, boat(4.62, 10.02)), (1.05, boat(4.66, 10.06))]) | cut(loft([(
   | unwrap()
   | mat("hull_cream", color=(0.98, 0.94, 0.84), roughness=0.7)
 
-seats = box(3.9, 0.9, 0.25, z0=0.4, at=(0, 1.6, 0))
-  | add(box(3.9, 0.9, 0.25, z0=0.4, at=(0, -2.4, 0)))
-  | add(box(3.0, 8.0, 0.2, z0=-0.3))
+# Tapered floorboard cleanly inset inside the hull, narrow front seat (3.2 wide),
+# rear seat (3.8 wide), mast & spars, plus stern lantern davit post rooted in transom.
+seats = box(3.2, 0.9, 0.25, z0=0.4, at=(0, 1.6, 0))
+  | add(box(3.8, 0.9, 0.25, z0=0.4, at=(0, -2.4, 0)))
+  | add(extrude2d(boat(2.7, 7.0), -0.32, -0.12))
   | add(cyl(0.22, 8.6, segs=6, z0=-0.2, at=(0, 1.6, 0)))
   | add(box(0.12, 0.12, 4.4) | move(0, 1.78, 5.6))
   | add(box(0.12, 0.12, 3.0) | rot(0, 90, 0) | move(0, 1.78, 6.2))
+  | add(box(0.16, 0.16, 2.05, z0=0.35, at=(0, -4.55, 0)))
+  | add(box(0.14, 0.65, 0.14, at=(0, -4.30, 2.33)))
+  | add(box(0.08, 0.08, 0.45, z0=1.92, at=(0, -4.08, 0)))
+  | add(cone(0.36, 0.08, 0.20, segs=6, z0=1.92, at=(0, -4.08, 0)))
+  | add(cyl(0.32, 0.08, segs=6, z0=1.35, at=(0, -4.08, 0)))
   | flat()
   | unwrap()
   | mat("skiff_cedar", color=(0.47, 0.31, 0.20), roughness=0.8)
@@ -31,7 +39,7 @@ sail = extrude2d([(0, 2.3), (1.5, 0.5), (0, -2.1), (-1.5, 0.5)], -0.06, 0.06) | 
   | unwrap()
   | mat("sail_red", color=(0.87, 0.23, 0.23), roughness=0.7)
 
-glow_lantern = cyl(0.3, 0.55, segs=6, z0=1.4, at=(0, -4.2, 0))
+glow_lantern = cyl(0.28, 0.54, segs=6, z0=1.41, at=(0, -4.08, 0))
   | flat()
   | unwrap()
   | mat("lantern_glow", color=(1.0, 0.79, 0.45), emissive=(1.0, 0.72, 0.35), emissive_strength=2.0)

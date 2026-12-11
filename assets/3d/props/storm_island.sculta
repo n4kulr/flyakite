@@ -1,97 +1,178 @@
 # Storm Island — World 4 (STORM CITADEL) floating launch island (flyakite)
-# Z-up, 1.0 = 1 stud. Pivot = deck-top centre (deck walk surface at z = 0).
-# Sculta +Y is Roblox -Z (north). Return-portal slot (0, -18) kept clear for WorldPortalArch.
-# Nodes: `launch_pad` (prompt host, top z = 1.0), `glow_pad`, `glow_lanterns`, `glow_cracks`.
-# Shares the deck/rock/rail base with breeze_island.sculta. Dressing: dark slate spires with
-# cyan tips, cyan storm cracks down the rock.
+# Z-up, 1.0 = 1 stud. Pivot = deck-top centre (walkable deck surface at z = 0).
+# Sculta +Y = Roblox -Z (North / open launch lane x in [-10, +10]).
+# Sculta -Y = Roblox +Z (South / Return Portal bay at (0, -18), open parapet gap x in [-12.7, +12.7]).
+# Required nodes: `launch_pad` (top z = 1.0, r = 4.0), `glow_pad`, `glow_lanterns`, `glow_cracks`, `glow_tips`.
 
-N = 20
+N = 12
+R_RAIL = 25.4
+R_CHORD = R_RAIL * cos(15 * pi / 180)
 
-def wob(i, ph) = 1.0 + 0.045 * sin(3 * 2 * pi * i / N + ph) + 0.025 * sin(7 * 2 * pi * i / N + 2 * ph)
-def ring(r, ph) = [(r * wob(i, ph) * cos(2 * pi * i / N), r * wob(i, ph) * sin(2 * pi * i / N)) for i in range(N)]
-def crag(i, ph) = 1.0 + 0.11 * sin(4 * 2 * pi * i / N + ph) + 0.06 * sin(9 * 2 * pi * i / N + 3 * ph)
-def rring(r, ph) = [(r * crag(i, ph) * cos(2 * pi * i / N), r * crag(i, ph) * sin(2 * pi * i / N)) for i in range(N)]
+def crag_ring(r, ph) = [
+  (
+    r * (1.0 + 0.07 * sin(3 * 2 * pi * i / N + ph) + 0.04 * cos(5 * 2 * pi * i / N)) * cos(2 * pi * i / N),
+    r * (1.0 + 0.07 * sin(3 * 2 * pi * i / N + ph) + 0.04 * cos(5 * 2 * pi * i / N)) * sin(2 * pi * i / N)
+  ) for i in range(N)
+]
 
-# 1. Basalt deck with a slate rim band.
-deck = loft([(-1.3, ring(24.0, 0.4)), (0.0, ring(23.6, 0.4))])
+# Low-poly glowing tesla orb (42 tris via 5-point revolve, segs=7).
+def orb(r) = revolve([(0, -r), (0.78 * r, -0.64 * r), (1.0 * r, 0.0), (0.78 * r, 0.64 * r), (0, r)], segs=7)
+
+# 1. Faceted dark basalt fortress deck (12-sided angular fortress, r = 29.8) + slate cornice rim.
+deck = cyl(29.8, 1.5, segs=12, z0=-1.5) | rot(0, 0, 15)
   | flat()
   | unwrap()
-  | mat("deck_basalt", color=(0.18, 0.17, 0.24), roughness=0.9)
+  | mat("deck_basalt", color=(0.20, 0.20, 0.28), roughness=0.88)
 
-rim = loft([(-2.8, ring(23.2, 0.4)), (-1.6, ring(24.9, 0.4)), (-1.0, ring(24.5, 0.4))])
+rim = revolve([(0, -3.0), (30.4, -3.0), (32.0, -1.7), (31.4, -0.9), (0, -0.9)], segs=12) | rot(0, 0, 15)
   | flat()
   | unwrap()
-  | mat("rim_slate", color=(0.33, 0.32, 0.44), roughness=0.9)
+  | mat("rim_slate", color=(0.32, 0.32, 0.44), roughness=0.85)
 
-# 2. Tapered floating-rock underside (wobble phase shifts per ring so it reads craggy).
-_rockcore = loft([(-2.6, ring(22.8, 2.0)), (-8.0, rring(19.0, 0.2)), (-15.5, rring(14.0, 1.9)), (-23.0, rring(7.5, 2.9)), (-29.5, rring(3.0, 1.6)), (-33.0, ring(0.8, 1.6))])
-rock = _rockcore
+# 2. Jagged stepped dark basalt/slate crags with angular overhanging rock buttresses (NO smooth carrot cone!).
+rock_basalt = loft([
+    (-19.5, crag_ring(15.5, 0.4)),
+    (-18.2, crag_ring(20.5, 0.4)),
+    (-10.5, crag_ring(22.5, 1.5)),
+    (-9.2, crag_ring(27.2, 1.5)),
+    (-2.6, crag_ring(29.6, 0.0))
+  ], segs=8)
+  | add(cone(5.2, 1.2, 16.0, segs=5) | rot(180, 14, 22) | move(22.5, 11.5, -10.5))
+  | add(cone(5.0, 1.0, 15.5, segs=5) | rot(180, -14, -18) | move(-22.5, 10.5, -10.2))
+  | add(cone(5.2, 1.2, 15.8, segs=5) | rot(180, -12, 200) | move(-21.5, -13.0, -10.4))
+  | add(cone(4.8, 1.0, 15.0, segs=5) | rot(180, 12, -165) | move(21.5, -13.5, -10.0))
   | flat()
   | unwrap()
-  | mat("rock", color=(0.26, 0.24, 0.35), roughness=0.95)
+  | mat("basalt_mid", color=(0.24, 0.24, 0.34), roughness=0.92)
 
-# 3. Central marble Kite Launch Pad (8 wide like the old builder) + accent glow disc.
-launch_pad = cyl(4.0, 1.1, segs=16, z0=-0.1)
-  | add(cyl(4.6, 0.5, segs=16, z0=-0.1))
+rock_slate = loft([
+    (-34.5, crag_ring(1.2, 2.1)),
+    (-26.5, crag_ring(7.2, 2.1)),
+    (-25.2, crag_ring(11.8, 0.8)),
+    (-18.8, crag_ring(14.5, 0.8))
+  ], segs=8)
+  | add(cone(4.2, 0.8, 13.5, segs=5) | rot(180, 8, 95) | move(3.5, 19.5, -12.0))
+  | add(cone(4.0, 0.8, 13.0, segs=5) | rot(180, -8, -95) | move(-4.0, -19.5, -11.8))
+  | add(cone(3.6, 0.6, 12.0, segs=5) | rot(180, 12, 40) | move(11.5, -13.5, -20.0))
+  | add(cone(3.5, 0.6, 11.5, segs=5) | rot(180, -12, -140) | move(-12.0, 12.0, -19.8))
   | flat()
   | unwrap()
-  | mat("launch_pad", color=(0.93, 0.91, 0.86), roughness=0.4)
+  | mat("basalt_dark", color=(0.16, 0.16, 0.24), roughness=0.94)
 
-glow_pad = cyl(3.0, 0.12, segs=16, z0=0.96)
+# 3. Crisp glowing cyan crystal-vein shards wedged into the stepped basalt fissures (6 faceted shards = 144 tris < 160!).
+def vein_shard(r, h) = revolve([(0, -0.5 * h), (r, -0.15 * h), (0.8 * r, 0.22 * h), (0, 0.5 * h)], segs=4)
+
+glow_cracks = (vein_shard(1.4, 10.8) | rot(24, 30, 15) | move(19.0, 7.5, -12.2))
+  | add(vein_shard(1.4, 10.8) | rot(-24, -30, -15) | move(-19.2, 6.2, -12.4))
+  | add(vein_shard(1.3, 10.0) | rot(-26, 26, 45) | move(13.5, -15.5, -13.2))
+  | add(vein_shard(1.3, 10.0) | rot(26, -26, -45) | move(-13.8, -15.2, -13.0))
+  | add(vein_shard(1.2, 9.2) | rot(-22, 26, 25) | move(7.2, -8.0, -23.0))
+  | add(vein_shard(1.2, 9.2) | rot(22, -26, -25) | move(-7.4, 7.8, -22.8))
+  | flat()
+  | unwrap()
+  | mat("glow_cracks", color=(0.30, 0.96, 1.0), emissive=(0.25, 0.92, 1.0), emissive_strength=2.2)
+
+# 4. Central marble Kite Launch Pad (top z = 1.0, r = 4.0) + storm-violet glow disc.
+launch_pad = revolve([(0, -0.1), (4.7, -0.1), (4.7, 0.42), (4.0, 0.42), (4.0, 1.0), (0, 1.0)], segs=12)
+  | flat()
+  | unwrap()
+  | mat("launch_pad", color=(0.90, 0.90, 0.93), roughness=0.42)
+
+glow_pad = cyl(3.0, 0.12, segs=12, z0=0.96)
   | flat()
   | unwrap()
   | mat("glow_pad", color=(0.64, 0.38, 1.0), emissive=(0.64, 0.38, 1.0), emissive_strength=2.0)
 
-# 4. Low iron safety rail with 4 lantern posts on the diagonals.
-_post = cyl(0.45, 5.0, segs=6, z0=-0.2)
-# Separate meshes (no booleans): the rail ring overlaps the post and baluster tops.
-rail = pipe(22.4, 21.9, 0.45, segs=20, z0=1.5)
-  | flat()
-  | unwrap()
-  | mat("rail_iron", color=(0.20, 0.19, 0.27), metallic=0.5, roughness=0.5)
+# 5. Castellated citadel parapet walls / battlements (East & West flanks only).
+#    Leaves North launch overlook (x in [-12.7, +12.7]) and South Return Portal bay (x in [-12.7, +12.7]) WIDE OPEN!
+#    Base wall z = -0.1..1.45, topped by 3 distinct crenelation merlons z = 1.48..2.35 (non-overlapping -> zero CSG bloat!).
+def parapet_seg(a_deg) = (
+  box(0.85, 12.2, 1.55, z0=-0.1)
+  | add(box(0.95, 2.3, 0.85, z0=1.48) | move(0, -3.6, 0))
+  | add(box(0.95, 2.3, 0.85, z0=1.48))
+  | add(box(0.95, 2.3, 0.85, z0=1.48) | move(0, 3.6, 0))
+  | rot(0, 0, a_deg)
+  | move(R_CHORD * cos(a_deg * pi / 180), R_CHORD * sin(a_deg * pi / 180), 0)
+)
 
-rail_posts = _post | move(15.4, 15.4, 0)
-  | add(_post, at=[(-15.4, 15.4, 0), (-15.4, -15.4, 0), (15.4, -15.4, 0)])
-  | add(cyl(0.22, 2.0, segs=4, z0=-0.1) | radial(12, r=22.15))
+rail_east = parapet_seg(-45)
+  | add(parapet_seg(-15))
+  | add(parapet_seg(15))
+  | add(parapet_seg(45))
   | flat()
   | unwrap()
-  | mat("rail_iron", color=(0.20, 0.19, 0.27), metallic=0.5, roughness=0.5)
+  | mat("parapet_slate", color=(0.28, 0.28, 0.38), roughness=0.82)
 
-glow_lanterns = box(1.1, 1.1, 1.3, z0=4.7)
-  | add(box(1.1, 1.1, 1.3, z0=4.7), at=[(-30.8, 0, 0), (-30.8, -30.8, 0), (0, -30.8, 0)])
-  | move(15.4, 15.4, 0)
+rail_west = parapet_seg(135)
+  | add(parapet_seg(165))
+  | add(parapet_seg(195))
+  | add(parapet_seg(225))
   | flat()
   | unwrap()
-  | mat("glow_lanterns", color=(0.64, 0.38, 1.0), emissive=(0.64, 0.38, 1.0), emissive_strength=2.0)
-# 5. Cyan storm cracks: thin slabs through the rock clipped to a 3%-larger skin of it, so the
-#    glow lies on the rock faces (6 seams around the cone).
-_slabs = box(0.55, 52.0, 34.0, z0=-34.5) | rot(0, 8, 15)
-  | add(box(0.55, 52.0, 34.0, z0=-34.5) | rot(0, -6, 78))
-  | add(box(0.55, 52.0, 34.0, z0=-34.5) | rot(0, 5, 137))
-glow_cracks = _slabs
-  | intersect(_rockcore | scale(1.03, 1.03, 1.0))
-  | flat()
-  | unwrap()
-  | mat("glow_cracks", color=(0.33, 0.96, 1.0), emissive=(0.3, 0.9, 1.0), emissive_strength=2.0)
+  | mat("parapet_slate", color=(0.28, 0.28, 0.38), roughness=0.82)
 
-# 6. Dark slate spires crowding the north rim, leaning outward, each capped with a cyan
-#    glowing tip that shares its spire transform.
-spires = cone(1.9, 0.15, 18, segs=5, z0=-0.3) | rot(-6, 0, 0) | move(-5, 18.5, 0)
-  | add(cone(1.6, 0.15, 14, segs=5, z0=-0.3) | rot(-5, -7, 0) | move(-15, 12.5, 0))
-  | add(cone(1.5, 0.15, 12, segs=5, z0=-0.3) | rot(-7, 0, 20) | move(5.5, 18, 0))
-  | add(cone(1.7, 0.15, 16, segs=5, z0=-0.3) | rot(-4, 7, 0) | move(14.5, 12, 0))
-  | add(cone(1.2, 0.15, 9, segs=5, z0=-0.3) | rot(0, 8, 0) | move(19, -3, 0))
-  | add(cone(1.3, 0.15, 10, segs=5, z0=-0.3) | rot(0, -8, 0) | move(-19, -2.5, 0))
-  | flat()
-  | unwrap()
-  | mat("spires", color=(0.22, 0.21, 0.30), roughness=0.9)
+# 4 bastion corner lantern pillars dead-center on the 4 parapet wing endpoints (+-60, +-120 deg).
+def pt(r, deg) = (r * cos(deg * pi / 180), r * sin(deg * pi / 180), 0)
 
-glow_tips = cone(0.5, 0.04, 1.9, segs=5, z0=16.1) | rot(-6, 0, 0) | move(-5, 18.5, 0)
-  | add(cone(0.5, 0.04, 1.9, segs=5, z0=12.1) | rot(-5, -7, 0) | move(-15, 12.5, 0))
-  | add(cone(0.5, 0.04, 1.9, segs=5, z0=10.1) | rot(-7, 0, 20) | move(5.5, 18, 0))
-  | add(cone(0.5, 0.04, 1.9, segs=5, z0=14.1) | rot(-4, 7, 0) | move(14.5, 12, 0))
-  | add(cone(0.5, 0.04, 1.9, segs=5, z0=7.1) | rot(0, 8, 0) | move(19, -3, 0))
-  | add(cone(0.5, 0.04, 1.9, segs=5, z0=8.1) | rot(0, -8, 0) | move(-19, -2.5, 0))
+_bastion = box(1.35, 1.35, 4.9, z0=-0.2)
+  | add(box(1.85, 1.85, 0.42, z0=6.12))
+_buttress = box(1.15, 1.15, 2.85, z0=-0.2)
+
+rail_posts = _bastion | move(R_RAIL * cos(60 * pi / 180), R_RAIL * sin(60 * pi / 180), 0)
+  | add(_bastion, at=[pt(R_RAIL, 120), pt(R_RAIL, 240), pt(R_RAIL, 300)])
+  | add(_buttress, at=[pt(R_RAIL, -30), pt(R_RAIL, 0), pt(R_RAIL, 30), pt(R_RAIL, 150), pt(R_RAIL, 180), pt(R_RAIL, 210)])
   | flat()
   | unwrap()
-  | mat("glow_tips", color=(0.33, 0.96, 1.0), emissive=(0.3, 0.9, 1.0), emissive_strength=2.0)
+  | mat("bastion_iron", color=(0.22, 0.22, 0.32), metallic=0.45, roughness=0.55)
+
+_lamp = box(1.20, 1.20, 1.38, z0=4.72)
+glow_lanterns = _lamp | move(R_RAIL * cos(60 * pi / 180), R_RAIL * sin(60 * pi / 180), 0)
+  | add(_lamp, at=[pt(R_RAIL, 120), pt(R_RAIL, 240), pt(R_RAIL, 300)])
+  | flat()
+  | unwrap()
+  | mat("glow_lanterns", color=(0.64, 0.38, 1.0), emissive=(0.64, 0.38, 1.0), emissive_strength=2.2)
+
+# 6. Twin weathered lightning-rod storm towers on West & East flanks (x = +-18.2, y = +10.2 -> North lane 100% OPEN!).
+TW_X = 18.2
+TW_Y = 10.2
+
+_storm_tower = revolve([
+    (0, -0.2), (3.1, -0.2), (3.1, 1.4), (2.5, 1.8), (1.85, 12.0),
+    (2.55, 12.5), (2.55, 13.7), (1.7, 13.7), (0, 13.7)
+  ], segs=6)
+
+towers = (_storm_tower | move(-TW_X, TW_Y, 0))
+  | add(_storm_tower | move(TW_X, TW_Y, 0))
+  | flat()
+  | unwrap()
+  | mat("storm_tower", color=(0.23, 0.23, 0.33), roughness=0.86)
+
+# Tall metallic lightning-rod spires with twin conductor rings atop each tower.
+_rod = revolve([
+    (0, 13.6), (0.65, 13.6), (0.38, 16.0), (1.15, 16.1), (1.15, 16.5), (0.34, 16.6),
+    (0.28, 18.2), (0.88, 18.3), (0.88, 18.65), (0.24, 18.75), (0.18, 20.2), (0, 20.2)
+  ], segs=6)
+
+tower_iron = (_rod | move(-TW_X, TW_Y, 0))
+  | add(_rod | move(TW_X, TW_Y, 0))
+  | flat()
+  | unwrap()
+  | mat("tower_iron", color=(0.42, 0.45, 0.56), metallic=0.78, roughness=0.35)
+
+# Glowing cyan tesla-coil orbs perched atop the lightning rods + flush vertical cyan rune inlays on tower faces.
+glow_tips = (orb(1.22) | move(-TW_X, TW_Y, 21.1))
+  | add(orb(1.22) | move(TW_X, TW_Y, 21.1))
+  | add(box(0.55, 0.55, 6.6) | rot(0, -3.5, 0) | move(-TW_X + 1.62, TW_Y - 0.92, 6.8))
+  | add(box(0.55, 0.55, 6.6) | rot(0, 3.5, 0) | move(TW_X - 1.62, TW_Y - 0.92, 6.8))
+  | flat()
+  | unwrap()
+  | mat("glow_tips", color=(0.30, 0.96, 1.0), emissive=(0.28, 0.94, 1.0), emissive_strength=2.4)
+
+# 7. Jagged outward-leaning basalt crags anchoring the outer rim flanks (clear of battlements & Due North!).
+crags = (cone(2.2, 0.12, 11.5, segs=5, z0=-1.6) | rot(8, -22, 10) | move(-27.2, -9.5, 0))
+  | add(cone(2.0, 0.12, 10.5, segs=5, z0=-1.6) | rot(8, 22, -10) | move(27.2, -9.5, 0))
+  | add(cone(1.8, 0.10, 9.2, segs=5, z0=-1.6) | rot(-12, -20, 20) | move(-25.8, 14.5, 0))
+  | add(cone(1.8, 0.10, 9.2, segs=5, z0=-1.6) | rot(-12, 20, -20) | move(25.8, 14.5, 0))
+  | flat()
+  | unwrap()
+  | mat("basalt_crags", color=(0.18, 0.18, 0.27), roughness=0.90)

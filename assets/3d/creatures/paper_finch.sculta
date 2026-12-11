@@ -1,67 +1,123 @@
 # Paper Finch — Common Breeze creature (flyakite)
-# Z-up, 1.0 = 1 stud, +Y = beak. Body centre ~ origin, ~3.2 wingspan, ~2.2 beak-to-tail.
-# An origami finch: 4-sided faceted body and head, folded-triangle wings with a red crease
-# stripe, a paper fan tail. Flat shading on purpose (paper folds). wing_L / wing_R hinge.
+# Z-up, 1.0 = 1 stud, +Y = beak. Body centre ~ origin, ~3.2 wingspan, ~2.3 beak-to-tail.
+# An origami finch: folded paper body with belly pleats, origami neck collar, layered stepped-fold
+# wings (wing_L / wing_R hinge), flush dorsal crease + crest, and chevron-ribbed paper fan tail.
+# Flat shading on purpose (crisp paper folds). Target: 550-800 tris.
 
 def ball(r, k=6, n=12) = revolve([(r * sin(pi * i / k), -r * cos(pi * i / k)) for i in range(k + 1)], segs=n)
-def eyes(r, x, y, z, ry) = ball(r, 4, 8) | scale(0.9, 0.5, 1.1) | rot(0, 0, ry) | move(x, y, z)
-  | add(ball(r, 4, 8) | scale(0.9, 0.5, 1.1) | rot(0, 0, -ry) | move(-x, y, z))
-def lights(r, x, y, z) = ball(r, 2, 6) | move(x + 0.03, y + 0.05, z + 0.06)
-  | add(ball(r, 2, 6) | move(-x + 0.06, y + 0.05, z + 0.06))
 
-body = revolve([(0, -0.62), (0.42, -0.12), (0.36, 0.34), (0, 0.58)], segs=4)
-  | rot(-90, 0, 45)
-  | scale(1.0, 1.0, 0.85)
-  | add(revolve([(0, -0.3), (0.3, -0.05), (0.24, 0.2), (0, 0.32)], segs=4) | rot(0, 0, 45) | move(0.0, 0.55, 0.42))
+# 1. Origami body: rot(0,0,45) BEFORE rot(-90,0,0) so the 4-sided torso aligns straight along +Y,
+#    plus flush folded breast/belly paper pleats and sculpted origami head.
+_torso = revolve([(0, -0.58), (0.28, -0.42), (0.44, -0.10), (0.40, 0.30), (0.22, 0.50), (0, 0.58)], segs=4)
+  | rot(0, 0, 45)
+  | rot(-90, 0, 0)
+  | scale(1.0, 1.0, 0.88)
+
+_pleat1 = extrude2d([(-0.22, 0.24), (0.22, 0.24), (0.17, 0.02), (0.0, -0.06), (-0.17, 0.02)], -0.025, 0.025)
+  | rot(14, 0, 0)
+  | move(0.0, 0.14, -0.25)
+_pleat2 = extrude2d([(-0.23, 0.10), (0.23, 0.10), (0.16, -0.14), (0.0, -0.24), (-0.16, -0.14)], -0.025, 0.025)
+  | rot(-4, 0, 0)
+  | move(0.0, -0.06, -0.27)
+
+_head = revolve([(0, -0.30), (0.28, -0.10), (0.31, 0.06), (0.24, 0.24), (0, 0.36)], segs=4)
+  | rot(0, 0, 45)
+  | move(0.0, 0.52, 0.38)
+
+body = _torso
+  | add(_pleat1)
+  | add(_pleat2)
+  | add(_head)
   | flat()
   | unwrap()
   | mat("paper_cream", color=(0.98, 0.95, 0.87), roughness=0.85)
 
-beak = cone(0.1, 0.0, 0.26, segs=3) | rot(-90, 0, 0) | move(0.0, 0.82, 0.42)
+# 2. Folded origami beak (crisp upper + lower paper triangles projecting cleanly from face).
+beak = cone(0.11, 0.0, 0.30, segs=3, z0=0) | rot(-90, 0, 0) | move(0.0, 0.72, 0.43)
+  | add(cone(0.075, 0.0, 0.20, segs=3, z0=0) | rot(-102, 0, 180) | move(0.0, 0.72, 0.37))
   | flat()
   | unwrap()
-  | mat("paper_orange", color=(1.0, 0.62, 0.22), roughness=0.8)
+  | mat("paper_orange", color=(1.0, 0.60, 0.20), roughness=0.8)
 
-# Red crease stripe over the back (a folded strip) + crest flap.
-crease = extrude2d([(-0.06, -0.5), (0.06, -0.5), (0.06, 0.45), (-0.06, 0.45)], 0.0, 0.03) | rot(-12, 0, 0) | move(0.0, 0.05, 0.34)
-  | add(extrude2d([(0.0, 0.0), (0.16, 0.34), (-0.04, 0.22)], -0.015, 0.015) | rot(90, 0, 90) | move(0.0, 0.5, 0.7))
+# 3. Flush red dorsal crease strip hugging the exact dorsal ridge profile + origami neck collar + crest.
+_back_strip = extrude2d([
+    (-0.46, 0.14),
+    (-0.42, 0.26),
+    (-0.10, 0.405),
+    (0.30, 0.372),
+    (0.42, 0.26),
+    (0.34, 0.20),
+    (-0.10, 0.32),
+    (-0.40, 0.18)
+  ], -0.055, 0.055)
+  | rot(90, 0, 90)
+_collar = revolve([(0.24, -0.05), (0.31, 0.0), (0.26, 0.08), (0.20, 0.04)], segs=4)
+  | rot(0, 0, 45)
+  | rot(-28, 0, 0)
+  | move(0.0, 0.46, 0.20)
+_crest = extrude2d([(0.0, -0.06), (0.18, 0.32), (0.02, 0.20), (-0.10, 0.36), (-0.14, 0.06)], -0.02, 0.02)
+  | rot(90, 0, 90)
+  | move(0.0, 0.50, 0.64)
+
+crease = _back_strip
+  | add(_collar)
+  | add(_crest)
   | flat()
   | unwrap()
   | mat("paper_red", color=(0.88, 0.22, 0.24), roughness=0.85)
 
-tail = extrude2d([(0.0, 0.0), (0.42, -0.62), (0.14, -0.5), (0.0, -0.7), (-0.14, -0.5), (-0.42, -0.62)], -0.02, 0.02) | rot(-20, 0, 0) | move(0.0, -0.5, 0.08)
+# 4. Seated origami fan tail with folded chevron ribs (embedded solidly into rear torso at y = -0.40).
+_tail_fan = extrude2d([(0.0, 0.08), (0.46, -0.64), (0.16, -0.50), (0.0, -0.74), (-0.16, -0.50), (-0.46, -0.64)], -0.025, 0.025)
+_tail_rib_c = extrude2d([(-0.04, 0.06), (0.04, 0.06), (0.02, -0.68), (-0.02, -0.68)], 0.02, 0.055)
+_tail_rib_r = extrude2d([(0.02, 0.02), (0.08, -0.02), (0.40, -0.58), (0.32, -0.58)], 0.02, 0.05)
+_tail_rib_l = extrude2d([(-0.02, 0.02), (-0.32, -0.58), (-0.40, -0.58), (-0.08, -0.02)], 0.02, 0.05)
+tail = _tail_fan
+  | add(_tail_rib_c)
+  | add(_tail_rib_r)
+  | add(_tail_rib_l)
+  | rot(-16, 0, 0)
+  | move(0.0, -0.40, 0.04)
   | flat()
   | unwrap()
   | mat("paper_red", color=(0.88, 0.22, 0.24), roughness=0.85)
 
-feet = cone(0.05, 0.0, 0.2, segs=3, z0=-0.2) | rot(180, 0, 0) | move(0.14, 0.05, -0.32)
-  | add(cone(0.05, 0.0, 0.2, segs=3, z0=-0.2) | rot(180, 0, 0) | move(-0.14, 0.05, -0.32))
+# 5. Enlarged folded origami feet projecting cleanly below the belly.
+def leg(s) = cone(0.055, 0.035, 0.24, segs=4) | move(s * 0.14, 0.02, -0.34)
+  | add(extrude2d([(0.0, 0.16), (0.10, -0.06), (0.03, -0.04), (0.0, -0.10), (-0.03, -0.04), (-0.10, -0.06)], -0.025, 0.025) | move(s * 0.14, 0.06, -0.46))
+feet = leg(1)
+  | add(leg(-1))
   | flat()
   | unwrap()
-  | mat("paper_orange", color=(1.0, 0.62, 0.22), roughness=0.8)
+  | mat("paper_orange", color=(1.0, 0.60, 0.20), roughness=0.8)
 
-eye_dark = ball(0.06, 2, 6) | move(0.16, 0.74, 0.5)
-  | add(ball(0.06, 2, 6) | move(-0.16, 0.74, 0.5))
-  | flat()
+# 6. Glossy dark eyes + symmetric surface-hugging catchlights.
+eye_dark = ball(0.072, 2, 6) | scale(0.8, 0.9, 1.0) | move(0.21, 0.68, 0.45)
+  | add(ball(0.072, 2, 6) | scale(0.8, 0.9, 1.0) | move(-0.21, 0.68, 0.45))
+  | smooth(angle=70)
   | unwrap()
-  | mat("eye_dark", color=(0.04, 0.04, 0.08), roughness=0.2)
+  | mat("eye_dark", color=(0.04, 0.04, 0.08), roughness=0.15)
 
-glow_eyes = ball(0.022, 2, 5) | move(0.18, 0.79, 0.53)
-  | add(ball(0.022, 2, 5) | move(-0.14, 0.79, 0.53))
-  | flat()
+glow_eyes = ball(0.026, 2, 5) | move(0.245, 0.72, 0.48)
+  | add(ball(0.026, 2, 5) | move(-0.245, 0.72, 0.48))
+  | smooth(angle=70)
   | unwrap()
-  | mat("eye_catchlight", color=(1.0, 1.0, 1.0), emissive=(1.0, 1.0, 1.0), emissive_strength=2.0)
+  | mat("eye_catchlight", color=(1.0, 1.0, 1.0), emissive=(1.0, 1.0, 1.0), emissive_strength=1.8)
 
-# Folded wings: big cream triangle + red leading fold, hinge at the local origin, +X (s = 1).
-def wing(s) = extrude2d([(0.0, 0.3), (s * 1.45, -0.05), (s * 0.95, -0.25), (s * 0.55, -0.12), (0.0, -0.3)], -0.02, 0.02)
-def fold(s) = extrude2d([(0.0, 0.3), (s * 1.45, -0.05), (s * 1.2, -0.02), (0.0, 0.18)], 0.02, 0.045)
-_wing_R = wing(1) | add(fold(1))
+# 7. Layered stepped-fold origami wings (hinge at local origin, extending +X for s = 1).
+def wmain(s) = extrude2d([(0.0, 0.30), (s * 1.48, -0.04), (s * 1.05, -0.28), (s * 0.68, -0.16), (s * 0.45, -0.34), (0.0, -0.30)], -0.02, 0.02)
+def wstep1(s) = extrude2d([(0.0, 0.30), (s * 1.44, -0.04), (s * 1.08, -0.06), (s * 0.52, 0.06), (0.0, 0.12)], 0.02, 0.048)
+def wstep2(s) = extrude2d([(0.0, 0.22), (s * 0.96, -0.04), (s * 0.64, -0.16), (0.0, -0.12)], 0.045, 0.068)
+def wmain_l() = extrude2d([(0.0, 0.30), (0.0, -0.30), (-0.45, -0.34), (-0.68, -0.16), (-1.05, -0.28), (-1.48, -0.04)], -0.02, 0.02)
+def wstep1_l() = extrude2d([(0.0, 0.30), (0.0, 0.12), (-0.52, 0.06), (-1.08, -0.06), (-1.44, -0.04)], 0.02, 0.048)
+def wstep2_l() = extrude2d([(0.0, 0.22), (0.0, -0.12), (-0.64, -0.16), (-0.96, -0.04)], 0.045, 0.068)
+
+_wing_R = wmain(1) | add(wstep1(1)) | add(wstep2(1))
   | flat()
   | unwrap()
   | mat("paper_cream", color=(0.98, 0.95, 0.87), roughness=0.85)
-_wing_L = wing(-1) | add(fold(-1))
+_wing_L = wmain_l() | add(wstep1_l()) | add(wstep2_l())
   | flat()
   | unwrap()
   | mat("paper_cream", color=(0.98, 0.95, 0.87), roughness=0.85)
-inst(_wing_R, at=(0.26, 0.05, 0.3), rot=(0, -14, 0), name="wing_R")
-inst(_wing_L, at=(-0.26, 0.05, 0.3), rot=(0, 14, 0), name="wing_L")
+inst(_wing_R, at=(0.24, 0.04, 0.18), rot=(0, -14, 0), name="wing_R")
+inst(_wing_L, at=(-0.24, 0.04, 0.18), rot=(0, 14, 0), name="wing_L")

@@ -1,0 +1,59 @@
+# SkyToriiGate — crimson-gold torii spanning the flight corridor (flyakite, Cloud -> Storm band)
+# Z-up, 1.0 = 1 stud. Pivot; the pillar bases sit at z = 0, centred between the pillars.
+# Pillar centres at x = +-162 (matches WorldLayout flankClearX 136 + 26 at the capped steer half),
+# so the 324-stud opening never clips kites. Each pillar stands on a floating rock wrapped in a
+# cloud skirt. Upturned kasagi with a gold cap, nuki tie beam and a glowing gold plaque.
+
+HX = 162.0
+N = 9
+def wob(i, ph) = 1.0 + 0.13 * sin(3 * 2 * pi * i / N + ph) + 0.07 * sin(5 * 2 * pi * i / N + 2 * ph)
+def rg(r, ph) = [(r * wob(i, ph) * cos(2 * pi * i / N), 0.85 * r * wob(i, ph) * sin(2 * pi * i / N)) for i in range(N)]
+def ring(n, r, ph, k) = [(r * (1 + k * sin(3 * 2 * pi * i / n + ph)) * cos(2 * pi * i / n), r * (1 + k * sin(3 * 2 * pi * i / n + ph)) * sin(2 * pi * i / n)) for i in range(n)]
+
+_pillar = cone(4.4, 3.7, 72.0, segs=10, z0=0.0)
+pillars = _pillar | move(-HX, 0, 0) | add(_pillar | move(HX, 0, 0))
+  | smooth(40)
+  | unwrap()
+  | mat("crimson", color=(0.85, 0.21, 0.19), roughness=0.6)
+
+_sleeve = cone(5.3, 5.0, 6.0, segs=10, z0=0.0)
+sleeves = _sleeve | move(-HX, 0, 0) | add(_sleeve | move(HX, 0, 0))
+  | smooth(40)
+  | unwrap()
+  | mat("lacquer_black", color=(0.12, 0.10, 0.12), roughness=0.5)
+
+# Nuki tie beam + shimaki lower lintel + upturned kasagi.
+beams = box(352.0, 4.6, 5.2, z0=49.0)
+  | add(box(362.0, 8.0, 4.2, z0=64.0))
+  | add(box(300.0, 11.0, 4.6, z0=68.2))
+  | add(box(46.0, 11.0, 4.6, z0=0.0) | rot(0, -7, 0) | move(171.0, 0, 70.6))
+  | add(box(46.0, 11.0, 4.6, z0=0.0) | rot(0, 7, 0) | move(-171.0, 0, 70.6))
+  | flat()
+  | unwrap()
+  | mat("crimson_beam", color=(0.85, 0.21, 0.19), roughness=0.6)
+
+trim = box(302.0, 11.8, 1.6, z0=72.8)
+  | add(box(47.0, 11.8, 1.6, z0=0.0) | rot(0, -7, 0) | move(171.6, 0, 75.2))
+  | add(box(47.0, 11.8, 1.6, z0=0.0) | rot(0, 7, 0) | move(-171.6, 0, 75.2))
+  | add(box(15.0, 5.0, 9.8, z0=54.2))
+  | flat()
+  | unwrap()
+  | mat("gold", color=(1.0, 0.81, 0.26), metallic=0.6, roughness=0.35)
+
+glow_plaque = box(12.0, 6.4, 7.6, z0=55.3)
+  | flat()
+  | unwrap()
+  | mat("glow_plaque", color=(1.0, 0.86, 0.42), emissive=(1.0, 0.78, 0.30), emissive_strength=2.0)
+
+# Floating rocks under each pillar (inverted spires) and soft cloud skirts.
+_rock = loft([(-34.0, rg(2.0, 0.3)), (-22.0, rg(6.5, 1.4)), (-8.0, rg(10.0, 2.2)), (0.4, rg(11.0, 0.9))], segs=9)
+rock = _rock | rot(0, 0, 24) | move(-HX, 0, 0) | add(_rock | rot(0, 0, -24) | move(HX, 0, 0))
+  | flat()
+  | unwrap()
+  | mat("rock", color=(0.55, 0.50, 0.58), roughness=0.95)
+
+_cloud = loft([(-6.0, ring(12, 9.0, 0.3, 0.12)), (-2.0, ring(12, 14.5, 1.2, 0.16)), (2.5, ring(12, 12.5, 0.8, 0.2)), (5.0, ring(12, 6.5, 2.1, 0.15))], segs=12)
+cloud = _cloud | move(-HX, 0, 0) | add(_cloud | rot(0, 0, 50) | move(HX, 0, 0))
+  | flat()
+  | unwrap()
+  | mat("cloud", color=(0.98, 0.96, 1.0, 0.8), roughness=1.0)

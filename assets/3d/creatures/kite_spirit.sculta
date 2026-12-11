@@ -1,77 +1,115 @@
 # Kite Spirit — Rare Breeze creature (flyakite)
 # Z-up, 1.0 = 1 stud, +Y = face. Body centre ~ origin, ~2.6 wide, ~3.4 tall incl. tail.
-# A little living patang: a puffy diamond body standing nose-up, a glowing heart gem, ribbon
-# streamer arms (wing_L / wing_R hinge) and a long bow-tied tail. Rare cue: the bow-tail +
-# gold-trimmed crest fin.
+# A little living patang: plush pillowed diamond cushion body standing nose-up, inlaid gold
+# diamond frame, gold crest fin, flush glowing heart gem, wavy streamer arms (wing_L / wing_R
+# hinge), and chunky curved ribbon tail with three 3D golden bows. Target: 600-950 tris.
 
 def ball(r, k=6, n=12) = revolve([(r * sin(pi * i / k), -r * cos(pi * i / k)) for i in range(k + 1)], segs=n)
-def eyes(r, x, y, z, ry) = ball(r, 4, 8) | scale(0.9, 0.5, 1.1) | rot(0, 0, ry) | move(x, y, z)
-  | add(ball(r, 4, 8) | scale(0.9, 0.5, 1.1) | rot(0, 0, -ry) | move(-x, y, z))
-def lights(r, x, y, z) = ball(r, 2, 6) | move(x + 0.03, y + 0.05, z + 0.06)
-  | add(ball(r, 2, 6) | move(-x + 0.06, y + 0.05, z + 0.06))
 
-# Puffy diamond body: a 4-sided lathe (diamond silhouette), smoothed so it reads soft.
-body = revolve([(0, -0.95), (0.45, -0.35), (0.62, 0.15), (0.38, 0.7), (0, 1.05)], segs=4)
+# Rounded 12-point patang diamond contour in (x, z_up) for smooth pillowed lofting.
+def rdia(k) = [
+    (0.0, k * 1.04),
+    (k * 0.24, k * 0.82),
+    (k * 0.56, k * 0.50),
+    (k * 0.80, k * 0.18),
+    (k * 0.78, k * 0.02),
+    (k * 0.52, k * -0.34),
+    (k * 0.22, k * -0.74),
+    (0.0, k * -0.94),
+    (k * -0.22, k * -0.74),
+    (k * -0.52, k * -0.34),
+    (k * -0.78, k * 0.02),
+    (k * -0.80, k * 0.18),
+    (k * -0.56, k * 0.50),
+    (k * -0.24, k * 0.82)
+  ]
+
+# 1. Plush pillowed patang diamond cushion (lofted front-to-back along Z then rotated so +Y = face).
+body = loft([
+    (-0.29, rdia(0.32)),
+    (-0.23, rdia(0.72)),
+    (-0.13, rdia(0.94)),
+    (0.00, rdia(1.00)),
+    (0.13, rdia(0.94)),
+    (0.23, rdia(0.72)),
+    (0.29, rdia(0.32))
+  ], segs=14)
+  | rot(90, 0, 0)
+  | smooth(angle=65)
+  | unwrap()
+  | mat("spirit_teal", color=(0.24, 0.84, 0.86), roughness=0.38)
+
+# 2. Clean inlaid metallic-gold diamond frame hugging the cushion perimeter (hollow extrude2d).
+trim = extrude2d(rdia(1.06), -0.095, 0.095, holes=[rdia(0.92)])
+  | rot(90, 0, 0)
+  | smooth(angle=45)
+  | unwrap()
+  | mat("trim_gold", color=(1.0, 0.80, 0.28), metallic=0.82, roughness=0.24)
+
+# 3. Rare-tier golden crown crest fin seated cleanly at the top nose point.
+crest = extrude2d([(0.0, 1.50), (0.12, 1.18), (0.34, 1.32), (0.18, 0.88), (-0.18, 0.88), (-0.34, 1.32), (-0.12, 1.18)], -0.045, 0.045)
+  | rot(90, 0, 0)
+  | flat()
+  | unwrap()
+  | mat("trim_gold", color=(1.0, 0.80, 0.28), metallic=0.82, roughness=0.24)
+
+# 4. Glowing heart/diamond chest core seated flush into the front cushion face (zero floating gap).
+glow_core = cone(0.17, 0.0, 0.12, segs=4, z0=0.0)
+  | add(cone(0.17, 0.0, 0.08, segs=4, z0=0.0) | rot(180, 0, 0))
   | rot(0, 0, 45)
-  | scale(1.15, 0.6, 1.0)
-  | smooth(angle=50)
-  | unwrap()
-  | mat("spirit_teal", color=(0.30, 0.85, 0.85), roughness=0.4)
-
-trim = revolve([(0, -0.98), (0.47, -0.36), (0.645, 0.15), (0.40, 0.72), (0, 1.08)], segs=4)
-  | rot(0, 0, 45)
-  | scale(1.15, 0.6, 1.0)
-  | cut(box(3.0, 3.0, 3.0) | move(0.0, 1.62, 0.0))
-  | cut(box(3.0, 3.0, 3.0) | move(0.0, -1.62, 0.0))
+  | rot(-90, 0, 0)
+  | move(0.0, 0.22, -0.22)
   | flat()
   | unwrap()
-  | mat("trim_gold", color=(1.0, 0.80, 0.30), metallic=0.8, roughness=0.25)
+  | mat("glow_core", color=(1.0, 0.44, 0.62), emissive=(1.0, 0.36, 0.56), emissive_strength=1.8)
 
-crest = extrude2d([(0.0, 0.95), (0.08, 1.45), (0.3, 1.25), (0.12, 0.9)], -0.03, 0.03) | rot(90, 0, 90)
-  | add(extrude2d([(0.0, 0.95), (-0.12, 0.9), (-0.3, 1.25), (-0.08, 1.45)], -0.03, 0.03) | rot(90, 0, 90) | rot(0, 0, 180))
-  | flat()
-  | unwrap()
-  | mat("trim_gold", color=(1.0, 0.80, 0.30), metallic=0.8, roughness=0.25)
-
-glow_core = cone(0.16, 0.0, 0.14, segs=4) | add(cone(0.16, 0.0, 0.1, segs=4) | rot(180, 0, 0)) | rot(-90, 0, 0) | move(0.0, 0.36, -0.25)
-  | flat()
-  | unwrap()
-  | mat("glow_core", color=(1.0, 0.45, 0.60), emissive=(1.0, 0.40, 0.55), emissive_strength=2.0)
-
-eye_dark = eyes(0.12, 0.2, 0.34, 0.32, 20)
+# 5. Glossy dark eyes + symmetric surface-hugging catchlights on the front cushion face.
+eye_dark = ball(0.12, 4, 8) | scale(0.92, 0.52, 1.12) | rot(0, 0, 14) | move(0.21, 0.25, 0.28)
+  | add(ball(0.12, 4, 8) | scale(0.92, 0.52, 1.12) | rot(0, 0, -14) | move(-0.21, 0.25, 0.28))
   | smooth(angle=70)
   | unwrap()
-  | mat("eye_dark", color=(0.04, 0.04, 0.08), metallic=0.3, roughness=0.06)
+  | mat("eye_dark", color=(0.04, 0.04, 0.08), metallic=0.25, roughness=0.08)
 
-glow_eyes = lights(0.035, 0.2, 0.34, 0.32)
+glow_eyes = ball(0.036, 2, 6) | move(0.245, 0.295, 0.325)
+  | add(ball(0.036, 2, 6) | move(-0.245, 0.295, 0.325))
   | smooth(angle=70)
   | unwrap()
-  | mat("eye_catchlight", color=(1.0, 1.0, 1.0), emissive=(1.0, 1.0, 1.0), emissive_strength=2.0)
+  | mat("eye_catchlight", color=(1.0, 1.0, 1.0), emissive=(1.0, 1.0, 1.0), emissive_strength=1.9)
 
-# Long ribbon tail with three bows.
-_rib = [(0.08, 0.0), (0.0, 0.015), (-0.08, 0.0), (0.0, -0.015)]
-tail = sweep(_rib, bezier([(0.0, 0.0, -0.95), (0.25, -0.1, -1.4), (-0.25, -0.1, -1.9), (0.1, 0.0, -2.4)], segs=8), scale_end=0.6)
-  | smooth(angle=50)
+# 6. Chunky rounded curved ribbon tail visible from both front and side views.
+_rib = [(0.075 * cos(2 * pi * i / 6), 0.045 * sin(2 * pi * i / 6)) for i in range(6)]
+tail = sweep(_rib, bezier([(0.0, 0.0, -0.88), (0.28, -0.08, -1.35), (-0.28, -0.08, -1.85), (0.12, 0.0, -2.35)], segs=10), scale_end=0.72)
+  | smooth(angle=55)
   | unwrap()
-  | mat("ribbon_pink", color=(1.0, 0.55, 0.70), roughness=0.5)
+  | mat("ribbon_pink", color=(1.0, 0.52, 0.68), roughness=0.48)
 
-_bow = extrude2d([(0.0, 0.0), (0.22, 0.12), (0.22, -0.12), (0.0, 0.0), (-0.22, -0.12), (-0.22, 0.12)], -0.03, 0.03) | rot(90, 0, 0)
-bows = _bow | move(0.12, -0.08, -1.32)
-  | add(_bow | move(-0.12, -0.08, -1.82))
-  | add(_bow | move(0.08, -0.03, -2.3))
+# 7. Three non-degenerate golden ribbon bows placed directly on the bezier tail curve points.
+def bx(t) = 3 * (1 - t) * (1 - t) * t * 0.28 + 3 * (1 - t) * t * t * (-0.28) + t * t * t * 0.12
+def by(t) = 3 * (1 - t) * (1 - t) * t * (-0.08) + 3 * (1 - t) * t * t * (-0.08)
+def bz(t) = (1 - t) * (1 - t) * (1 - t) * (-0.88) + 3 * (1 - t) * (1 - t) * t * (-1.35) + 3 * (1 - t) * t * t * (-1.85) + t * t * t * (-2.35)
+
+_bow_r = extrude2d([(0.02, 0.035), (0.24, 0.13), (0.24, -0.13), (0.02, -0.035)], -0.042, 0.042) | rot(90, 0, 0)
+_bow_l = extrude2d([(-0.02, 0.035), (-0.02, -0.035), (-0.24, -0.13), (-0.24, 0.13)], -0.042, 0.042) | rot(90, 0, 0)
+_bow_k = ball(0.068, 3, 6) | scale(1.0, 1.15, 0.9)
+_bow = _bow_r | add(_bow_l) | add(_bow_k)
+
+bows = _bow | move(bx(0.28), by(0.28), bz(0.28))
+  | add(_bow | move(bx(0.58), by(0.58), bz(0.58)))
+  | add(_bow | move(bx(0.85), by(0.85), bz(0.85)))
   | flat()
   | unwrap()
-  | mat("trim_gold", color=(1.0, 0.80, 0.30), metallic=0.8, roughness=0.25)
+  | mat("trim_gold", color=(1.0, 0.80, 0.28), metallic=0.82, roughness=0.24)
 
-# Streamer arms: wavy ribbon flags hinged at the shoulders (+X for s = 1).
-def arm(s) = extrude2d([(0.0, 0.08), (s * 0.45, 0.14), (s * 0.85, 0.02), (s * 1.1, 0.1), (s * 0.95, -0.08), (s * 0.5, -0.04), (0.0, -0.08)], -0.025, 0.025) | rot(90, 0, 0)
-_wing_R = arm(1)
+# 8. Wavy ribbon streamer arms hinged at the shoulders (+X for s = 1).
+def arm_r() = extrude2d([(0.0, 0.09), (0.45, 0.15), (0.85, 0.03), (1.12, 0.11), (0.98, -0.09), (0.50, -0.05), (0.0, -0.09)], -0.032, 0.032) | rot(90, 0, 0)
+def arm_l() = extrude2d([(0.0, 0.09), (0.0, -0.09), (-0.50, -0.05), (-0.98, -0.09), (-1.12, 0.11), (-0.85, 0.03), (-0.45, 0.15)], -0.032, 0.032) | rot(90, 0, 0)
+_wing_R = arm_r()
   | smooth(angle=40)
   | unwrap()
-  | mat("ribbon_pink", color=(1.0, 0.55, 0.70), roughness=0.5)
-_wing_L = arm(-1)
+  | mat("ribbon_pink", color=(1.0, 0.52, 0.68), roughness=0.48)
+_wing_L = arm_l()
   | smooth(angle=40)
   | unwrap()
-  | mat("ribbon_pink", color=(1.0, 0.55, 0.70), roughness=0.5)
-inst(_wing_R, at=(0.6, 0.0, 0.12), rot=(0, -10, 0), name="wing_R")
-inst(_wing_L, at=(-0.6, 0.0, 0.12), rot=(0, 10, 0), name="wing_L")
+  | mat("ribbon_pink", color=(1.0, 0.52, 0.68), roughness=0.48)
+inst(_wing_R, at=(0.74, 0.0, 0.10), rot=(0, -10, 0), name="wing_R")
+inst(_wing_L, at=(-0.74, 0.0, 0.10), rot=(0, 10, 0), name="wing_L")

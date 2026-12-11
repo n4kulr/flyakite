@@ -1,13 +1,19 @@
-# Cloud Puff c — translucent faceted cumulus for the sky corridor (flyakite)
-# Z-up, 1.0 = 1 stud, centred at origin, ~42 wide. Wide stretched bank.
-# One loft (no booleans) so it stays well under the 250-tri brief: lobed rings
-# (sin(3θ)/sin(5θ) wobble) stacked with shifting phases read as several domes.
-# Code scales, tints per world band and drives Transparency (proximity fade).
+# Cloud Puff c — translucent faceted cumulus cluster for the sky corridor (flyakite)
+# Z-up, 1.0 = 1 stud, centred at origin, ~42 wide. Wide stretched horizon cumulus bank
+# made of four overlapping low domes with a soft flat underside.
 
-def ring(n, r, ph, k) = [(r * (1 + k * sin(3 * 2 * pi * i / n + ph) + 0.06 * sin(5 * 2 * pi * i / n + 2 * ph)) * cos(2 * pi * i / n), r * (1 + k * sin(3 * 2 * pi * i / n + ph) + 0.06 * sin(5 * 2 * pi * i / n + 2 * ph)) * sin(2 * pi * i / n)) for i in range(n)]
+def dome(r, sx=1.0, sy=1.0, sz=1.0) = revolve([
+  (0.0, -0.32 * r),
+  (0.84 * r, -0.32 * r),
+  (1.00 * r, 0.08 * r),
+  (0.68 * r, 0.72 * r),
+  (0.0, 1.00 * r)
+], segs=6) | scale(sx, sy, sz)
 
-cloud = loft([(-3.0, ring(14, 7.6, 2.6, 0.10)), (-0.8, ring(14, 10.2, 0.9, 0.15)), (3.2, ring(14, 10.0, 2.6 + 0.5, 0.20)), (7.0, ring(14, 7.6, 0.9 + 0.9, 0.24)), (10.0, ring(14, 3.8, 2.6 + 1.4, 0.18))])
-  | scale(1.8, 1.0, 1.0)
+cloud = dome(7.4, 1.18, 0.92, 0.92) | move(-5.2, 0.4, -0.6)
+  | add(dome(6.8, 1.15, 0.90, 0.86) | move(5.8, -0.6, -0.8))
+  | add(dome(5.6, 1.12, 0.88, 0.76) | move(-14.6, -0.4, -1.4))
+  | add(dome(5.2, 1.15, 0.88, 0.72) | move(15.0, 0.6, -1.5))
   | flat()
   | unwrap()
   | mat("cloud", color=(1.0, 1.0, 1.0, 0.7), roughness=1.0)

@@ -1,80 +1,105 @@
 # Sky Whalelet — Rare Cloud Sea creature (flyakite)
-# Z-up, 1.0 = 1 stud, +Y = head. Body centre ~ origin, ~3.4 long, ~2.4 fin span.
-# A chubby baby whale: lofted body tapering to a tail stock, cream throat grooves, raised
-# flukes, side flippers (wing_L / wing_R hinge), and a glowing water spout curl. Rare cue: the
-# spout plume + star birthmark on the forehead.
+# Z-up, 1.0 = 1 stud, +Y = head. Body centre ~ origin, ~3.5 long, ~2.5 fin span.
+# A chubby baby whale: smoothly rounded lofted body tapering to a tail stock, cream belly,
+# raised flukes, side flippers (wing_L / wing_R hinge), cohesive twin-arc glowing water spout,
+# un-clipped golden forehead star, and symmetric catchlights. Target: 750-1,200 tris.
 
 def ball(r, k=6, n=12) = revolve([(r * sin(pi * i / k), -r * cos(pi * i / k)) for i in range(k + 1)], segs=n)
-def eyes(r, x, y, z, ry) = ball(r, 4, 8) | scale(0.9, 0.5, 1.1) | rot(0, 0, ry) | move(x, y, z)
-  | add(ball(r, 4, 8) | scale(0.9, 0.5, 1.1) | rot(0, 0, -ry) | move(-x, y, z))
-def lights(r, x, y, z) = ball(r, 2, 6) | move(x + 0.03, y + 0.05, z + 0.06)
-  | add(ball(r, 2, 6) | move(-x + 0.06, y + 0.05, z + 0.06))
-def el(w, h, zc) = [(w * cos(2 * pi * i / 12), zc + h * sin(2 * pi * i / 12)) for i in range(12)]
+def el(w, h, zc) = [(w * cos(2 * pi * i / 14), zc + h * sin(2 * pi * i / 14)) for i in range(14)]
 
-# Loft along +Z then rot(-90) so +Z -> +Y (sections are (x, z) after rotation: el(w, h, zc)).
-body = loft([(-1.55, el(0.1, 0.12, 0.15)), (-1.1, el(0.32, 0.3, 0.08)), (-0.4, el(0.68, 0.62, 0.0)), (0.35, el(0.78, 0.72, 0.02)), (0.95, el(0.62, 0.6, 0.06)), (1.3, el(0.3, 0.3, 0.0))], segs=12)
+# 1. Plump whale body with smoothly rounded dome snout (extra nose-tip loft rings, no chopped cap).
+body = loft([
+    (-1.58, el(0.08, 0.10, 0.16)),
+    (-1.12, el(0.32, 0.30, 0.08)),
+    (-0.42, el(0.68, 0.62, 0.0)),
+    (0.34, el(0.78, 0.72, 0.02)),
+    (0.92, el(0.64, 0.62, 0.05)),
+    (1.20, el(0.46, 0.44, 0.02)),
+    (1.38, el(0.24, 0.24, -0.02)),
+    (1.48, el(0.07, 0.07, -0.04))
+  ], segs=14)
   | rot(-90, 0, 0)
   | scale(1.0, 1.0, -1.0)
   | smooth(angle=70)
   | unwrap()
-  | mat("whale_blue", color=(0.36, 0.58, 0.95), roughness=0.45)
+  | mat("whale_blue", color=(0.36, 0.60, 0.96), roughness=0.42)
 
-belly = ball(0.7, 5, 12) | scale(0.85, 1.35, 0.6) | move(0.0, 0.35, -0.3)
+# 2. Soft cream belly tucked smoothly underneath.
+belly = ball(0.72, 5, 14) | scale(0.86, 1.38, 0.58) | move(0.0, 0.36, -0.32)
   | smooth(angle=70)
   | unwrap()
   | mat("whale_cream", color=(1.0, 0.95, 0.84), roughness=0.55)
 
-# Raised tail flukes (two swept lobes) at the end of the tail stock.
-flukes = extrude2d([(0.0, 0.05), (0.35, 0.0), (0.72, -0.25), (0.55, -0.32), (0.25, -0.18), (0.0, -0.12), (-0.25, -0.18), (-0.55, -0.32), (-0.72, -0.25), (-0.35, 0.0)], -0.05, 0.05)
+# 3. Raised tail flukes (two swept lobes) seated cleanly at the tail stock.
+flukes = extrude2d([
+    (0.0, 0.06),
+    (0.36, 0.0),
+    (0.74, -0.26),
+    (0.56, -0.34),
+    (0.26, -0.18),
+    (0.0, -0.12),
+    (-0.26, -0.18),
+    (-0.56, -0.34),
+    (-0.74, -0.26),
+    (-0.36, 0.0)
+  ], -0.05, 0.05)
   | rot(18, 0, 0)
-  | move(0.0, -1.5, 0.25)
-  | smooth(angle=40)
+  | move(0.0, -1.50, 0.24)
+  | smooth(angle=45)
   | unwrap()
-  | mat("whale_blue", color=(0.36, 0.58, 0.95), roughness=0.45)
+  | mat("whale_blue", color=(0.36, 0.60, 0.96), roughness=0.42)
 
-# Water spout: a short stem and a curling plume of droplets above the blowhole.
-glow_spout = cone(0.06, 0.12, 0.35, segs=6, z0=0.62) | move(0.0, 0.45, 0.0)
-  | add(ball(0.13, 3, 8) | move(0.0, 0.48, 1.05))
-  | add(ball(0.1, 3, 8) | move(0.18, 0.4, 1.0))
-  | add(ball(0.1, 3, 8) | move(-0.18, 0.4, 1.0))
-  | add(ball(0.07, 2, 6) | move(0.3, 0.3, 0.85))
-  | add(ball(0.07, 2, 6) | move(-0.3, 0.3, 0.85))
+# 4. Cohesive curved twin-arc fountain plume (every puff overlaps cleanly with stem & neighbors).
+glow_spout = cone(0.065, 0.115, 0.44, segs=7, z0=0.60) | move(0.0, 0.44, 0.0)
+  | add(ball(0.145, 4, 8) | move(0.0, 0.45, 1.06))
+  | add(ball(0.115, 3, 8) | move(0.16, 0.43, 1.04))
+  | add(ball(0.115, 3, 8) | move(-0.16, 0.43, 1.04))
+  | add(ball(0.095, 3, 8) | move(0.28, 0.39, 0.96))
+  | add(ball(0.095, 3, 8) | move(-0.28, 0.39, 0.96))
+  | add(ball(0.072, 3, 6) | move(0.35, 0.35, 0.85))
+  | add(ball(0.072, 3, 6) | move(-0.35, 0.35, 0.85))
   | smooth(angle=70)
   | unwrap()
-  | mat("glow_spout", color=(0.60, 0.92, 1.0), emissive=(0.55, 0.9, 1.0), emissive_strength=1.6)
+  | mat("glow_spout", color=(0.56, 0.92, 1.0), emissive=(0.48, 0.88, 1.0), emissive_strength=1.5)
 
-star = extrude2d([((0.13 + 0.07 * cos(pi * i)) * cos(2 * pi * i / 10 + pi / 2), (0.13 + 0.07 * cos(pi * i)) * sin(2 * pi * i / 10 + pi / 2)) for i in range(10)], -0.04, 0.04)
-  | rot(-60, 0, 0)
-  | move(0.0, 0.92, 0.6)
+# 5. Golden 5-point forehead star raised & tilted cleanly onto the forehead crown (all 5 points clear).
+star = extrude2d([((0.145 + 0.075 * cos(pi * i)) * cos(2 * pi * i / 10 + pi / 2), (0.145 + 0.075 * cos(pi * i)) * sin(2 * pi * i / 10 + pi / 2)) for i in range(10)], -0.04, 0.045)
+  | rot(-24, 0, 0)
+  | move(0.0, 0.86, 0.67)
   | flat()
   | unwrap()
-  | mat("star_gold", color=(1.0, 0.82, 0.32), metallic=0.7, roughness=0.25)
+  | mat("star_gold", color=(1.0, 0.82, 0.30), metallic=0.75, roughness=0.24)
 
-eye_dark = eyes(0.11, 0.6, 0.9, 0.12, 55)
+# 6. Glossy dark eyes + symmetric outward surface-hugging catchlights.
+eye_dark = ball(0.115, 4, 8) | scale(0.92, 0.54, 1.12) | rot(0, 0, 52) | move(0.60, 0.88, 0.10)
+  | add(ball(0.115, 4, 8) | scale(0.92, 0.54, 1.12) | rot(0, 0, -52) | move(-0.60, 0.88, 0.10))
   | smooth(angle=70)
   | unwrap()
-  | mat("eye_dark", color=(0.04, 0.04, 0.08), metallic=0.3, roughness=0.06)
+  | mat("eye_dark", color=(0.04, 0.04, 0.08), metallic=0.25, roughness=0.08)
 
-glow_eyes = lights(0.032, 0.62, 0.9, 0.1)
+glow_eyes = ball(0.034, 2, 6) | move(0.648, 0.922, 0.145)
+  | add(ball(0.034, 2, 6) | move(-0.648, 0.922, 0.145))
   | smooth(angle=70)
   | unwrap()
-  | mat("eye_catchlight", color=(1.0, 1.0, 1.0), emissive=(1.0, 1.0, 1.0), emissive_strength=2.0)
+  | mat("eye_catchlight", color=(1.0, 1.0, 1.0), emissive=(1.0, 1.0, 1.0), emissive_strength=1.9)
 
-blush = ball(0.08, 3, 8) | scale(1.2, 0.5, 0.7) | rot(0, 0, 40) | move(0.63, 0.78, -0.1)
-  | add(ball(0.08, 3, 8) | scale(1.2, 0.5, 0.7) | rot(0, 0, -40) | move(-0.63, 0.78, -0.1))
+# 7. Rosy cheeks nestled below the eyes.
+blush = ball(0.085, 3, 8) | scale(1.2, 0.52, 0.72) | rot(0, 0, 42) | move(0.63, 0.78, -0.09)
+  | add(ball(0.085, 3, 8) | scale(1.2, 0.52, 0.72) | rot(0, 0, -42) | move(-0.63, 0.78, -0.09))
   | smooth(angle=70)
   | unwrap()
-  | mat("blush", color=(1.0, 0.60, 0.65), roughness=0.7)
+  | mat("blush", color=(1.0, 0.60, 0.65), roughness=0.68)
 
-# Flippers: rounded paddles hinged at the shoulder, extending +X (s = 1) and a little back.
-def flip(s) = extrude2d([(0.0, 0.18), (s * 0.4, 0.12), (s * 0.85, -0.12), (s * 0.82, -0.3), (s * 0.45, -0.22), (0.0, -0.16)], -0.05, 0.05)
-_wing_R = flip(1)
-  | smooth(angle=40)
+# 8. Flippers: rounded paddles hinged at the shoulder, extending +X (s = 1) and slightly back.
+def flip_r() = extrude2d([(0.0, 0.18), (0.42, 0.12), (0.86, -0.12), (0.82, -0.30), (0.45, -0.22), (0.0, -0.16)], -0.05, 0.05)
+def flip_l() = extrude2d([(0.0, 0.18), (0.0, -0.16), (-0.45, -0.22), (-0.82, -0.30), (-0.86, -0.12), (-0.42, 0.12)], -0.05, 0.05)
+_wing_R = flip_r()
+  | smooth(angle=45)
   | unwrap()
-  | mat("whale_blue", color=(0.36, 0.58, 0.95), roughness=0.45)
-_wing_L = flip(-1)
-  | smooth(angle=40)
+  | mat("whale_blue", color=(0.36, 0.60, 0.96), roughness=0.42)
+_wing_L = flip_l()
+  | smooth(angle=45)
   | unwrap()
-  | mat("whale_blue", color=(0.36, 0.58, 0.95), roughness=0.45)
-inst(_wing_R, at=(0.66, 0.35, -0.3), rot=(0, -25, 0), name="wing_R")
-inst(_wing_L, at=(-0.66, 0.35, -0.3), rot=(0, 25, 0), name="wing_L")
+  | mat("whale_blue", color=(0.36, 0.60, 0.96), roughness=0.42)
+inst(_wing_R, at=(0.66, 0.35, -0.30), rot=(0, -24, 0), name="wing_R")
+inst(_wing_L, at=(-0.66, 0.35, -0.30), rot=(0, 24, 0), name="wing_L")

@@ -13,14 +13,29 @@ rock = loft([(0.0, rg(32, 0.6, 1.0, 0.5, 0, -2)), (30.0, rg(28, 1.8, 1.0, 0.5, 0
   | unwrap()
   | mat("rock", color=(0.50, 0.46, 0.54), roughness=0.95)
 
-grass = rock | scale(1.02, 1.04, 1.0) | intersect(box(200.0, 200.0, 4.0, z0=80.0))
+grass = rock | scale(1.02, 1.04, 1.0) | intersect(box(200.0, 200.0, 2.4, z0=79.6)) | move(0, 0, 0.4)
   | flat()
   | unwrap()
   | mat("grass", color=(0.40, 0.70, 0.36), roughness=0.95)
 
-# Water: channel in the notch, then a sheet bowing out from the lip down to the pool.
-water = box(12.0, 14.0, 1.2, z0=78.5) | move(0, 5.0, 0)
-  | add(box(12.0, 1.4, 80.0, z0=2.0) | rot(4, 0, 0) | move(0, 12.5, 0))
+# Water: continuous channel in the notch curving smoothly over the cliff lip down into the pool.
+# Profile in (Y_world, Z_world), extruded across X in [-6.0, 6.0].
+water = extrude2d([
+    (-1.8, 79.8),
+    (7.6, 79.8),
+    (9.4, 78.2),
+    (11.6, 62.0),
+    (14.2, 30.0),
+    (16.4, 0.4),
+    (14.6, 0.4),
+    (12.6, 30.0),
+    (10.0, 62.0),
+    (7.8, 77.6),
+    (6.8, 78.2),
+    (-1.8, 78.2)
+  ], -6.0, 6.0)
+  | rot(90, 0, 0)
+  | rot(0, 0, 90)
   | flat()
   | unwrap()
   | mat("water", color=(0.55, 0.85, 1.0, 0.6), roughness=0.1)

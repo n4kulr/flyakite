@@ -7,7 +7,6 @@
 # Each half of the sail tilts 6 deg back from the spine so the kite reads cambered at no
 # extra cost (no deform/bend subdivisions).
 
-def dia(k) = [(0.0, 0.35 + k * 1.95), (k * -2.2, 0.35), (0.0, 0.35 - k * 2.65), (k * 2.2, 0.35)]
 def half(s, k) = [(0.0, 0.35 + k * 1.95), (s * k * 2.2, 0.35), (0.0, 0.35 - k * 2.65)]
 
 # 1. Main crimson sail: two cambered halves meeting (overlapping) on the spine.
@@ -40,19 +39,21 @@ sunburst = extrude2d([ray(i) for i in range(12)], -0.04, 0.09)
   | mat("sunburst", color=(1.0, 0.85, 0.30), metallic=0.8, roughness=0.2)
 
 # 5. Turquoise faceted jewel at the crossing.
-glow_core = cone(0.24, 0.02, 0.18, segs=4, z0=0.08) | rot(0, 0, 45) | move(0, 0.35, 0)
+glow_core = cone(0.24, 0.0, 0.18, segs=4, z0=0.08) | rot(0, 0, 45) | move(0, 0.35, 0)
   | flat()
   | unwrap()
-  | mat("glow_core", color=(0.22, 0.95, 0.92), emissive=(0.10, 0.85, 0.85), emissive_strength=2.2)
+  | mat("glow_core", color=(0.20, 0.92, 0.90), emissive=(0.10, 0.82, 0.82), emissive_strength=1.6)
 
-# 6. Bamboo spine + cross spar behind the sail.
+# 6. Bamboo spine + V-cambered cross spar tucked cleanly behind the 6-deg sail halves.
 frame = box(0.08, 4.5, 0.07, at=(0.0, 0.0, -0.08))
   | flat()
   | unwrap()
   | mat("frame", color=(0.80, 0.60, 0.32), roughness=0.7)
 
-# Cross spar is its own mesh (no boolean with the spine), tucked just behind it.
-spar = box(4.3, 0.07, 0.06, at=(0.0, 0.35, -0.14))
+# V-cambered cross spar matching the +-6 deg sail tilt (zero front-face clipping).
+spar = extrude2d([(0.0, -0.09), (2.05, -0.305), (2.05, -0.365), (0.0, -0.15), (-2.05, -0.365), (-2.05, -0.305)], -0.035, 0.035)
+  | rot(90, 0, 0)
+  | move(0.0, 0.35, 0.0)
   | flat()
   | unwrap()
   | mat("frame", color=(0.80, 0.60, 0.32), roughness=0.7)
@@ -65,13 +66,13 @@ pennants = extrude2d([(2.05, 0.55), (3.0, 0.62), (2.05, 0.12)], -0.03, 0.02) | m
   | unwrap()
   | mat("pennants", color=(0.10, 0.76, 0.82), roughness=0.38)
 
-# 8. Attach helpers (tiny, painted like the frame so they vanish against it).
-bridle = cone(0.12, 0.02, 0.16, segs=3, z0=-0.3) | move(0, 0.35, 0)
+# 8. Attach helpers (seated cleanly behind the frame/tail so they never poke through the front).
+bridle = cone(0.11, 0.0, 0.15, segs=3, z0=-0.27) | move(0, 0.35, 0)
   | flat()
   | unwrap()
   | mat("bridle", color=(0.80, 0.60, 0.32), roughness=0.7)
 
-tail = cone(0.1, 0.02, 0.1, segs=3, z0=-0.05) | move(0, -2.8, 0)
+tail = cone(0.09, 0.0, 0.08, segs=3, z0=-0.11) | move(0, -2.68, 0)
   | flat()
   | unwrap()
   | mat("tail", color=(0.10, 0.76, 0.82), roughness=0.38)

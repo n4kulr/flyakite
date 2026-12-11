@@ -1,67 +1,93 @@
 # Thunder Eel — Uncommon Storm Front creature (flyakite)
-# Z-up, 1.0 = 1 stud, +Y = head. ~4.2 long along an S-curve, ~1.4 fin span.
-# A sinuous sky eel: tapered swept body, rounded head with glowing eyes, a glowing zig-zag
-# dorsal ridge, pectoral fins (wing_L / wing_R hinge) and a lightning-bolt tail fin.
+# Z-up, 1.0 = 1 stud, +Y = head. Centered around (0,0,0), ~4.4 long along S-curve, ~1.9 fin span.
+# A chunky chibi storm-dragon eel: plump S-curved body, bold expressive head, thick glowing
+# whiskers (`glow_whiskers`), spine-aligned zig-zag dorsal ridge (`glow_ridge`), lightning tail
+# fin (`glow_tail`), pectoral fins (wing_L / wing_R hinge), and symmetric catchlights. Target: 850-1,300 tris.
 
 def ball(r, k=6, n=12) = revolve([(r * sin(pi * i / k), -r * cos(pi * i / k)) for i in range(k + 1)], segs=n)
-def eyes(r, x, y, z, ry) = ball(r, 4, 8) | scale(0.9, 0.5, 1.1) | rot(0, 0, ry) | move(x, y, z)
-  | add(ball(r, 4, 8) | scale(0.9, 0.5, 1.1) | rot(0, 0, -ry) | move(-x, y, z))
-def lights(r, x, y, z) = ball(r, 2, 6) | move(x + 0.03, y + 0.05, z + 0.06)
-  | add(ball(r, 2, 6) | move(-x + 0.06, y + 0.05, z + 0.06))
-def el(w, h, zc) = [(w * cos(2 * pi * i / 12), zc + h * sin(2 * pi * i / 12)) for i in range(12)]
 
-_sec = [(0.3 * cos(2 * pi * i / 10), 0.26 * sin(2 * pi * i / 10)) for i in range(10)]
-body = sweep(_sec, bezier([(0.0, 0.6, 0.0), (0.0, -0.4, 0.0), (0.7, -1.2, 0.25), (-0.4, -2.4, 0.1), (0.2, -3.4, 0.3)], segs=14), scale_end=0.2)
-  | add(ball(0.36, 5, 12) | scale(1.0, 1.3, 0.85) | move(0.0, 0.7, 0.02))
-  | smooth(angle=60)
+# Cubic Bezier S-curve macros (centered around origin: head near +1.4, tail near -2.15).
+def ex(t) = 3 * (1 - t) * (1 - t) * t * 0.78 + 3 * (1 - t) * t * t * (-0.82) + t * t * t * 0.22
+def ey(t) = (1 - t) * (1 - t) * (1 - t) * 1.32 + 3 * (1 - t) * (1 - t) * t * 0.42 + 3 * (1 - t) * t * t * (-0.88) + t * t * t * (-2.15)
+def ez(t) = (1 - t) * (1 - t) * (1 - t) * 0.04 + 3 * (1 - t) * (1 - t) * t * 0.14 + 3 * (1 - t) * t * t * 0.08 + t * t * t * 0.22
+def rz(t) = 0.36 * (1.0 - 0.78 * t)
+
+# 1. Plump 1.4x dragon-eel torso + bold expressive chibi head with snout.
+_sec = [(0.42 * cos(2 * pi * i / 12), 0.36 * sin(2 * pi * i / 12)) for i in range(12)]
+body = sweep(_sec, bezier([(0.0, 1.32, 0.04), (0.78, 0.42, 0.14), (-0.82, -0.88, 0.08), (0.22, -2.15, 0.22)], segs=16), scale_end=0.22)
+  | add(ball(0.50, 6, 14) | scale(1.02, 1.22, 0.88) | move(0.0, 1.48, 0.06))
+  | add(ball(0.32, 4, 10) | scale(1.05, 1.15, 0.76) | move(0.0, 1.88, -0.02))
+  | smooth(angle=65)
   | unwrap()
-  | mat("eel_navy", color=(0.13, 0.20, 0.42), roughness=0.35)
+  | mat("eel_navy", color=(0.14, 0.22, 0.48), roughness=0.35)
 
-belly = ball(0.3, 4, 10) | scale(0.85, 1.6, 0.5) | move(0.0, 0.55, -0.16)
+# 2. Pale storm-blue throat & chin belly cushion.
+belly = ball(0.42, 5, 10) | scale(0.88, 1.55, 0.52) | move(0.0, 1.28, -0.22)
   | smooth(angle=70)
   | unwrap()
-  | mat("eel_belly", color=(0.70, 0.80, 0.95), roughness=0.45)
+  | mat("eel_belly", color=(0.70, 0.84, 1.0), roughness=0.45)
 
-# Glowing zig-zag ridge: small spikes along the first half of the back.
-_sp = cone(0.07, 0.0, 0.22, segs=4)
-glow_ridge = _sp | move(0.0, 0.35, 0.22)
-  | add(_sp | rot(-15, 0, 0) | move(0.0, 0.0, 0.2))
-  | add(_sp | rot(-15, 0, 10) | move(0.06, -0.38, 0.2))
-  | add(_sp | rot(-10, 0, 20) | move(0.25, -0.78, 0.33))
-  | add(_sp | rot(-10, 0, 10) | move(0.32, -1.15, 0.38))
+# 3. Spine-aligned glowing zig-zag dorsal ridge spikes computed directly along the S-curve crest.
+def spike(t, sc) = cone(0.095 * sc, 0.0, 0.30 * sc, segs=4, z0=0.0)
+  | rot(-16, 0, 0)
+  | move(ex(t), ey(t), ez(t) + rz(t) - 0.06)
+
+glow_ridge = spike(0.05, 1.05)
+  | add(spike(0.18, 1.00))
+  | add(spike(0.32, 0.92))
+  | add(spike(0.46, 0.84))
+  | add(spike(0.60, 0.74))
+  | add(spike(0.74, 0.64))
   | flat()
   | unwrap()
-  | mat("glow_ridge", color=(1.0, 0.90, 0.30), emissive=(1.0, 0.85, 0.25), emissive_strength=2.2)
+  | mat("glow_ridge", color=(1.0, 0.88, 0.24), emissive=(1.0, 0.82, 0.18), emissive_strength=1.8)
 
-tail_fin = extrude2d([(0.0, 0.0), (0.28, -0.25), (0.08, -0.3), (0.3, -0.62), (-0.05, -0.32), (0.12, -0.27), (-0.15, -0.05)], -0.03, 0.03) | rot(0, 90, 0) | rot(0, 0, 0) | move(0.2, -3.35, 0.3)
+# 4. Glowing lightning-bolt tail fin attached solidly to the tail tip (P3).
+glow_tail = extrude2d([
+    (0.0, 0.06),
+    (0.32, -0.26),
+    (0.08, -0.30),
+    (0.34, -0.70),
+    (-0.08, -0.34),
+    (0.12, -0.28),
+    (-0.18, -0.06)
+  ], -0.04, 0.04)
+  | rot(0, 90, 0)
+  | move(0.22, -2.08, 0.22)
   | flat()
   | unwrap()
-  | mat("glow_tail", color=(1.0, 0.90, 0.30), emissive=(1.0, 0.85, 0.25), emissive_strength=2.0)
+  | mat("glow_tail", color=(1.0, 0.88, 0.24), emissive=(1.0, 0.82, 0.18), emissive_strength=1.8)
 
-eye_dark = eyes(0.09, 0.26, 0.98, 0.1, 40)
-  | smooth(angle=70)
-  | unwrap()
-  | mat("eye_dark", color=(0.04, 0.04, 0.08), metallic=0.3, roughness=0.06)
-
-glow_eyes = lights(0.03, 0.27, 0.98, 0.08)
-  | smooth(angle=70)
-  | unwrap()
-  | mat("eye_catchlight", color=(1.0, 0.95, 0.6), emissive=(1.0, 0.9, 0.5), emissive_strength=2.0)
-
-whiskers = tube([(0.12, 1.15, -0.05), (0.35, 1.3, -0.15), (0.55, 1.25, -0.3)], r=0.018)
-  | add(tube([(-0.12, 1.15, -0.05), (-0.35, 1.3, -0.15), (-0.55, 1.25, -0.3)], r=0.018))
+# 5. Thick glowing dragon whiskers sweeping boldly from the snout (r = 0.045).
+glow_whiskers = tube([(0.16, 1.96, -0.04), (0.48, 2.12, -0.14), (0.76, 1.98, -0.32)], r=0.045)
+  | add(tube([(-0.16, 1.96, -0.04), (-0.48, 2.12, -0.14), (-0.76, 1.98, -0.32)], r=0.045))
   | smooth(angle=60)
   | unwrap()
-  | mat("glow_ridge", color=(1.0, 0.90, 0.30), emissive=(1.0, 0.85, 0.25), emissive_strength=2.2)
+  | mat("glow_whiskers", color=(1.0, 0.88, 0.24), emissive=(1.0, 0.82, 0.18), emissive_strength=1.8)
 
-def fin(s) = extrude2d([(0.0, 0.1), (s * 0.45, 0.02), (s * 0.6, -0.2), (s * 0.3, -0.12), (0.0, -0.1)], -0.02, 0.02)
-_wing_R = fin(1)
-  | smooth(angle=30)
+# 6. Bold expressive dark eyes + symmetric outward surface-hugging catchlights.
+eye_dark = ball(0.125, 4, 8) | scale(0.92, 0.58, 1.10) | rot(0, 0, 38) | move(0.37, 1.78, 0.16)
+  | add(ball(0.125, 4, 8) | scale(0.92, 0.58, 1.10) | rot(0, 0, -38) | move(-0.37, 1.78, 0.16))
+  | smooth(angle=70)
   | unwrap()
-  | mat("eel_fin", color=(0.30, 0.50, 0.85), roughness=0.4)
-_wing_L = fin(-1)
-  | smooth(angle=30)
+  | mat("eye_dark", color=(0.04, 0.04, 0.08), metallic=0.25, roughness=0.08)
+
+glow_eyes = ball(0.038, 2, 6) | move(0.42, 1.835, 0.205)
+  | add(ball(0.038, 2, 6) | move(-0.42, 1.835, 0.205))
+  | smooth(angle=70)
   | unwrap()
-  | mat("eel_fin", color=(0.30, 0.50, 0.85), roughness=0.4)
-inst(_wing_R, at=(0.26, 0.3, -0.05), rot=(0, -15, 0), name="wing_R")
-inst(_wing_L, at=(-0.26, 0.3, -0.05), rot=(0, 15, 0), name="wing_L")
+  | mat("eye_catchlight", color=(1.0, 0.96, 0.65), emissive=(1.0, 0.92, 0.55), emissive_strength=1.9)
+
+# 7. Pectoral storm fins hinged at the shoulders via inst().
+def fin_r() = extrude2d([(0.0, 0.14), (0.56, 0.04), (0.74, -0.26), (0.36, -0.16), (0.0, -0.14)], -0.03, 0.03)
+def fin_l() = extrude2d([(0.0, 0.14), (0.0, -0.14), (-0.36, -0.16), (-0.74, -0.26), (-0.56, 0.04)], -0.03, 0.03)
+_wing_R = fin_r()
+  | smooth(angle=35)
+  | unwrap()
+  | mat("eel_fin", color=(0.30, 0.54, 0.92), roughness=0.38)
+_wing_L = fin_l()
+  | smooth(angle=35)
+  | unwrap()
+  | mat("eel_fin", color=(0.30, 0.54, 0.92), roughness=0.38)
+inst(_wing_R, at=(0.40, 0.92, -0.06), rot=(0, -16, 0), name="wing_R")
+inst(_wing_L, at=(-0.40, 0.92, -0.06), rot=(0, 16, 0), name="wing_L")

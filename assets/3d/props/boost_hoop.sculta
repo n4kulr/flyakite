@@ -1,18 +1,27 @@
 # Boost Hoop — golden wind-boost ring the kite flies through (flyakite, sky corridor)
 # Z-up, 1.0 = 1 stud. Pivot = ring centre; ring lies in the XY plane (axis = Sculta Z = Roblox Y),
 # radius 10 (code ScaleTo(visualRadius / 10) and tilts/spins it like the old segment hoop).
-# Faceted glowing torus with four saffron kite-ribbon tabs at the compass points.
+# Faceted glowing torus with four saffron kite-ribbon tabs hung cleanly on brass clips below the ring.
 
-glow_ring = torus(10.0, 0.4, segs=24)
+glow_ring = torus(10.0, 0.4, segs=16)
   | flat()
   | unwrap()
   | mat("hoop_gold", color=(1.0, 0.84, 0.38, 0.65), emissive=(1.0, 0.75, 0.3), emissive_strength=2.0)
 
-_tab = extrude2d([(-0.7, 0.0), (0.7, 0.0), (0.0, -1.6)], -0.08, 0.08) | rot(90, 0, 0)
-ribbons = _tab | move(10.0, 0, -0.2)
-  | add(_tab | rot(0, 0, 90) | move(0, 10.0, -0.2))
-  | add(_tab | rot(0, 0, 180) | move(-10.0, 0, -0.2))
-  | add(_tab | rot(0, 0, 270) | move(0, -10.0, -0.2))
+_clip = box(0.60, 0.40, 0.22)
+clips = _clip | move(10.0, 0, -0.42)
+  | add(_clip | rot(0, 0, 90) | move(0, 10.0, -0.42))
+  | add(_clip | rot(0, 0, 180) | move(-10.0, 0, -0.42))
+  | add(_clip | rot(0, 0, 270) | move(0, -10.0, -0.42))
+  | flat()
+  | unwrap()
+  | mat("brass", color=(0.84, 0.64, 0.28), metallic=0.6, roughness=0.4)
+
+_tab = extrude2d([(-0.68, 0.0), (0.68, 0.0), (0.0, -1.65)], -0.08, 0.08) | rot(90, 0, 0)
+ribbons = _tab | move(10.0, 0, -0.46)
+  | add(_tab | rot(0, 0, 90) | move(0, 10.0, -0.46))
+  | add(_tab | rot(0, 0, 180) | move(-10.0, 0, -0.46))
+  | add(_tab | rot(0, 0, 270) | move(0, -10.0, -0.46))
   | flat()
   | unwrap()
   | mat("ribbon_saffron", color=(1.0, 0.62, 0.20), roughness=0.6)

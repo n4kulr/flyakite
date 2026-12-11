@@ -1,14 +1,15 @@
 # Sky Lighthouse — Coastal Sky Harbor landmark tower (flyakite)
 # Coordinates: Z-up in Sculta (1.0 = 1 Roblox stud). ~8w x 8d x 28h studs, base at z=0.
+# Front = Sculta +Y (= Roblox -Z), so the entrance door & front portholes face the island/footbridge.
 # Octagonal stone foundation plinth, tapered red-and-white striped tower,
-# wooden observation balcony with railings, glowing lantern chamber, crimson roof + gold finial.
+# wooden observation balcony with railings, glowing lantern chamber (`glow_lantern`), crimson roof + gold finial.
 
-# 1. Octagonal stone foundation plinth + doorway stone surround (z = 0.0 .. 4.47)
+# 1. Octagonal stone foundation plinth + doorway stone surround (z = 0.0 .. 4.47, front +Y)
 _plinth_low = cyl(4.1, 1.8, segs=8, z0=0.0)
 _plinth_mid = cone(3.85, 3.25, 2.35, segs=8, z0=1.75)
 _plinth_cap = cyl(3.48, 0.42, segs=8, z0=4.05)
-_door_frame = box(2.1, 1.15, 3.05, z0=0.0, at=(0, -3.55, 0))
-  | add(box(2.35, 1.35, 0.28, z0=2.95, at=(0, -3.55, 0)))
+_door_frame = box(2.1, 1.15, 3.05, z0=0.0, at=(0, 3.55, 0))
+  | add(box(2.35, 1.35, 0.28, z0=2.95, at=(0, 3.55, 0)))
 stone_plinth = _plinth_low
   | add(_plinth_mid)
   | add(_plinth_cap)
@@ -17,9 +18,9 @@ stone_plinth = _plinth_low
   | unwrap()
   | mat("harbor_stone", color=(0.72, 0.70, 0.66), metallic=0.0, roughness=0.88)
 
-# 2. Timber coastal entrance door + step (front -Y face)
-_door_leaf = box(1.38, 0.45, 2.55, z0=0.15, at=(0, -3.96, 0))
-_door_step = box(2.25, 0.85, 0.22, z0=0.0, at=(0, -4.15, 0))
+# 2. Timber coastal entrance door + step (front +Y face = Roblox -Z toward island/footbridge)
+_door_leaf = box(1.38, 0.45, 2.55, z0=0.15, at=(0, 3.96, 0))
+_door_step = box(2.25, 0.85, 0.22, z0=0.0, at=(0, 4.15, 0))
 door_wood = _door_leaf
   | add(_door_step)
   | flat()
@@ -46,19 +47,19 @@ tower_red = _r1
   | unwrap()
   | mat("lighthouse_crimson", color=(0.82, 0.18, 0.16), metallic=0.0, roughness=0.65)
 
-# 4. Tower porthole windows (brass frames + glowing glass)
+# 4. Tower porthole windows (brass frames + glowing glass: 2 front +Y, 1 back -Y)
 _port_ring = pipe(0.46, 0.30, 0.34, segs=6) | rot(90, 0, 0)
 _port_glass = cyl(0.32, 0.22, segs=6, axis=y)
-porthole_frames = (_port_ring | move(0, -2.62, 8.9))
-  | add(_port_ring | move(0, -2.18, 14.8))
-  | add(_port_ring | move(0, 2.40, 11.8))
+porthole_frames = (_port_ring | move(0, 2.62, 8.9))
+  | add(_port_ring | move(0, 2.18, 14.8))
+  | add(_port_ring | move(0, -2.40, 11.8))
   | flat()
   | unwrap()
   | mat("brass_trim", color=(0.82, 0.64, 0.26), metallic=0.82, roughness=0.30)
 
-porthole_glow = (_port_glass | move(0, -2.60, 8.9))
-  | add(_port_glass | move(0, -2.16, 14.8))
-  | add(_port_glass | move(0, 2.38, 11.8))
+glow_portholes = (_port_glass | move(0, 2.60, 8.9))
+  | add(_port_glass | move(0, 2.16, 14.8))
+  | add(_port_glass | move(0, -2.38, 11.8))
   | flat()
   | unwrap()
   | mat("porthole_amber", color=(1.0, 0.84, 0.46), emissive=(1.0, 0.72, 0.28), emissive_strength=2.2)
@@ -79,13 +80,13 @@ balcony_wood = _corbel
   | unwrap()
   | mat("balcony_timber", color=(0.54, 0.34, 0.20), metallic=0.0, roughness=0.75)
 
-# 6. Lantern chamber base + glowing glass beacon + iron mullions (z = 19.9 .. 23.4)
+# 6. Lantern chamber base + glowing glass beacon (`glow_lantern`) + iron mullions (z = 19.9 .. 23.4)
 lantern_base = cyl(1.78, 0.78, segs=12, z0=19.90)
   | flat()
   | unwrap()
   | mat("lantern_masonry", color=(0.88, 0.85, 0.80), metallic=0.0, roughness=0.78)
 
-lantern_glass = cyl(1.56, 2.75, segs=12, z0=20.64)
+glow_lantern = cyl(1.56, 2.75, segs=12, z0=20.64)
   | flat()
   | unwrap()
   | mat("beacon_glow", color=(1.0, 0.94, 0.68), metallic=0.0, roughness=0.15, emissive=(1.0, 0.82, 0.38), emissive_strength=2.8)

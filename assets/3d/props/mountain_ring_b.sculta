@@ -25,8 +25,8 @@ strata = _ma | scale(1.012, 1.012, 1.0) | intersect(box(600.0, 400.0, 7.0, z0=30
   | unwrap()
   | mat("strata", color=(0.86, 0.70, 0.66), roughness=0.9)
 
-cap = _ma | scale(1.01, 1.01, 1.0) | intersect(box(600.0, 400.0, 4.0, z0=97.0))
-  | add(_mb | move(-120, -10, 0) | scale(1.012, 1.012, 1.0) | move(120, 10, 0) | intersect(box(600.0, 400.0, 3.0, z0=61.5)))
+cap = _ma | move(-4, -2, 0) | scale(1.015, 1.015, 1.0) | move(4, 2, 0) | intersect(box(600.0, 400.0, 4.0, z0=96.5)) | move(0, 0, 0.6)
+  | add(_mb | move(-124, -12, 0) | scale(1.015, 1.015, 1.0) | move(124, 12, 0) | intersect(box(600.0, 400.0, 3.0, z0=61.0)) | move(0, 0, 0.6))
   | flat()
   | unwrap()
   | mat("cap", color=(0.55, 0.70, 0.50), roughness=0.95)

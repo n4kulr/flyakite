@@ -1,19 +1,38 @@
 # Lighthouse Headland — rocky grass-topped headland under the SkyLighthouse (flyakite)
 # Z-up, 1.0 = 1 stud. Pivot = TOP centre of the grass cap (z = 0; world Y 1.2).
-# Craggy rock mound (r13) plunging ~16 into the bay, a grass cap (r11) and two sea boulders.
+# Sculpted coastal cliff mound plunging -16.5 into the bay with craggy rock ledges,
+# a grass cap (r11), and two sea boulders grounded down to the seabed (-16.5).
 
-N = 18
-def wob(i) = 1.2 * sin(3 * 2 * pi * i / N + 1.1) + 0.7 * sin(5 * 2 * pi * i / N + 0.3)
+N = 16
+def wob(i) = 1.4 * sin(3 * 2 * pi * i / N + 1.1) + 0.8 * sin(5 * 2 * pi * i / N + 0.3)
 def ring(r, k) = [((r + k * wob(i)) * cos(2 * pi * i / N), (r + k * wob(i)) * sin(2 * pi * i / N)) for i in range(N)]
 
-rock = loft([(-16.5, ring(15.0, 1.0)), (-7.0, ring(14.0, 1.0)), (-2.0, ring(13.2, 1.0)), (-0.2, ring(11.8, 0.6))])
-  | add(loft([(-7.0, ring(3.2, 0.4)), (-3.6, ring(3.0, 0.4)), (-2.2, ring(1.6, 0.3))]) | move(9.0, 8.5, 0))
-  | add(loft([(-7.0, ring(2.6, 0.4)), (-4.2, ring(2.4, 0.4)), (-3.0, ring(1.2, 0.3))]) | move(-6.5, 12.0, 0))
+M = 8
+def bwob(i) = 0.55 * sin(3 * 2 * pi * i / M + 0.7) + 0.30 * cos(2 * 2 * pi * i / M)
+def bring(r, k) = [((r + k * bwob(i)) * cos(2 * pi * i / M), (r + k * bwob(i)) * sin(2 * pi * i / M)) for i in range(M)]
+
+# Main craggy headland cliff
+rock = loft([(-16.5, ring(16.0, 1.0)), (-8.5, ring(14.6, 1.0)), (-2.4, ring(13.2, 1.0)), (-0.2, ring(11.6, 0.6))], segs=N)
   | flat()
   | unwrap()
   | mat("headland_rock", color=(0.59, 0.55, 0.50), roughness=0.95)
 
-grass = loft([(-0.6, ring(11.6, 0.6)), (0.0, ring(11.0, 0.6))])
+# Chunky faceted cliff ledges/buttresses breaking the headland silhouette
+ledges = (loft([(-16.5, bring(5.6, 0.9)), (-8.0, bring(4.8, 0.9)), (-3.0, bring(3.6, 0.7)), (-1.2, bring(2.0, 0.4))], segs=M) | move(9.8, -5.8, 0))
+  | add(loft([(-16.5, bring(5.2, 0.9)), (-9.0, bring(4.4, 0.8)), (-4.2, bring(3.4, 0.7)), (-2.0, bring(1.8, 0.4))], segs=M) | move(-10.2, -3.5, 0))
+  | add(loft([(-16.5, bring(4.8, 0.8)), (-7.5, bring(4.0, 0.8)), (-2.6, bring(3.0, 0.6)), (-0.9, bring(1.6, 0.4))], segs=M) | move(-1.2, -11.4, 0))
+  | flat()
+  | unwrap()
+  | mat("headland_ledge", color=(0.52, 0.48, 0.44), roughness=0.95)
+
+# Two grounded sea boulders extending all the way to the seabed (-16.5)
+boulders = (loft([(-16.5, bring(4.6, 0.7)), (-7.0, bring(3.8, 0.6)), (-3.6, bring(3.0, 0.5)), (-2.0, bring(1.5, 0.3))], segs=M) | move(9.0, 8.5, 0))
+  | add(loft([(-16.5, bring(4.0, 0.7)), (-7.0, bring(3.2, 0.6)), (-4.0, bring(2.4, 0.5)), (-2.8, bring(1.2, 0.3))], segs=M) | move(-6.5, 12.0, 0))
+  | flat()
+  | unwrap()
+  | mat("sea_boulder", color=(0.55, 0.52, 0.47), roughness=0.95)
+
+grass = loft([(-0.6, ring(11.6, 0.6)), (0.0, ring(11.0, 0.6))], segs=N)
   | flat()
   | unwrap()
   | mat("headland_grass", color=(0.50, 0.75, 0.38), roughness=0.95)

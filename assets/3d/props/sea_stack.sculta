@@ -15,7 +15,7 @@ rock = _stack
   | unwrap()
   | mat("rock", color=(0.55, 0.50, 0.58), roughness=0.95)
 
-cap = _stack | scale(1.03, 1.03, 1.0) | intersect(box(100.0, 100.0, 4.0, z0=86.5))
+cap = _stack | move(-2, -1, 0) | scale(1.03, 1.03, 1.0) | move(2, 1, 0) | intersect(box(100.0, 100.0, 4.0, z0=86.0)) | move(0, 0, 0.6)
   | flat()
   | unwrap()
   | mat("cap", color=(0.42, 0.72, 0.38), roughness=0.95)

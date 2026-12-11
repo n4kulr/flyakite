@@ -185,6 +185,54 @@
       "assetId": "72823739200909",
       "tris": 596,
       "batch": 4
+    },
+    {
+      "name": "PetYard",
+      "category": "Props",
+      "source": "props/pet_yard.sculta",
+      "assetId": "122077175368327",
+      "tris": 1240,
+      "batch": 5
+    },
+    {
+      "name": "PierSegment",
+      "category": "Props",
+      "source": "props/pier_segment.sculta",
+      "assetId": "82087125329007",
+      "tris": 346,
+      "batch": 5
+    },
+    {
+      "name": "PierDeckIslet",
+      "category": "Props",
+      "source": "props/pier_deck_islet.sculta",
+      "assetId": "137941107472500",
+      "tris": 772,
+      "batch": 5
+    },
+    {
+      "name": "TrainingDeckPlatform",
+      "category": "Props",
+      "source": "props/training_deck_platform.sculta",
+      "assetId": "135245306947315",
+      "tris": 716,
+      "batch": 5
+    },
+    {
+      "name": "LighthouseHeadland",
+      "category": "Props",
+      "source": "props/lighthouse_headland.sculta",
+      "assetId": "89327126918512",
+      "tris": 480,
+      "batch": 5
+    },
+    {
+      "name": "Footbridge",
+      "category": "Props",
+      "source": "props/footbridge.sculta",
+      "assetId": "118239700717225",
+      "tris": 576,
+      "batch": 5
     }
   ],
   "importNotes": "Open Cloud uploads arrive with the pivot yawed 180deg vs glTF and drop colours/materials: fix-up rotates WorldPivot by 180deg about Y, restores sRGB colours from GLB baseColorFactor, Neon for emissive parts, anchors all, removes PackageLinks."

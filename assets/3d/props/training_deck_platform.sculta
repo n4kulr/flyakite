@@ -1,0 +1,53 @@
+# Training Deck Platform — south Wind Training Deck (60 x 26) with banner arch (flyakite)
+# Z-up, 1.0 = 1 stud. Pivot = TOP centre of the deck (z = 0; world (0, 1.5, 75)).
+# The arch + banner stand on the north (plaza) edge = Sculta +Y (Roblox -Z). `banner` is a plain
+# slab so SurfaceGuis fill its front/back faces (centre (0, 12.4, 9.6), size 23.4 x 0.5 x 3.8).
+# Four WindTreadmill clones stand on it (code places them).
+
+deck = box(60.0, 26.0, 1.0, z0=-1.0)
+  | flat()
+  | unwrap()
+  | mat("deck_plank", color=(0.85, 0.67, 0.45), roughness=0.8)
+
+skirt = box(61.0, 27.0, 1.6, z0=-2.2)
+  | add(box(60.2, 0.4, 0.4, z0=2.6, at=(0, -12.9, 0)))
+  | add(box(0.4, 25.0, 0.4, z0=2.6, at=(-29.9, 0, 0)))
+  | add(box(0.4, 25.0, 0.4, z0=2.6, at=(29.9, 0, 0)))
+  | add(box(0.35, 0.35, 3.0, z0=0), at=[(-29.9, -12.9, 0), (-15, -12.9, 0), (0, -12.9, 0), (15, -12.9, 0), (29.9, -12.9, 0), (-29.9, 0, 0), (29.9, 0, 0)])
+  | flat()
+  | unwrap()
+  | mat("deck_timber", color=(0.47, 0.31, 0.20), roughness=0.85)
+
+arch = box(1.2, 1.2, 11.0, z0=0, at=(-12.5, 12.4, 0))
+  | add(box(1.2, 1.2, 11.0, z0=0, at=(12.5, 12.4, 0)))
+  | add(box(27.0, 1.0, 0.8, z0=11.6, at=(0, 12.4, 0)))
+  | flat()
+  | unwrap()
+  | mat("arch_cedar", color=(0.47, 0.31, 0.20), roughness=0.8)
+
+banner = box(23.4, 0.5, 3.8, z0=7.7, at=(0, 12.4, 0))
+  | flat()
+  | unwrap()
+  | mat("banner_dark", color=(0.24, 0.17, 0.13), roughness=0.85)
+
+# Teal pagoda cap on the arch + cyan wind-swirl finials
+arch_roof = extrude2d([(-14.6, 0.0), (14.6, 0.0), (15.2, 0.6), (0.0, 1.9), (-15.2, 0.6)], -1.2, 1.2)
+  | rot(90, 0, 0)
+  | move(0, 12.4, 12.4)
+  | flat()
+  | unwrap()
+  | mat("roof_teal", color=(0.24, 0.50, 0.54), roughness=0.7)
+
+glow_swirls = torus(0.9, 0.22, segs=8) | rot(90, 0, 0) | move(-12.5, 12.4, 14.0)
+  | add(torus(0.9, 0.22, segs=8) | rot(90, 0, 0) | move(12.5, 12.4, 14.0))
+  | flat()
+  | unwrap()
+  | mat("wind_glow", color=(0.38, 0.89, 1.0), emissive=(0.3, 0.85, 1.0), emissive_strength=1.8)
+
+# Darker plank seams across the deck so it reads as boards, not a slab
+_seam = box(59.6, 0.35, 0.06, z0=-0.03)
+deck_seams = _seam | move(0, -10.5, 0)
+  | add(_seam, at=[(0, -7.5 + 3.0 * k, 0) for k in range(7)])
+  | flat()
+  | unwrap()
+  | mat("deck_seam", color=(0.66, 0.48, 0.30), roughness=0.85)

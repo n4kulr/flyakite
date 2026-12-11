@@ -1,0 +1,19 @@
+# Lighthouse Headland — rocky grass-topped headland under the SkyLighthouse (flyakite)
+# Z-up, 1.0 = 1 stud. Pivot = TOP centre of the grass cap (z = 0; world Y 1.2).
+# Craggy rock mound (r13) plunging ~16 into the bay, a grass cap (r11) and two sea boulders.
+
+N = 18
+def wob(i) = 1.2 * sin(3 * 2 * pi * i / N + 1.1) + 0.7 * sin(5 * 2 * pi * i / N + 0.3)
+def ring(r, k) = [((r + k * wob(i)) * cos(2 * pi * i / N), (r + k * wob(i)) * sin(2 * pi * i / N)) for i in range(N)]
+
+rock = loft([(-16.5, ring(15.0, 1.0)), (-7.0, ring(14.0, 1.0)), (-2.0, ring(13.2, 1.0)), (-0.2, ring(11.8, 0.6))])
+  | add(loft([(-7.0, ring(3.2, 0.4)), (-3.6, ring(3.0, 0.4)), (-2.2, ring(1.6, 0.3))]) | move(9.0, 8.5, 0))
+  | add(loft([(-7.0, ring(2.6, 0.4)), (-4.2, ring(2.4, 0.4)), (-3.0, ring(1.2, 0.3))]) | move(-6.5, 12.0, 0))
+  | flat()
+  | unwrap()
+  | mat("headland_rock", color=(0.59, 0.55, 0.50), roughness=0.95)
+
+grass = loft([(-0.6, ring(11.6, 0.6)), (0.0, ring(11.0, 0.6))])
+  | flat()
+  | unwrap()
+  | mat("headland_grass", color=(0.50, 0.75, 0.38), roughness=0.95)

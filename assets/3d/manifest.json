@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "scultaVersion": "0.4.6",
+  "groupId": 4245211,
+  "budgets": {
+    "creatures": 2200,
+    "kites": 1500,
+    "props": 2500,
+    "spools": 400,
+    "vfx": 500
+  },
+  "assets": []
+}

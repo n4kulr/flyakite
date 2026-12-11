@@ -1,0 +1,120 @@
+# Sky Lighthouse — Coastal Sky Harbor landmark tower (flyakite)
+# Coordinates: Z-up in Sculta (1.0 = 1 Roblox stud). ~8w x 8d x 28h studs, base at z=0.
+# Octagonal stone foundation plinth, tapered red-and-white striped tower,
+# wooden observation balcony with railings, glowing lantern chamber, crimson roof + gold finial.
+
+# 1. Octagonal stone foundation plinth + doorway stone surround (z = 0.0 .. 4.47)
+_plinth_low = cyl(4.1, 1.8, segs=8, z0=0.0)
+_plinth_mid = cone(3.85, 3.25, 2.35, segs=8, z0=1.75)
+_plinth_cap = cyl(3.48, 0.42, segs=8, z0=4.05)
+_door_frame = box(2.1, 1.15, 3.05, z0=0.0, at=(0, -3.55, 0))
+  | add(box(2.35, 1.35, 0.28, z0=2.95, at=(0, -3.55, 0)))
+stone_plinth = _plinth_low
+  | add(_plinth_mid)
+  | add(_plinth_cap)
+  | add(_door_frame)
+  | flat()
+  | unwrap()
+  | mat("harbor_stone", color=(0.72, 0.70, 0.66), metallic=0.0, roughness=0.88)
+
+# 2. Timber coastal entrance door + step (front -Y face)
+_door_leaf = box(1.38, 0.45, 2.55, z0=0.15, at=(0, -3.96, 0))
+_door_step = box(2.25, 0.85, 0.22, z0=0.0, at=(0, -4.15, 0))
+door_wood = _door_leaf
+  | add(_door_step)
+  | flat()
+  | unwrap()
+  | mat("door_timber", color=(0.42, 0.24, 0.14), metallic=0.0, roughness=0.76)
+
+# 3. Tapered red-and-white striped tower body (z = 4.42 .. 19.28, 5 bands)
+_w0 = cone(2.95, 2.73, 3.02, segs=12, z0=4.42)
+_r1 = cone(2.73, 2.51, 3.02, segs=12, z0=7.38)
+_w2 = cone(2.51, 2.29, 3.02, segs=12, z0=10.34)
+_r3 = cone(2.29, 2.07, 3.02, segs=12, z0=13.30)
+_w4 = cone(2.07, 1.85, 3.02, segs=12, z0=16.26)
+
+tower_white = _w0
+  | add(_w2)
+  | add(_w4)
+  | flat()
+  | unwrap()
+  | mat("lighthouse_white", color=(0.95, 0.93, 0.89), metallic=0.0, roughness=0.72)
+
+tower_red = _r1
+  | add(_r3)
+  | flat()
+  | unwrap()
+  | mat("lighthouse_crimson", color=(0.82, 0.18, 0.16), metallic=0.0, roughness=0.65)
+
+# 4. Tower porthole windows (brass frames + glowing glass)
+_port_ring = pipe(0.46, 0.30, 0.34, segs=10) | rot(90, 0, 0)
+_port_glass = cyl(0.32, 0.22, segs=10, axis=y)
+porthole_frames = (_port_ring | move(0, -2.62, 8.9))
+  | add(_port_ring | move(0, -2.18, 14.8))
+  | add(_port_ring | move(0, 2.40, 11.8))
+  | flat()
+  | unwrap()
+  | mat("brass_trim", color=(0.82, 0.64, 0.26), metallic=0.82, roughness=0.30)
+
+porthole_glow = (_port_glass | move(0, -2.60, 8.9))
+  | add(_port_glass | move(0, -2.16, 14.8))
+  | add(_port_glass | move(0, 2.38, 11.8))
+  | flat()
+  | unwrap()
+  | mat("porthole_amber", color=(1.0, 0.84, 0.46), emissive=(1.0, 0.72, 0.28), emissive_strength=2.2)
+
+# 5. Projecting wooden observation balcony with corbel flare & railings (z = 18.85 .. 21.12)
+_corbel = cone(1.88, 3.25, 0.78, segs=8, z0=18.85)
+_deck = cyl(3.38, 0.36, segs=8, z0=19.58)
+_rail_top = pipe(3.20, 2.96, 0.16, segs=8, z0=20.96)
+_rail_mid = pipe(3.15, 3.01, 0.10, segs=8, z0=20.42)
+_post_one = cyl(0.12, 1.24, segs=6, z0=19.86)
+_post_pts = [(3.08 * cos(2 * pi * i / 8), 3.08 * sin(2 * pi * i / 8), 0) for i in range(8)]
+balcony_wood = _corbel
+  | add(_deck)
+  | add(_rail_top)
+  | add(_rail_mid)
+  | add(_post_one, at=_post_pts)
+  | flat()
+  | unwrap()
+  | mat("balcony_timber", color=(0.54, 0.34, 0.20), metallic=0.0, roughness=0.75)
+
+# 6. Lantern chamber base + glowing glass beacon + iron mullions (z = 19.9 .. 23.4)
+lantern_base = cyl(1.78, 0.78, segs=12, z0=19.90)
+  | flat()
+  | unwrap()
+  | mat("lantern_masonry", color=(0.88, 0.85, 0.80), metallic=0.0, roughness=0.78)
+
+lantern_glass = cyl(1.56, 2.75, segs=12, z0=20.64)
+  | flat()
+  | unwrap()
+  | mat("beacon_glow", color=(1.0, 0.94, 0.68), metallic=0.0, roughness=0.15, emissive=(1.0, 0.82, 0.38), emissive_strength=2.8)
+
+_mullion_one = cyl(0.09, 2.82, segs=6, z0=20.60)
+_mullion_pts = [(1.60 * cos(2 * pi * i / 6), 1.60 * sin(2 * pi * i / 6), 0) for i in range(6)]
+_mullion_mid = pipe(1.66, 1.54, 0.12, segs=12, z0=21.95)
+lantern_mullions = _mullion_mid
+  | add(_mullion_one, at=_mullion_pts)
+  | flat()
+  | unwrap()
+  | mat("iron_mullion", color=(0.24, 0.26, 0.30), metallic=0.65, roughness=0.40)
+
+# 7. Conical crimson roof (z = 23.32 .. 26.44)
+_eaves = cyl(2.22, 0.28, segs=12, z0=23.32)
+_roof_cone = cone(2.22, 0.28, 2.88, segs=12, z0=23.56)
+roof_crimson = _eaves
+  | add(_roof_cone)
+  | flat()
+  | unwrap()
+  | mat("roof_crimson", color=(0.76, 0.14, 0.14), metallic=0.12, roughness=0.52)
+
+# 8. Gold spire finial (z = 26.38 .. 28.10)
+_finial_base = cyl(0.36, 0.24, segs=8, z0=26.38)
+_finial_orb = sphere(0.38, segs=10, at=(0, 0, 26.86))
+_finial_spire = cone(0.16, 0.02, 0.95, segs=8, z0=27.15)
+finial_gold = _finial_base
+  | add(_finial_orb)
+  | add(_finial_spire)
+  | flat()
+  | unwrap()
+  | mat("finial_gold", color=(0.94, 0.74, 0.24), metallic=0.88, roughness=0.22)

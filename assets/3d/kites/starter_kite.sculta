@@ -1,0 +1,103 @@
+# Sunburst Festival Fighter Kite — hero starter patang (flyakite)
+# Coordinates: Z-up in Sculta (1.0 = 1 Roblox stud; +Y = nose, -Y = tail, +Z = front/top face).
+# Sail ~4.4 wide x 4.6 tall (6.6 wide incl. wingtip pennants, ~7.2 tall incl. tail streamers).
+# Budget: < 1,500 tris. Every part unwrapped. Sculta 0.4.6 has no floor/%/pow, so outlines are polar macros.
+
+# ---- Shared sail geometry (polar, centred on the spar crossing (0, 0.35)) ----
+# Diamond with side half-width 2.2, nose 1.95 above and tail 2.65 below the crossing; t = angle from +X.
+def kr(t) = 1 / (abs(cos(t)) / 2.2 + (abs(sin(t)) + sin(t)) / 3.9 + (abs(sin(t)) - sin(t)) / 5.3)
+# k = inset scale, h = scallop height (12 outward scallop arcs; cusps every 30 deg incl. all 4 corners)
+def kp(t, k, h) = ((k * kr(t) + h * abs(sin(6 * t))) * cos(t), 0.35 + (k * kr(t) + h * abs(sin(6 * t))) * sin(t))
+def dia(e, k) = kp(e * pi / 2, k, 0)
+def ring(k) = [dia(0, k), dia(1, k), dia(2, k), dia(3, k)]
+
+# ---- Shared camber: deform("bend") is bbox-relative, so every wide sail-plane part is padded to the same
+# x-extent with two tiny anchors at x = +-3.6 before bending, then the anchors are cut away. This keeps all
+# stacked layers on one identical 12-degree camber (no z-fighting between sail panels).
+_anch = box(0.1, 0.1, 0.02, at=[(3.6, 0.35, 0.0), (-3.6, 0.35, 0.0)])
+_acut = box(0.3, 0.6, 3.0, at=[(3.6, 0.35, 0.0), (-3.6, 0.35, 0.0)])
+def cam(m) = m | add(_anch) | deform("bend", axis=x, angle=12, subdivs=1) | cut(_acut)
+
+# 1. Gilded bamboo-gold frame: 12-scallop outer rim (hollow via holes)
+_rim = extrude2d([kp(2 * pi * i / 48, 1.0, 0.13) for i in range(48)], -0.04, 0.06, holes=[[kp(2 * pi * i / 24, 0.89, 0) for i in range(24)]])
+gold_rim = cam(_rim)
+  | smooth(angle=60)
+  | unwrap()
+  | mat("bamboo_gold", color=(1.0, 0.76, 0.20), metallic=0.85, roughness=0.24)
+
+# 2. Sunset crimson main sail seated under the rim
+sail_main = cam(extrude2d(ring(0.92), -0.02, 0.025))
+  | smooth(angle=30)
+  | unwrap()
+  | mat("sunset_crimson", color=(0.84, 0.10, 0.20), metallic=0.05, roughness=0.45)
+
+# 3. Blazing orange upper panel (classic two-tone patang split, dipping into a V under the sunburst)
+sail_upper = cam(extrude2d([dia(1, 0.9), (-1.97, 0.35), (-1.1, 0.02), (0.0, -0.42), (1.1, 0.02), (1.97, 0.35)], 0.0, 0.04))
+  | smooth(angle=30)
+  | unwrap()
+  | mat("sunset_orange", color=(1.0, 0.52, 0.10), metallic=0.05, roughness=0.42)
+
+# 4. Golden sunburst: 16 alternating rays + inner pinstripe diamond + stepped tail chevrons
+def ray(i) = ((0.95 + 0.32 * cos(pi * i)) * cos(2 * pi * i / 32), 0.35 + (0.95 + 0.32 * cos(pi * i)) * sin(2 * pi * i / 32))
+def chev(y, w) = [(0.0, y), (w, y + 0.5 * w), (w, y + 0.5 * w + 0.15), (0.0, y + 0.19), (-w, y + 0.5 * w + 0.15), (-w, y + 0.5 * w)]
+_burst = extrude2d([ray(i) for i in range(32)], 0.035, 0.085)
+_pinstripe = extrude2d(ring(0.8), 0.035, 0.07, holes=[ring(0.77)])
+sunburst = cam(_burst | add(_pinstripe) | add(extrude2d(chev(-1.22, 0.6), 0.035, 0.08)) | add(extrude2d(chev(-1.6, 0.4), 0.035, 0.08)))
+  | smooth(angle=30)
+  | unwrap()
+  | mat("sun_gold", color=(1.0, 0.85, 0.30), metallic=0.9, roughness=0.2)
+
+# 5. Ember-crimson diamond bezel framing the jewel (centre parts sit within 0.005 of the camber apex)
+bezel = extrude2d(ring(0.22), 0.05, 0.13, holes=[ring(0.15)])
+  | flat()
+  | unwrap()
+  | mat("ember_crimson", color=(0.60, 0.04, 0.14), metallic=0.3, roughness=0.3)
+
+# 6. Sky-turquoise faceted centre jewel (PreserveMaterial)
+glow_core = loft([
+    (0.05, ring(0.16)),
+    (0.16, ring(0.11)),
+    (0.24, ring(0.03))
+  ], segs=8)
+  | flat()
+  | unwrap()
+  | mat("sky_turquoise", color=(0.22, 0.95, 0.92), metallic=0.1, roughness=0.1, emissive=(0.10, 0.85, 0.85), emissive_strength=2.2)
+
+# 7. Swept wingtip pennants (double swallowtail per side, tucked under the rim corners) + twin tail streamers
+def pen(s) = extrude2d([(s * 1.9, 0.60), (s * 2.70, 0.70), (s * 3.25, 0.42), (s * 2.86, 0.26), (s * 3.12, -0.12), (s * 2.42, -0.02), (s * 1.9, 0.12)], -0.03, 0.02)
+_rib = [(0.15, 0.0), (0.0, 0.025), (-0.15, 0.0), (0.0, -0.025)]
+_str_r = sweep(_rib, bezier([(0.26, -1.82, -0.02), (1.15, -2.6, 0.2), (0.35, -3.7, -0.2), (1.25, -4.85, 0.1)], segs=9), scale_end=0.1, twist=40)
+_str_l = sweep(_rib, bezier([(-0.26, -1.82, -0.02), (-1.15, -2.6, -0.2), (-0.35, -3.7, 0.2), (-1.25, -4.85, -0.1)], segs=9), scale_end=0.1, twist=-40)
+pennants = cam(pen(1) | add(pen(-1)))
+  | add(_str_r)
+  | add(_str_l)
+  | smooth(angle=40)
+  | unwrap()
+  | mat("pennant_turquoise", color=(0.10, 0.76, 0.82), metallic=0.1, roughness=0.38)
+
+# 8. Bamboo spine + cross spar behind the sail (-Z), bent with the sail camber
+frame = cam(box(0.08, 4.4, 0.07, at=(0.0, 0.0, -0.075)) | add(box(4.24, 0.07, 0.06, at=(0.0, 0.35, -0.075))))
+  | flat()
+  | unwrap()
+  | mat("bamboo", color=(0.80, 0.60, 0.32), metallic=0.0, roughness=0.7)
+
+# 9. Fanned ornamental tail crest: one closed polar outline around the tail vertex (0, -1.98) whose radius
+#    swells into 5 pointed leaf lobes inside a +-57 deg window (t = angle from -Y; tips land on the 48-pt grid; the inner fan uses a half-step offset grid).
+#    Single polygons = no boolean seams; the short back half hides under the rim.
+def ft(j) = -pi + 2 * pi * j / 48
+def fo(j) = -pi + 2 * pi * (j + 0.5) / 48
+def win(t, c0) = (cos(t) - c0 + abs(cos(t) - c0)) / (2 * (1 - c0))
+def r5(t) = 0.12 + sqrt(win(t, 0.55)) * (0.45 + 0.85 * (1 - abs(sin(8 * t))))
+def r4(t) = 0.08 + sqrt(win(t, 0.72)) * (0.30 + 0.55 * (1 - abs(cos(8 * t))))
+_nose = extrude2d([(0.0, 2.78), (0.22, 2.3), (0.08, 2.36), (0.0, 2.2), (-0.08, 2.36), (-0.22, 2.3)], -0.03, 0.07)
+tail_crest = extrude2d([(sin(ft(j)) * r5(ft(j)), -1.98 - cos(ft(j)) * r5(ft(j))) for j in range(48)], -0.035, 0.02)
+  | add(_nose)
+  | smooth(angle=30)
+  | unwrap()
+  | mat("bamboo_gold", color=(1.0, 0.76, 0.20), metallic=0.85, roughness=0.24)
+
+# 10. Crimson inner crest feathers (4 lobes, offset between the gold tips) layered on top of the gold fan
+crest_inner = extrude2d([(sin(fo(j)) * r4(fo(j)), -1.98 - cos(fo(j)) * r4(fo(j))) for j in range(48)], 0.0, 0.05)
+  | smooth(angle=30)
+  | unwrap()
+  | mat("sunset_crimson", color=(0.84, 0.10, 0.20), metallic=0.05, roughness=0.45)

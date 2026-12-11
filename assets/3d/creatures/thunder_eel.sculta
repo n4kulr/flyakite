@@ -1,0 +1,67 @@
+# Thunder Eel — Uncommon Storm Front creature (flyakite)
+# Z-up, 1.0 = 1 stud, +Y = head. ~4.2 long along an S-curve, ~1.4 fin span.
+# A sinuous sky eel: tapered swept body, rounded head with glowing eyes, a glowing zig-zag
+# dorsal ridge, pectoral fins (wing_L / wing_R hinge) and a lightning-bolt tail fin.
+
+def ball(r, k=6, n=12) = revolve([(r * sin(pi * i / k), -r * cos(pi * i / k)) for i in range(k + 1)], segs=n)
+def eyes(r, x, y, z, ry) = ball(r, 4, 8) | scale(0.9, 0.5, 1.1) | rot(0, 0, ry) | move(x, y, z)
+  | add(ball(r, 4, 8) | scale(0.9, 0.5, 1.1) | rot(0, 0, -ry) | move(-x, y, z))
+def lights(r, x, y, z) = ball(r, 2, 6) | move(x + 0.03, y + 0.05, z + 0.06)
+  | add(ball(r, 2, 6) | move(-x + 0.06, y + 0.05, z + 0.06))
+def el(w, h, zc) = [(w * cos(2 * pi * i / 12), zc + h * sin(2 * pi * i / 12)) for i in range(12)]
+
+_sec = [(0.3 * cos(2 * pi * i / 10), 0.26 * sin(2 * pi * i / 10)) for i in range(10)]
+body = sweep(_sec, bezier([(0.0, 0.6, 0.0), (0.0, -0.4, 0.0), (0.7, -1.2, 0.25), (-0.4, -2.4, 0.1), (0.2, -3.4, 0.3)], segs=14), scale_end=0.2)
+  | add(ball(0.36, 5, 12) | scale(1.0, 1.3, 0.85) | move(0.0, 0.7, 0.02))
+  | smooth(angle=60)
+  | unwrap()
+  | mat("eel_navy", color=(0.13, 0.20, 0.42), roughness=0.35)
+
+belly = ball(0.3, 4, 10) | scale(0.85, 1.6, 0.5) | move(0.0, 0.55, -0.16)
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eel_belly", color=(0.70, 0.80, 0.95), roughness=0.45)
+
+# Glowing zig-zag ridge: small spikes along the first half of the back.
+_sp = cone(0.07, 0.0, 0.22, segs=4)
+glow_ridge = _sp | move(0.0, 0.35, 0.22)
+  | add(_sp | rot(-15, 0, 0) | move(0.0, 0.0, 0.2))
+  | add(_sp | rot(-15, 0, 10) | move(0.06, -0.38, 0.2))
+  | add(_sp | rot(-10, 0, 20) | move(0.25, -0.78, 0.33))
+  | add(_sp | rot(-10, 0, 10) | move(0.32, -1.15, 0.38))
+  | flat()
+  | unwrap()
+  | mat("glow_ridge", color=(1.0, 0.90, 0.30), emissive=(1.0, 0.85, 0.25), emissive_strength=2.2)
+
+tail_fin = extrude2d([(0.0, 0.0), (0.28, -0.25), (0.08, -0.3), (0.3, -0.62), (-0.05, -0.32), (0.12, -0.27), (-0.15, -0.05)], -0.03, 0.03) | rot(0, 90, 0) | rot(0, 0, 0) | move(0.2, -3.35, 0.3)
+  | flat()
+  | unwrap()
+  | mat("glow_tail", color=(1.0, 0.90, 0.30), emissive=(1.0, 0.85, 0.25), emissive_strength=2.0)
+
+eye_dark = eyes(0.09, 0.26, 0.98, 0.1, 40)
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eye_dark", color=(0.04, 0.04, 0.08), metallic=0.3, roughness=0.06)
+
+glow_eyes = lights(0.03, 0.27, 0.98, 0.08)
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eye_catchlight", color=(1.0, 0.95, 0.6), emissive=(1.0, 0.9, 0.5), emissive_strength=2.0)
+
+whiskers = tube([(0.12, 1.15, -0.05), (0.35, 1.3, -0.15), (0.55, 1.25, -0.3)], r=0.018)
+  | add(tube([(-0.12, 1.15, -0.05), (-0.35, 1.3, -0.15), (-0.55, 1.25, -0.3)], r=0.018))
+  | smooth(angle=60)
+  | unwrap()
+  | mat("glow_ridge", color=(1.0, 0.90, 0.30), emissive=(1.0, 0.85, 0.25), emissive_strength=2.2)
+
+def fin(s) = extrude2d([(0.0, 0.1), (s * 0.45, 0.02), (s * 0.6, -0.2), (s * 0.3, -0.12), (0.0, -0.1)], -0.02, 0.02)
+_wing_R = fin(1)
+  | smooth(angle=30)
+  | unwrap()
+  | mat("eel_fin", color=(0.30, 0.50, 0.85), roughness=0.4)
+_wing_L = fin(-1)
+  | smooth(angle=30)
+  | unwrap()
+  | mat("eel_fin", color=(0.30, 0.50, 0.85), roughness=0.4)
+inst(_wing_R, at=(0.26, 0.3, -0.05), rot=(0, -15, 0), name="wing_R")
+inst(_wing_L, at=(-0.26, 0.3, -0.05), rot=(0, 15, 0), name="wing_L")

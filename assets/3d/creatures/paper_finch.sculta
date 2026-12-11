@@ -1,0 +1,67 @@
+# Paper Finch — Common Breeze creature (flyakite)
+# Z-up, 1.0 = 1 stud, +Y = beak. Body centre ~ origin, ~3.2 wingspan, ~2.2 beak-to-tail.
+# An origami finch: 4-sided faceted body and head, folded-triangle wings with a red crease
+# stripe, a paper fan tail. Flat shading on purpose (paper folds). wing_L / wing_R hinge.
+
+def ball(r, k=6, n=12) = revolve([(r * sin(pi * i / k), -r * cos(pi * i / k)) for i in range(k + 1)], segs=n)
+def eyes(r, x, y, z, ry) = ball(r, 4, 8) | scale(0.9, 0.5, 1.1) | rot(0, 0, ry) | move(x, y, z)
+  | add(ball(r, 4, 8) | scale(0.9, 0.5, 1.1) | rot(0, 0, -ry) | move(-x, y, z))
+def lights(r, x, y, z) = ball(r, 2, 6) | move(x + 0.03, y + 0.05, z + 0.06)
+  | add(ball(r, 2, 6) | move(-x + 0.06, y + 0.05, z + 0.06))
+
+body = revolve([(0, -0.62), (0.42, -0.12), (0.36, 0.34), (0, 0.58)], segs=4)
+  | rot(-90, 0, 45)
+  | scale(1.0, 1.0, 0.85)
+  | add(revolve([(0, -0.3), (0.3, -0.05), (0.24, 0.2), (0, 0.32)], segs=4) | rot(0, 0, 45) | move(0.0, 0.55, 0.42))
+  | flat()
+  | unwrap()
+  | mat("paper_cream", color=(0.98, 0.95, 0.87), roughness=0.85)
+
+beak = cone(0.1, 0.0, 0.26, segs=3) | rot(-90, 0, 0) | move(0.0, 0.82, 0.42)
+  | flat()
+  | unwrap()
+  | mat("paper_orange", color=(1.0, 0.62, 0.22), roughness=0.8)
+
+# Red crease stripe over the back (a folded strip) + crest flap.
+crease = extrude2d([(-0.06, -0.5), (0.06, -0.5), (0.06, 0.45), (-0.06, 0.45)], 0.0, 0.03) | rot(-12, 0, 0) | move(0.0, 0.05, 0.34)
+  | add(extrude2d([(0.0, 0.0), (0.16, 0.34), (-0.04, 0.22)], -0.015, 0.015) | rot(90, 0, 90) | move(0.0, 0.5, 0.7))
+  | flat()
+  | unwrap()
+  | mat("paper_red", color=(0.88, 0.22, 0.24), roughness=0.85)
+
+tail = extrude2d([(0.0, 0.0), (0.42, -0.62), (0.14, -0.5), (0.0, -0.7), (-0.14, -0.5), (-0.42, -0.62)], -0.02, 0.02) | rot(-20, 0, 0) | move(0.0, -0.5, 0.08)
+  | flat()
+  | unwrap()
+  | mat("paper_red", color=(0.88, 0.22, 0.24), roughness=0.85)
+
+feet = cone(0.05, 0.0, 0.2, segs=3, z0=-0.2) | rot(180, 0, 0) | move(0.14, 0.05, -0.32)
+  | add(cone(0.05, 0.0, 0.2, segs=3, z0=-0.2) | rot(180, 0, 0) | move(-0.14, 0.05, -0.32))
+  | flat()
+  | unwrap()
+  | mat("paper_orange", color=(1.0, 0.62, 0.22), roughness=0.8)
+
+eye_dark = ball(0.06, 2, 6) | move(0.16, 0.74, 0.5)
+  | add(ball(0.06, 2, 6) | move(-0.16, 0.74, 0.5))
+  | flat()
+  | unwrap()
+  | mat("eye_dark", color=(0.04, 0.04, 0.08), roughness=0.2)
+
+glow_eyes = ball(0.022, 2, 5) | move(0.18, 0.79, 0.53)
+  | add(ball(0.022, 2, 5) | move(-0.14, 0.79, 0.53))
+  | flat()
+  | unwrap()
+  | mat("eye_catchlight", color=(1.0, 1.0, 1.0), emissive=(1.0, 1.0, 1.0), emissive_strength=2.0)
+
+# Folded wings: big cream triangle + red leading fold, hinge at the local origin, +X (s = 1).
+def wing(s) = extrude2d([(0.0, 0.3), (s * 1.45, -0.05), (s * 0.95, -0.25), (s * 0.55, -0.12), (0.0, -0.3)], -0.02, 0.02)
+def fold(s) = extrude2d([(0.0, 0.3), (s * 1.45, -0.05), (s * 1.2, -0.02), (0.0, 0.18)], 0.02, 0.045)
+_wing_R = wing(1) | add(fold(1))
+  | flat()
+  | unwrap()
+  | mat("paper_cream", color=(0.98, 0.95, 0.87), roughness=0.85)
+_wing_L = wing(-1) | add(fold(-1))
+  | flat()
+  | unwrap()
+  | mat("paper_cream", color=(0.98, 0.95, 0.87), roughness=0.85)
+inst(_wing_R, at=(0.26, 0.05, 0.3), rot=(0, -14, 0), name="wing_R")
+inst(_wing_L, at=(-0.26, 0.05, 0.3), rot=(0, 14, 0), name="wing_L")

@@ -1,0 +1,65 @@
+# Cloud Ray — Uncommon Cloud Sea creature (flyakite)
+# Z-up, 1.0 = 1 stud, +Y = head. Body centre ~ origin, ~3.6 wingspan, ~3.4 nose-to-tail tip.
+# A manta made of cloud: flat lofted body, two broad pectoral wings (wing_L / wing_R hinge at
+# the body edge so they flap), cephalic fins, a whip tail and glowing cyan spots on the back.
+
+def ball(r, k=6, n=12) = revolve([(r * sin(pi * i / k), -r * cos(pi * i / k)) for i in range(k + 1)], segs=n)
+def eyes(r, x, y, z, ry) = ball(r, 4, 8) | scale(0.9, 0.5, 1.1) | rot(0, 0, ry) | move(x, y, z)
+  | add(ball(r, 4, 8) | scale(0.9, 0.5, 1.1) | rot(0, 0, -ry) | move(-x, y, z))
+def lights(r, x, y, z) = ball(r, 2, 6) | move(x + 0.03, y + 0.05, z + 0.06)
+  | add(ball(r, 2, 6) | move(-x + 0.06, y + 0.05, z + 0.06))
+
+def fl(w, h, y) = [(w * cos(2 * pi * i / 10), y + h * sin(2 * pi * i / 10)) for i in range(10)]
+body = loft([(-0.75, fl(0.16, 0.08, 0.0)), (-0.3, fl(0.5, 0.2, 0.0)), (0.2, fl(0.62, 0.26, 0.02)), (0.6, fl(0.5, 0.2, 0.0)), (0.85, fl(0.26, 0.1, -0.02))], segs=10)
+  | rot(-90, 0, 0)
+  | smooth(angle=60)
+  | unwrap()
+  | mat("cloud_back", color=(0.84, 0.91, 1.0), roughness=0.7)
+
+belly = ball(0.5, 4, 10) | scale(1.0, 1.4, 0.35) | move(0.0, 0.05, -0.1)
+  | smooth(angle=70)
+  | unwrap()
+  | mat("cloud_belly", color=(1.0, 1.0, 1.0), roughness=0.8)
+
+horns = cone(0.09, 0.02, 0.4, segs=5) | rot(-80, 0, -12) | move(0.22, 0.92, 0.0)
+  | add(cone(0.09, 0.02, 0.4, segs=5) | rot(-80, 0, 12) | move(-0.22, 0.92, 0.0))
+  | smooth(angle=50)
+  | unwrap()
+  | mat("cloud_back", color=(0.84, 0.91, 1.0), roughness=0.7)
+
+tail = cone(0.07, 0.01, 1.6, segs=5) | rot(90, 0, 0) | move(0.0, -0.72, 0.0)
+  | smooth(angle=50)
+  | unwrap()
+  | mat("cloud_back", color=(0.84, 0.91, 1.0), roughness=0.7)
+
+glow_spots = ball(0.07, 2, 6) | scale(1.0, 1.0, 0.5) | move(0.2, 0.15, 0.24)
+  | add(ball(0.07, 2, 6) | scale(1.0, 1.0, 0.5) | move(-0.2, 0.15, 0.24))
+  | add(ball(0.06, 2, 6) | scale(1.0, 1.0, 0.5) | move(0.3, -0.2, 0.18))
+  | add(ball(0.06, 2, 6) | scale(1.0, 1.0, 0.5) | move(-0.3, -0.2, 0.18))
+  | add(ball(0.05, 2, 6) | scale(1.0, 1.0, 0.5) | move(0.0, -0.45, 0.14))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("glow_spots", color=(0.45, 0.88, 1.0), emissive=(0.4, 0.85, 1.0), emissive_strength=2.0)
+
+eye_dark = eyes(0.09, 0.28, 0.78, 0.06, 35)
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eye_dark", color=(0.04, 0.04, 0.08), metallic=0.3, roughness=0.06)
+
+glow_eyes = lights(0.03, 0.28, 0.78, 0.04)
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eye_catchlight", color=(1.0, 1.0, 1.0), emissive=(1.0, 1.0, 1.0), emissive_strength=2.0)
+
+# Broad pectoral wing: swept triangle with a rounded tip, thicker at the root; hinge at local origin.
+def wing(s) = loft([(-0.08, [(0.0, 0.55), (s * 0.6, 0.25), (s * 1.3, -0.15), (s * 1.35, -0.3), (s * 0.8, -0.3), (0.0, -0.5)]), (0.08, [(0.0, 0.5), (s * 0.55, 0.22), (s * 1.2, -0.15), (s * 1.25, -0.27), (s * 0.75, -0.27), (0.0, -0.45)])], segs=8)
+_wing_R = wing(1)
+  | smooth(angle=40)
+  | unwrap()
+  | mat("cloud_back", color=(0.84, 0.91, 1.0), roughness=0.7)
+_wing_L = wing(-1)
+  | smooth(angle=40)
+  | unwrap()
+  | mat("cloud_back", color=(0.84, 0.91, 1.0), roughness=0.7)
+inst(_wing_R, at=(0.5, 0.1, 0.0), rot=(0, -6, 0), name="wing_R")
+inst(_wing_L, at=(-0.5, 0.1, 0.0), rot=(0, 6, 0), name="wing_L")

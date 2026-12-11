@@ -385,6 +385,78 @@
       "assetId": "127541981315526",
       "tris": 1476,
       "batch": 8
+    },
+    {
+      "name": "LostBalloon",
+      "category": "Creatures",
+      "source": "creatures/lost_balloon.sculta",
+      "assetId": "111476965373646",
+      "tris": 1012,
+      "batch": 9
+    },
+    {
+      "name": "GoldenPigeon",
+      "category": "Creatures",
+      "source": "creatures/golden_pigeon.sculta",
+      "assetId": "118294889451441",
+      "tris": 1458,
+      "batch": 9
+    },
+    {
+      "name": "PaperFinch",
+      "category": "Creatures",
+      "source": "creatures/paper_finch.sculta",
+      "assetId": "75505216095156",
+      "tris": 260,
+      "batch": 9
+    },
+    {
+      "name": "SeedSprite",
+      "category": "Creatures",
+      "source": "creatures/seed_sprite.sculta",
+      "assetId": "94917587654741",
+      "tris": 948,
+      "batch": 9
+    },
+    {
+      "name": "KiteSpirit",
+      "category": "Creatures",
+      "source": "creatures/kite_spirit.sculta",
+      "assetId": "82882749294803",
+      "tris": 462,
+      "batch": 9
+    },
+    {
+      "name": "CloudRay",
+      "category": "Creatures",
+      "source": "creatures/cloud_ray.sculta",
+      "assetId": "100525440395265",
+      "tris": 496,
+      "batch": 9
+    },
+    {
+      "name": "SkyWhalelet",
+      "category": "Creatures",
+      "source": "creatures/sky_whalelet.sculta",
+      "assetId": "107734030560903",
+      "tris": 758,
+      "batch": 9
+    },
+    {
+      "name": "RainImp",
+      "category": "Creatures",
+      "source": "creatures/rain_imp.sculta",
+      "assetId": "70818879220159",
+      "tris": 604,
+      "batch": 9
+    },
+    {
+      "name": "ThunderEel",
+      "category": "Creatures",
+      "source": "creatures/thunder_eel.sculta",
+      "assetId": "114533825755687",
+      "tris": 866,
+      "batch": 9
     }
   ],
   "importNotes": "Open Cloud uploads arrive with the pivot yawed 180deg vs glTF and drop colours/materials: fix-up rotates WorldPivot by 180deg about Y, restores sRGB colours from GLB baseColorFactor, Neon for emissive parts, anchors all, removes PackageLinks."

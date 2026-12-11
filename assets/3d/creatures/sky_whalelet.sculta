@@ -1,0 +1,80 @@
+# Sky Whalelet — Rare Cloud Sea creature (flyakite)
+# Z-up, 1.0 = 1 stud, +Y = head. Body centre ~ origin, ~3.4 long, ~2.4 fin span.
+# A chubby baby whale: lofted body tapering to a tail stock, cream throat grooves, raised
+# flukes, side flippers (wing_L / wing_R hinge), and a glowing water spout curl. Rare cue: the
+# spout plume + star birthmark on the forehead.
+
+def ball(r, k=6, n=12) = revolve([(r * sin(pi * i / k), -r * cos(pi * i / k)) for i in range(k + 1)], segs=n)
+def eyes(r, x, y, z, ry) = ball(r, 4, 8) | scale(0.9, 0.5, 1.1) | rot(0, 0, ry) | move(x, y, z)
+  | add(ball(r, 4, 8) | scale(0.9, 0.5, 1.1) | rot(0, 0, -ry) | move(-x, y, z))
+def lights(r, x, y, z) = ball(r, 2, 6) | move(x + 0.03, y + 0.05, z + 0.06)
+  | add(ball(r, 2, 6) | move(-x + 0.06, y + 0.05, z + 0.06))
+def el(w, h, zc) = [(w * cos(2 * pi * i / 12), zc + h * sin(2 * pi * i / 12)) for i in range(12)]
+
+# Loft along +Z then rot(-90) so +Z -> +Y (sections are (x, z) after rotation: el(w, h, zc)).
+body = loft([(-1.55, el(0.1, 0.12, 0.15)), (-1.1, el(0.32, 0.3, 0.08)), (-0.4, el(0.68, 0.62, 0.0)), (0.35, el(0.78, 0.72, 0.02)), (0.95, el(0.62, 0.6, 0.06)), (1.3, el(0.3, 0.3, 0.0))], segs=12)
+  | rot(-90, 0, 0)
+  | scale(1.0, 1.0, -1.0)
+  | smooth(angle=70)
+  | unwrap()
+  | mat("whale_blue", color=(0.36, 0.58, 0.95), roughness=0.45)
+
+belly = ball(0.7, 5, 12) | scale(0.85, 1.35, 0.6) | move(0.0, 0.35, -0.3)
+  | smooth(angle=70)
+  | unwrap()
+  | mat("whale_cream", color=(1.0, 0.95, 0.84), roughness=0.55)
+
+# Raised tail flukes (two swept lobes) at the end of the tail stock.
+flukes = extrude2d([(0.0, 0.05), (0.35, 0.0), (0.72, -0.25), (0.55, -0.32), (0.25, -0.18), (0.0, -0.12), (-0.25, -0.18), (-0.55, -0.32), (-0.72, -0.25), (-0.35, 0.0)], -0.05, 0.05)
+  | rot(18, 0, 0)
+  | move(0.0, -1.5, 0.25)
+  | smooth(angle=40)
+  | unwrap()
+  | mat("whale_blue", color=(0.36, 0.58, 0.95), roughness=0.45)
+
+# Water spout: a short stem and a curling plume of droplets above the blowhole.
+glow_spout = cone(0.06, 0.12, 0.35, segs=6, z0=0.62) | move(0.0, 0.45, 0.0)
+  | add(ball(0.13, 3, 8) | move(0.0, 0.48, 1.05))
+  | add(ball(0.1, 3, 8) | move(0.18, 0.4, 1.0))
+  | add(ball(0.1, 3, 8) | move(-0.18, 0.4, 1.0))
+  | add(ball(0.07, 2, 6) | move(0.3, 0.3, 0.85))
+  | add(ball(0.07, 2, 6) | move(-0.3, 0.3, 0.85))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("glow_spout", color=(0.60, 0.92, 1.0), emissive=(0.55, 0.9, 1.0), emissive_strength=1.6)
+
+star = extrude2d([((0.13 + 0.07 * cos(pi * i)) * cos(2 * pi * i / 10 + pi / 2), (0.13 + 0.07 * cos(pi * i)) * sin(2 * pi * i / 10 + pi / 2)) for i in range(10)], -0.04, 0.04)
+  | rot(-60, 0, 0)
+  | move(0.0, 0.92, 0.6)
+  | flat()
+  | unwrap()
+  | mat("star_gold", color=(1.0, 0.82, 0.32), metallic=0.7, roughness=0.25)
+
+eye_dark = eyes(0.11, 0.6, 0.9, 0.12, 55)
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eye_dark", color=(0.04, 0.04, 0.08), metallic=0.3, roughness=0.06)
+
+glow_eyes = lights(0.032, 0.62, 0.9, 0.1)
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eye_catchlight", color=(1.0, 1.0, 1.0), emissive=(1.0, 1.0, 1.0), emissive_strength=2.0)
+
+blush = ball(0.08, 3, 8) | scale(1.2, 0.5, 0.7) | rot(0, 0, 40) | move(0.63, 0.78, -0.1)
+  | add(ball(0.08, 3, 8) | scale(1.2, 0.5, 0.7) | rot(0, 0, -40) | move(-0.63, 0.78, -0.1))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("blush", color=(1.0, 0.60, 0.65), roughness=0.7)
+
+# Flippers: rounded paddles hinged at the shoulder, extending +X (s = 1) and a little back.
+def flip(s) = extrude2d([(0.0, 0.18), (s * 0.4, 0.12), (s * 0.85, -0.12), (s * 0.82, -0.3), (s * 0.45, -0.22), (0.0, -0.16)], -0.05, 0.05)
+_wing_R = flip(1)
+  | smooth(angle=40)
+  | unwrap()
+  | mat("whale_blue", color=(0.36, 0.58, 0.95), roughness=0.45)
+_wing_L = flip(-1)
+  | smooth(angle=40)
+  | unwrap()
+  | mat("whale_blue", color=(0.36, 0.58, 0.95), roughness=0.45)
+inst(_wing_R, at=(0.66, 0.35, -0.3), rot=(0, -25, 0), name="wing_R")
+inst(_wing_L, at=(-0.66, 0.35, -0.3), rot=(0, 25, 0), name="wing_L")

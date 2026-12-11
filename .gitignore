@@ -11,6 +11,14 @@ DevPackages/
 
 # Toolchain
 sourcemap.json
+node_modules/
+
+# 3D regenerable build outputs (commit .sculta scripts, 4-view previews, and UV templates)
+assets/3d/build/
+*.stl
+*.3mf
+*.step
+*.obj
 
 # Secrets & local MCP configs
 .env

@@ -345,6 +345,22 @@
       "assetId": "96177708634604",
       "tris": 160,
       "batch": 7
+    },
+    {
+      "name": "StarterKite",
+      "category": "Kites",
+      "source": "kites/starter_kite.sculta",
+      "assetId": "79999829362277",
+      "tris": 248,
+      "batch": 8
+    },
+    {
+      "name": "StormSovereign",
+      "category": "Kites",
+      "source": "kites/storm_sovereign.sculta",
+      "assetId": "75538162150938",
+      "tris": 248,
+      "batch": 8
     }
   ],
   "importNotes": "Open Cloud uploads arrive with the pivot yawed 180deg vs glTF and drop colours/materials: fix-up rotates WorldPivot by 180deg about Y, restores sRGB colours from GLB baseColorFactor, Neon for emissive parts, anchors all, removes PackageLinks."

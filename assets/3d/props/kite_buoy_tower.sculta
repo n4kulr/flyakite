@@ -1,0 +1,36 @@
+# KiteBuoyTower — floating harbour-buoy beacon mast for the sky corridor (flyakite)
+# Z-up, 1.0 = 1 stud. Pivot = hull centre (matches the old builder's baseCf). ~13 wide, ~33 tall.
+# Red/white festival buoy hull, cedar mast, gold crossarm flying a cyan patang pennant, and a
+# pulsing `glow_beacon` ball on top (code pulses its Transparency).
+
+hull = revolve([(0, -3.2), (4.2, -3.2), (6.0, -1.2), (6.1, 1.6), (4.8, 3.3), (0, 3.4)], segs=12)
+  | flat()
+  | unwrap()
+  | mat("hull_red", color=(0.88, 0.30, 0.22), roughness=0.6)
+
+band = pipe(6.4, 5.5, 2.2, segs=12, z0=-0.7)
+  | flat()
+  | unwrap()
+  | mat("band_white", color=(0.99, 0.96, 0.92), roughness=0.6)
+
+mast = cyl(0.8, 25.0, segs=6, z0=3.0)
+  | flat()
+  | unwrap()
+  | mat("mast_cedar", color=(0.53, 0.35, 0.21), roughness=0.8)
+
+crossarm = box(11.0, 1.2, 1.2, z0=20.4)
+  | add(cyl(1.2, 1.0, segs=6, z0=27.4))
+  | flat()
+  | unwrap()
+  | mat("brass", color=(0.96, 0.76, 0.31), metallic=0.6, roughness=0.35)
+
+pennant = extrude2d([(0.0, 0.0), (1.8, 1.8), (3.6, 0.0), (1.8, -2.6)], -0.25, 0.25) | rot(90, 0, 0) | move(-6.8, 0, 19.2)
+  | add(extrude2d([(0.0, 0.0), (0.7, -1.2), (-0.7, -1.2)], -0.2, 0.2) | rot(90, 0, 0) | move(-5.0, 0, 16.6))
+  | flat()
+  | unwrap()
+  | mat("pennant_cyan", color=(0.34, 0.88, 1.0), roughness=0.5)
+
+glow_beacon = revolve([(2.1 * sin(pi * i / 5), -2.1 * cos(pi * i / 5)) for i in range(6)], segs=8) | move(0, 0, 30.4)
+  | flat()
+  | unwrap()
+  | mat("glow_beacon", color=(1.0, 0.85, 0.36), emissive=(1.0, 0.82, 0.30), emissive_strength=2.0)

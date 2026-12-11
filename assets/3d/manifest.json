@@ -457,6 +457,102 @@
       "assetId": "114533825755687",
       "tris": 834,
       "batch": 9
+    },
+    {
+      "name": "MountainRing_A",
+      "category": "Props",
+      "source": "props/mountain_ring_a.sculta",
+      "assetId": "81969587564799",
+      "tris": 340,
+      "batch": 10
+    },
+    {
+      "name": "MountainRing_B",
+      "category": "Props",
+      "source": "props/mountain_ring_b.sculta",
+      "assetId": "120095927799382",
+      "tris": 412,
+      "batch": 10
+    },
+    {
+      "name": "SeaStack",
+      "category": "Props",
+      "source": "props/sea_stack.sculta",
+      "assetId": "134908036868927",
+      "tris": 238,
+      "batch": 10
+    },
+    {
+      "name": "Waterfall",
+      "category": "Props",
+      "source": "props/waterfall.sculta",
+      "assetId": "77850700732694",
+      "tris": 390,
+      "batch": 10
+    },
+    {
+      "name": "SkyBastion_A",
+      "category": "Props",
+      "source": "props/sky_bastion_a.sculta",
+      "assetId": "136487120858515",
+      "tris": 426,
+      "batch": 10
+    },
+    {
+      "name": "SkyBastion_B",
+      "category": "Props",
+      "source": "props/sky_bastion_b.sculta",
+      "assetId": "71534755245576",
+      "tris": 554,
+      "batch": 10
+    },
+    {
+      "name": "KiteBuoyTower",
+      "category": "Props",
+      "source": "props/kite_buoy_tower.sculta",
+      "assetId": "90815909317697",
+      "tris": 344,
+      "batch": 11
+    },
+    {
+      "name": "SkyDirigible",
+      "category": "Props",
+      "source": "props/sky_dirigible.sculta",
+      "assetId": "93254483852696",
+      "tris": 574,
+      "batch": 11
+    },
+    {
+      "name": "StoneAqueduct",
+      "category": "Props",
+      "source": "props/stone_aqueduct.sculta",
+      "assetId": "101532925015438",
+      "tris": 228,
+      "batch": 11
+    },
+    {
+      "name": "Windmill",
+      "category": "Props",
+      "source": "props/windmill.sculta",
+      "assetId": "135736014736715",
+      "tris": 300,
+      "batch": 11
+    },
+    {
+      "name": "WindTurbineRing",
+      "category": "Props",
+      "source": "props/wind_turbine_ring.sculta",
+      "assetId": "136817383114712",
+      "tris": 456,
+      "batch": 11
+    },
+    {
+      "name": "WreckedSkySkiff",
+      "category": "Props",
+      "source": "props/wrecked_sky_skiff.sculta",
+      "assetId": "125060500736010",
+      "tris": 176,
+      "batch": 11
     }
   ],
   "importNotes": "Open Cloud uploads arrive with the pivot yawed 180deg vs glTF and drop colours/materials: fix-up rotates WorldPivot by 180deg about Y, restores sRGB colours from GLB baseColorFactor, Neon for emissive parts, anchors all, removes PackageLinks."

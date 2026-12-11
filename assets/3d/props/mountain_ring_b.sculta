@@ -1,0 +1,32 @@
+# MountainRing_B — stratified mesa ridge for the far panorama ring (flyakite)
+# Z-up, 1.0 = 1 stud at native size: ~300 wide x ~105 tall x ~150 deep. Base-centre pivot.
+# Two flat-topped mesas (a tall main block and a lower shoulder) with two pale strata bands and
+# a flat cap. Code may ScaleTo() and tint `rock` / `strata` / `cap`.
+
+N = 9
+def wob(i, ph) = 1.0 + 0.12 * sin(3 * 2 * pi * i / N + ph) + 0.07 * sin(5 * 2 * pi * i / N + 2 * ph)
+def rg(r, ph, sx, sy, cx, cy) = [(cx + sx * r * wob(i, ph) * cos(2 * pi * i / N), cy + sy * r * wob(i, ph) * sin(2 * pi * i / N)) for i in range(N)]
+
+_ma = loft([(0.0, rg(88, 0.5, 1.6, 0.85, 0, 0)), (40.0, rg(80, 1.9, 1.6, 0.85, 2, 0)), (88.0, rg(66, 2.8, 1.6, 0.85, 4, 2)), (100.0, rg(60, 2.8, 1.6, 0.85, 4, 2))], segs=9)
+_mb = loft([(0.0, rg(60, 1.4, 1.2, 0.9, 120, 10)), (34.0, rg(52, 0.2, 1.2, 0.9, 122, 10)), (58.0, rg(42, 2.2, 1.2, 0.9, 124, 12)), (64.0, rg(38, 2.2, 1.2, 0.9, 124, 12))], segs=9)
+
+rock = _ma
+  | flat()
+  | unwrap()
+  | mat("rock", color=(0.62, 0.47, 0.55), roughness=0.95)
+rock_b = _mb
+  | flat()
+  | unwrap()
+  | mat("rock_b", color=(0.58, 0.44, 0.53), roughness=0.95)
+
+strata = _ma | scale(1.012, 1.012, 1.0) | intersect(box(600.0, 400.0, 7.0, z0=30.0) | add(box(600.0, 400.0, 6.0, z0=66.0)))
+  | add(_mb | move(-120, -10, 0) | scale(1.015, 1.015, 1.0) | move(120, 10, 0) | intersect(box(600.0, 400.0, 6.0, z0=24.0)))
+  | flat()
+  | unwrap()
+  | mat("strata", color=(0.86, 0.70, 0.66), roughness=0.9)
+
+cap = _ma | scale(1.01, 1.01, 1.0) | intersect(box(600.0, 400.0, 4.0, z0=97.0))
+  | add(_mb | move(-120, -10, 0) | scale(1.012, 1.012, 1.0) | move(120, 10, 0) | intersect(box(600.0, 400.0, 3.0, z0=61.5)))
+  | flat()
+  | unwrap()
+  | mat("cap", color=(0.55, 0.70, 0.50), roughness=0.95)

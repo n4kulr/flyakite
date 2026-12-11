@@ -1,0 +1,21 @@
+# SeaStack — tall coastal rock pillar with a sea arch (flyakite)
+# Z-up, 1.0 = 1 stud at native size: ~40 wide x ~90 tall. Base-centre pivot; the base sits at sea level.
+# Slightly overhanging crown with a grass cap, an arch tunnel through the foot, and a small
+# companion boulder. Code may ScaleTo() and tint `rock`.
+
+N = 9
+def wob(i, ph) = 1.0 + 0.12 * sin(3 * 2 * pi * i / N + ph) + 0.07 * sin(5 * 2 * pi * i / N + 2 * ph)
+def rg(r, ph, sx, sy, cx, cy) = [(cx + sx * r * wob(i, ph) * cos(2 * pi * i / N), cy + sy * r * wob(i, ph) * sin(2 * pi * i / N)) for i in range(N)]
+
+_stack = loft([(-2.0, rg(19, 0.4, 1.0, 0.8, 0, 0)), (22.0, rg(16, 1.7, 1.0, 0.8, 1, 0)), (52.0, rg(13, 2.9, 1.0, 0.8, 2, 1)), (80.0, rg(13.5, 0.8, 1.0, 0.8, 2, 1)), (90.0, rg(12, 2.1, 1.0, 0.8, 2, 1))], segs=9)
+rock = _stack
+  | cut(cyl(7.5, 80.0, segs=8) | rot(90, 0, 0) | move(0, 0, 6.0))
+  | add(loft([(-2.0, rg(9, 1.0, 1.0, 0.8, 24, -8)), (8.0, rg(7, 2.0, 1.0, 0.8, 24, -8)), (14.0, rg(3, 0.5, 1.0, 0.8, 24, -8))], segs=9))
+  | flat()
+  | unwrap()
+  | mat("rock", color=(0.55, 0.50, 0.58), roughness=0.95)
+
+cap = _stack | scale(1.03, 1.03, 1.0) | intersect(box(100.0, 100.0, 4.0, z0=86.5))
+  | flat()
+  | unwrap()
+  | mat("cap", color=(0.42, 0.72, 0.38), roughness=0.95)

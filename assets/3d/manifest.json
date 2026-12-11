@@ -49,6 +49,46 @@
       "assetId": "89808531420196",
       "tris": 1832,
       "batch": 1
+    },
+    {
+      "name": "PathKit_Avenue",
+      "category": "Props",
+      "source": "props/path_kit_avenue.sculta",
+      "assetId": "134563003718693",
+      "tris": 92,
+      "batch": 2
+    },
+    {
+      "name": "PathKit_Spur",
+      "category": "Props",
+      "source": "props/path_kit_spur.sculta",
+      "assetId": "86638489690802",
+      "tris": 144,
+      "batch": 2
+    },
+    {
+      "name": "RockKit_A",
+      "category": "Props",
+      "source": "props/rock_kit_a.sculta",
+      "assetId": "134293476273574",
+      "tris": 318,
+      "batch": 2
+    },
+    {
+      "name": "RockKit_B",
+      "category": "Props",
+      "source": "props/rock_kit_b.sculta",
+      "assetId": "119624198707548",
+      "tris": 52,
+      "batch": 2
+    },
+    {
+      "name": "RockKit_C",
+      "category": "Props",
+      "source": "props/rock_kit_c.sculta",
+      "assetId": "82494513577488",
+      "tris": 686,
+      "batch": 2
     }
   ],
   "importNotes": "Open Cloud uploads arrive with the pivot yawed 180deg vs glTF and drop colours/materials: fix-up rotates WorldPivot by 180deg about Y, restores sRGB colours from GLB baseColorFactor, Neon for emissive parts, anchors all, removes PackageLinks."

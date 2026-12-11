@@ -37,13 +37,13 @@ Not modelled (engine primitives, by decision): invisible anchors/hitboxes/prompt
 | Asset | Purpose | Silhouette & key shapes | Tris | Pivot / nodes |
 |---|---|---|---|---|
 | `PathKit_Avenue` | 10-wide cobble avenue, 20-stud tile with cedar edging | Long flat slab, raised timber kerbs, faint cobble bevel rows | ≤200 | Tile centre, long axis = Sculta Y |
-| `PathKit_Spur` | 6-wide plank spur to each Pet Yard | Plank boardwalk tile, 10 long | ≤150 | Tile centre |
+| `PathKit_Spur` | 6-wide plank spur to each Pet Yard | Plank boardwalk tile, 10 long | ≤150 | TOP centre |
 | `FestivalGarland_Short` / `_Long` | Lantern and bunting strings (24 / 60 stud spans) | Sagging rope catenary with alternating triangle pennants and round lanterns | ≤600 each | End A at origin, end B at +X span. `glow_lanterns` |
 | `LaunchPedestal` | Kite launch pedestal at plaza centre | Octagonal brass-trimmed stone drum with a spinning-kite emblem | ≤500 | Base centre. `glow_emblem` |
 | `Bollard`, `Windsock`, `KiteRack` | Plaza decor | Carved stone mushroom bollard · striped red/white windsock on a mast · A-frame rack holding 3 patang kites | ≤200 / ≤400 / ≤700 | Base centre, front −Z. Windsock `sock` part pivots at the mast ring |
 | `HarborDecor_TreeA` / `TreeB` | Coastal trees (also backdrop trees) | A = leaning palm-like trunk with chunky leaf clusters · B = round canopy fig | ≤600 each | Base of trunk |
 | `HarborDecor_FlowerPatch`, `_Bench`, `_Barrel`, `_Crate`, `_RopeCoil` | Clutter | Chunky, slightly oversized for readability | ≤300 each | Base centre, Bench seat faces −Z |
-| `RockKit_A/B/C` | Cliff rocks, beach boulders, sky rocks (recoloured per biome) | Faceted low-poly boulders: A squat, B tall shard, C cluster; optional `glow_crack` part on C | ≤300 each | Base centre |
+| `RockKit_A/B/C` | Cliff rocks, beach boulders, sky rocks (recoloured per biome) | Faceted low-poly boulders: A squat, B tall shard, C cluster; optional `glow_crack` part on C | ≤700 each | Base centre; C has `glow_crack` |
 | `PetYard` | One of 8 pet yards (23×21) | Grass floor, pastel picket fence with a gap at the +Z (inward) side, lean-to shelter, bowls, sign post, collector pad | ≤1,600 | Floor centre, inward = +Z local (as `buildPen`). Parts `yard_floor`, `collector` (Touched), `sign` (SurfaceGui), `glow_collector` |
 | `PierSegment` | Straight timber pier tile (portal pier, fishing dock) | Plank deck on round piles with rope rail posts, 12 long × 6 wide | ≤400 | Deck-top centre |
 | `PierDeckIslet` | Round portal deck (r27) on a rocky islet | Plank disc with a stone ring, rocky base reaching into the water | ≤1,400 | Deck-top centre |

@@ -1,0 +1,9 @@
+# RockKit B — tall leaning shard (cliff accents, sky spires; code recolours per biome)
+# Z-up, 1.0 = 1 stud, ~4 x 4 x 9 tall, base centre at origin.
+
+rock = cone(2.2, 0.5, 9.0, segs=5, z0=-0.5)
+  | rot(6, -4, 0)
+  | add(cone(1.4, 0.3, 5.0, segs=5, z0=-0.5) | rot(-10, 12, 30) | move(1.6, -0.8, 0))
+  | flat()
+  | unwrap()
+  | mat("rock", color=(0.66, 0.53, 0.39), roughness=0.95)

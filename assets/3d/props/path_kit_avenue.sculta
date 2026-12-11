@@ -1,0 +1,27 @@
+# PathKit Avenue — 10-wide cobble avenue tile, 20 long (flyakite, Sky Harbor)
+# Z-up, 1.0 = 1 stud. Pivot = TOP centre of the walking surface (z = 0); the tile hangs 1.2 below
+# so it sinks into the lawn. Long axis = Sculta Y (Roblox Z). Tiles butt end-to-end every 20.
+# Warm cobble slab, darker stone banding every 5 studs (reads as cobble courses from the air),
+# and raised cedar kerbs on both edges.
+
+slab = box(10.0, 20.0, 1.2, z0=-1.2)
+  | bevel(top_rim, 0.12)
+  | flat()
+  | unwrap()
+  | mat("cobble", color=(0.84, 0.73, 0.59), roughness=0.9)
+
+_band = box(9.2, 0.7, 0.08, z0=-0.03)
+bands = _band | move(0, -7.5, 0)
+  | add(_band | move(0, -2.5, 0))
+  | add(_band | move(0, 2.5, 0))
+  | add(_band | move(0, 7.5, 0))
+  | flat()
+  | unwrap()
+  | mat("cobble_dark", color=(0.66, 0.54, 0.41), roughness=0.9)
+
+_kerb = box(0.8, 20.0, 1.0, z0=-0.85)
+kerbs = _kerb | move(-5.3, 0, 0)
+  | add(_kerb | move(5.3, 0, 0))
+  | flat()
+  | unwrap()
+  | mat("kerb_cedar", color=(0.47, 0.31, 0.20), roughness=0.8)

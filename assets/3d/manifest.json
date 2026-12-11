@@ -3,11 +3,53 @@
   "scultaVersion": "0.4.6",
   "groupId": 4245211,
   "budgets": {
-    "creatures": 2200,
-    "kites": 1500,
-    "props": 2500,
+    "creatures": 1500,
+    "kites": 250,
+    "props": 2000,
     "spools": 400,
     "vfx": 500
   },
-  "assets": []
+  "assets": [
+    {
+      "name": "HarborIsland",
+      "category": "Props",
+      "source": "props/harbor_island.sculta",
+      "assetId": "99818841834875",
+      "tris": 1884,
+      "batch": 1
+    },
+    {
+      "name": "LanternPost",
+      "category": "Props",
+      "source": "props/lantern_post.sculta",
+      "assetId": "110531862293213",
+      "tris": 286,
+      "batch": 1
+    },
+    {
+      "name": "SpawnPlazaDeck",
+      "category": "Props",
+      "source": "props/spawn_plaza_deck.sculta",
+      "assetId": "114747652609620",
+      "tris": 852,
+      "batch": 1
+    },
+    {
+      "name": "Leaderboard",
+      "category": "Props",
+      "source": "props/leaderboard.sculta",
+      "assetId": "128633120516642",
+      "tris": 230,
+      "batch": 1
+    },
+    {
+      "name": "SkyLighthouse",
+      "category": "Props",
+      "source": "props/sky_lighthouse.sculta",
+      "assetId": "89808531420196",
+      "tris": 1832,
+      "batch": 1
+    }
+  ],
+  "importNotes": "Open Cloud uploads arrive with the pivot yawed 180deg vs glTF and drop colours/materials: fix-up rotates WorldPivot by 180deg about Y, restores sRGB colours from GLB baseColorFactor, Neon for emissive parts, anchors all, removes PackageLinks."
 }

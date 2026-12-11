@@ -15,9 +15,9 @@ const BUILD_DIR = path.join(ASSETS_3D, "build");
 const PREVIEWS_DIR = path.join(ASSETS_3D, "previews");
 
 const BUDGETS = {
-  creatures: 2200,
-  kites: 1500,
-  props: 2500,
+  creatures: 1500,
+  kites: 250,
+  props: 2000,
   spools: 400,
   vfx: 500,
 };

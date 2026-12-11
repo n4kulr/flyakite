@@ -3,9 +3,9 @@
 All 3D geometry is authored by **Zatch** using pinned **`sculta-3d@0.4.6`** (`npx -y sculta-3d@0.4.6`).
 
 ## Folder Layout
-- `creatures/` — `.sculta` scripts for the 12 launch creatures + post-launch layers (`<=2,200` tris each, **including** `inst()` wings).
-- `kites/` — `.sculta` scripts for hero kites (`<1,500` tris each).
-- `props/` — `.sculta` scripts for rooftop kit, pen, vault, sky props (`<=2,500` tris each).
+- `creatures/` — `.sculta` scripts for the 12 launch creatures + post-launch layers (`500–1,500` tris each, **including** `inst()` wings).
+- `kites/` — `.sculta` scripts for hero kites (`<250` tris each).
+- `props/` — `.sculta` scripts for rooftop kit, pen, vault, sky props (`<=2,000` tris each).
 - `spools/` — `.sculta` scripts for hand spool / charkhi (`<=400` tris).
 - `vfx/` — `.sculta` helper meshes for VFX (`<=500` tris).
 - `previews/` — Committed 4-view `.png` studio previews rendered by `scripts/build-3d.mjs` (used by Kaif for 2D creature icons).

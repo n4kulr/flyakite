@@ -1,0 +1,49 @@
+# Harbor Island — the Sky Harbor lobby ground (flyakite, decision B)
+# Z-up, 1.0 = 1 stud. Pivot = world origin (Compass Plaza centre); sea level is z = -5.
+# Terrace tops match LobbySystem: beach -1.2 (r118), cliff 0 (r110), lawn 0.8 (r104),
+# ring boardwalk 1.1 (r51-58), inner lawn 1.2 (r50). The coastline wobbles a few studs so the
+# island reads as hand-made, not a perfect disc, from kite height.
+
+N = 36
+
+# Coast radius wobble (+-3 studs) shared by reef, beach and cliff so the bands stay parallel.
+def wob(i) = 2.4 * sin(3 * 2 * pi * i / N + 0.6) + 1.3 * sin(7 * 2 * pi * i / N + 2.1)
+def ring(r, k) = [((r + k * wob(i)) * cos(2 * pi * i / N), (r + k * wob(i)) * sin(2 * pi * i / N)) for i in range(N)]
+
+# 1. Turquoise reef shelf just under the waterline (visible through Terrain water).
+reef = loft([(-9.0, ring(126, 1.0)), (-5.6, ring(134, 1.0)), (-5.15, ring(129, 1.0))])
+  | unwrap()
+  | flat()
+  | mat("reef", color=(0.38, 0.91, 0.86), roughness=0.9)
+
+# 2. Sand beach sloping from the water up to the cliff foot.
+beach = loft([(-7.0, ring(123, 1.0)), (-4.6, ring(122, 1.0)), (-2.2, ring(116.5, 1.0)), (-1.2, ring(112, 1.0))])
+  | unwrap()
+  | flat()
+  | mat("sand", color=(0.96, 0.89, 0.67), roughness=0.95)
+
+# 3. Chunky warm-stone cliff band with a slightly overhanging lip.
+cliff = loft([(-2.6, ring(111.5, 1.0)), (-0.4, ring(111.0, 1.0)), (0.25, ring(110.4, 1.0)), (0.55, ring(106.0, 0.5))])
+  | unwrap()
+  | flat()
+  | mat("cliff_stone", color=(0.81, 0.67, 0.50), roughness=0.9)
+
+# 4. Main lawn plateau (flat top at 0.8 so paths and yards sit flush).
+lawn = revolve([(0, -0.6), (104.6, -0.6), (104.6, 0.6), (104.0, 0.8), (0, 0.8)], segs=N)
+  | unwrap()
+  | mat("lawn", color=(0.38, 0.78, 0.35), roughness=0.95)
+
+# 5. Ring boardwalk (timber) between a dark outer curb and a light inner curb.
+ring_curb = revolve([(56.8, 0.6), (59.0, 0.6), (59.0, 0.98), (58.7, 1.06), (56.8, 1.06), (56.8, 0.6)], segs=N)
+  | add(revolve([(49.6, 0.6), (51.4, 0.6), (51.4, 1.18), (49.9, 1.18), (49.6, 1.05), (49.6, 0.6)], segs=N))
+  | unwrap()
+  | mat("curb_stone", color=(0.65, 0.53, 0.39), roughness=0.9)
+
+ring_boardwalk = revolve([(51.3, 0.7), (56.9, 0.7), (56.9, 1.1), (51.3, 1.1), (51.3, 0.7)], segs=N)
+  | unwrap()
+  | mat("boardwalk", color=(0.73, 0.51, 0.32), roughness=0.8)
+
+# 6. Inner lawn terrace (flat at 1.2 for the Compass Plaza pad).
+inner_lawn = revolve([(0, 0.7), (49.7, 0.7), (49.7, 1.2), (0, 1.2)], segs=N)
+  | unwrap()
+  | mat("inner_lawn", color=(0.45, 0.83, 0.40), roughness=0.95)

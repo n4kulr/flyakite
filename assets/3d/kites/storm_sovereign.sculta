@@ -1,0 +1,279 @@
+# Storm Sovereign — Legendary Festival Fighter Patang (flyakite)
+# Coordinates: Z-up in Sculta (1.0 = 1 Roblox stud; +Y = nose, -Y = tail, +Z = front/top cambered face)
+# Watertight (WT=ok NM=0), unwrapped (`| unwrap()`) on every part, zero floating gaps.
+
+# 1. Outer gilded frame border (hollow frame via extrude2d holes — zero booleans!)
+gold_rim = extrude2d([
+    (0.0, 2.35),
+    (0.76, 1.52),
+    (1.88, 0.72),
+    (2.18, 0.28),
+    (1.42, -0.45),
+    (0.84, -1.35),
+    (0.0, -2.18),
+    (-0.84, -1.35),
+    (-1.42, -0.45),
+    (-2.18, 0.28),
+    (-1.88, 0.72),
+    (-0.76, 1.52)
+  ], -0.045, 0.062, holes=[[
+    (0.0, 2.08),
+    (0.62, 1.36),
+    (1.66, 0.64),
+    (1.90, 0.26),
+    (1.22, -0.38),
+    (0.68, -1.20),
+    (0.0, -1.92),
+    (-0.68, -1.20),
+    (-1.22, -0.38),
+    (-1.90, 0.26),
+    (-1.66, 0.64),
+    (-0.62, 1.36)
+  ]])
+  | deform("bend", axis=x, angle=14, subdivs=1)
+  | flat()
+  | unwrap()
+  | mat("sovereign_gold", color=(0.96, 0.75, 0.22), metallic=0.88, roughness=0.22)
+
+# 2. Deep storm-indigo main sail seated cleanly inside the gold rim
+sail_main = extrude2d([
+    (0.0, 2.16),
+    (0.66, 1.40),
+    (1.74, 0.66),
+    (1.98, 0.26),
+    (1.28, -0.40),
+    (0.73, -1.24),
+    (0.0, -2.00),
+    (-0.73, -1.24),
+    (-1.28, -0.40),
+    (-1.98, 0.26),
+    (-1.74, 0.66),
+    (-0.66, 1.40)
+  ], -0.025, 0.028)
+  | deform("bend", axis=x, angle=14, subdivs=1)
+  | flat()
+  | unwrap()
+  | mat("storm_indigo", color=(0.07, 0.10, 0.26), metallic=0.18, roughness=0.40)
+
+# 3. Royal violet stepped inner chevron armor (recessed diamond motif)
+sail_inner = extrude2d([
+    (0.0, 1.62),
+    (1.18, 0.44),
+    (0.64, -0.58),
+    (0.0, -1.36),
+    (-0.64, -0.58),
+    (-1.18, 0.44)
+  ], 0.014, 0.056)
+  | deform("bend", axis=x, angle=14, subdivs=1)
+  | flat()
+  | unwrap()
+  | mat("royal_violet", color=(0.26, 0.12, 0.52), metallic=0.24, roughness=0.34)
+
+# 4. Swept razor-feather legendary wing pinions (3 layered swept blades per flank, embedded into rim)
+_pinion_1 = extrude2d([
+    (1.05, 1.16),
+    (2.38, 1.06),
+    (2.92, 0.52),
+    (2.08, 0.46),
+    (1.52, 0.68)
+  ], -0.028, 0.048)
+
+_pinion_2 = extrude2d([
+    (1.48, 0.58),
+    (2.74, 0.18),
+    (3.15, -0.34),
+    (2.14, -0.22),
+    (1.52, 0.16)
+  ], -0.026, 0.042)
+
+_pinion_3 = extrude2d([
+    (1.16, -0.18),
+    (2.24, -0.68),
+    (2.42, -1.26),
+    (1.48, -0.96),
+    (0.98, -0.58)
+  ], -0.024, 0.036)
+
+_wing_set_r = _pinion_1 | add(_pinion_2) | add(_pinion_3)
+
+wing_pinions = _wing_set_r
+  | add(_wing_set_r | mirror(x))
+  | deform("bend", axis=x, angle=14, subdivs=1)
+  | flat()
+  | unwrap()
+  | mat("sovereign_gold", color=(0.96, 0.75, 0.22), metallic=0.88, roughness=0.22)
+
+# 5. Swept storm-crimson secondary feather underlays tucked between the gold pinions
+_feather_sub_1 = extrude2d([
+    (1.38, 0.78),
+    (2.58, 0.42),
+    (2.34, 0.18),
+    (1.50, 0.40)
+  ], -0.018, 0.034)
+
+_feather_sub_2 = extrude2d([
+    (1.18, 0.02),
+    (2.42, -0.48),
+    (2.08, -0.74),
+    (1.14, -0.32)
+  ], -0.018, 0.032)
+
+_feather_sub_r = _feather_sub_1 | add(_feather_sub_2)
+
+wing_accents = _feather_sub_r
+  | add(_feather_sub_r | mirror(x))
+  | deform("bend", axis=x, angle=14, subdivs=1)
+  | flat()
+  | unwrap()
+  | mat("royal_crimson", color=(0.82, 0.14, 0.34), metallic=0.22, roughness=0.35)
+
+# 6. Integrated gilded nose crown, unobstructed bezel, segmented spars & tail clasps
+_nose_spear = extrude2d([
+    (0.0, 3.12),
+    (0.22, 2.38),
+    (0.46, 2.52),
+    (0.76, 2.74),
+    (0.62, 2.04),
+    (0.36, 1.72),
+    (0.0, 1.88),
+    (-0.36, 1.72),
+    (-0.62, 2.04),
+    (-0.76, 2.74),
+    (-0.46, 2.52),
+    (-0.22, 2.38)
+  ], -0.035, 0.088)
+
+# Split spine so it meets the diamond bezel cleanly without piercing the core crystal
+_spine_top = extrude2d([
+    (0.0, 2.28),
+    (0.075, 1.95),
+    (0.075, 0.88),
+    (-0.075, 0.88),
+    (-0.075, 1.95)
+  ], 0.020, 0.082)
+
+_spine_bot = extrude2d([
+    (0.075, -0.06),
+    (0.075, -1.95),
+    (0.0, -2.28),
+    (-0.075, -1.95),
+    (-0.075, -0.06)
+  ], 0.020, 0.082)
+
+# Split cross-spar wings meeting bezel flanks cleanly
+_cross_r = extrude2d([
+    (0.38, 0.56),
+    (1.98, 0.32),
+    (1.94, 0.22),
+    (0.38, 0.44)
+  ], 0.022, 0.080)
+
+_diamond_bezel = extrude2d([
+    (0.0, 0.96),
+    (0.46, 0.42),
+    (0.0, -0.14),
+    (-0.46, 0.42)
+  ], 0.030, 0.135, holes=[[
+    (0.0, 0.78),
+    (0.30, 0.42),
+    (0.0, 0.04),
+    (-0.30, 0.42)
+  ]])
+
+# Gilded tail clasps anchoring the twin energy streamers into the lower gold rim
+_clasp_r = extrude2d([
+    (0.28, -1.62),
+    (0.58, -1.68),
+    (0.50, -1.94),
+    (0.24, -1.86)
+  ], -0.042, 0.076)
+
+crown_and_spars = _nose_spear
+  | add(_spine_top)
+  | add(_spine_bot)
+  | add(_cross_r)
+  | add(_cross_r | mirror(x))
+  | add(_diamond_bezel)
+  | add(_clasp_r)
+  | add(_clasp_r | mirror(x))
+  | deform("bend", axis=x, angle=14, subdivs=1)
+  | flat()
+  | unwrap()
+  | mat("ornate_gold", color=(0.98, 0.80, 0.28), metallic=0.92, roughness=0.18)
+
+# 7. Glowing electric-cyan faceted diamond Storm Core + sweeping lightning runes + crown gem
+_core_crystal = loft([
+    (0.04, [(0.0, 0.79), (0.31, 0.42), (0.0, 0.03), (-0.31, 0.42)]),
+    (0.16, [(0.0, 0.68), (0.22, 0.42), (0.0, 0.14), (-0.22, 0.42)]),
+    (0.25, [(0.0, 0.50), (0.06, 0.42), (0.0, 0.34), (-0.06, 0.42)])
+  ], segs=8)
+
+_rune_upper_r = extrude2d([
+    (0.34, 0.52),
+    (0.98, 0.98),
+    (0.84, 0.70),
+    (1.62, 0.72),
+    (1.02, 0.34),
+    (1.12, 0.52),
+    (0.42, 0.36)
+  ], 0.036, 0.095)
+
+_rune_lower_r = extrude2d([
+    (0.16, -0.14),
+    (0.68, -0.66),
+    (0.50, -0.70),
+    (0.86, -1.16),
+    (0.34, -0.78),
+    (0.44, -0.68),
+    (0.08, -0.32)
+  ], 0.032, 0.088)
+
+_crown_gem = loft([
+    (0.06, [(0.0, 2.52), (0.12, 2.16), (0.0, 1.94), (-0.12, 2.16)]),
+    (0.16, [(0.0, 2.38), (0.04, 2.16), (0.0, 2.04), (-0.04, 2.16)])
+  ], segs=8)
+
+glow_storm = _core_crystal
+  | add(_rune_upper_r)
+  | add(_rune_upper_r | mirror(x))
+  | add(_rune_lower_r)
+  | add(_rune_lower_r | mirror(x))
+  | add(_crown_gem)
+  | deform("bend", axis=x, angle=14, subdivs=1)
+  | flat()
+  | unwrap()
+  | mat("storm_cyan", color=(0.25, 0.96, 1.0), metallic=0.10, roughness=0.12, emissive=(0.12, 0.92, 1.0), emissive_strength=2.8)
+
+# 8. Sculpted Patang royal tail fan (kanna) anchored cleanly at the tail vertex (-Y)
+tail_kanna = extrude2d([
+    (0.0, -1.94),
+    (0.68, -2.72),
+    (0.28, -2.56),
+    (0.0, -3.12),
+    (-0.28, -2.56),
+    (-0.68, -2.72)
+  ], -0.028, 0.036)
+  | flat()
+  | unwrap()
+  | mat("royal_crimson", color=(0.82, 0.14, 0.34), metallic=0.22, roughness=0.35)
+
+# 9. Twin dynamic S-curved lightning-silk streamer ribbons erupting cleanly from the tail clasps
+_rib_prof = [(0.11, 0.0), (0.0, 0.022), (-0.11, 0.0), (0.0, -0.022)]
+_ribbon_path_r = bezier([
+    (0.38, -1.72, 0.02),
+    (1.06, -2.42, 0.20),
+    (0.58, -3.28, -0.14),
+    (1.14, -4.18, 0.12)
+  ], segs=12)
+_ribbon_path_l = bezier([
+    (-0.38, -1.72, 0.02),
+    (-1.06, -2.42, -0.14),
+    (-0.58, -3.28, 0.18),
+    (-1.14, -4.18, -0.10)
+  ], segs=12)
+
+tail_streamers = sweep(_rib_prof, _ribbon_path_r, scale_end=0.12, twist=50)
+  | add(sweep(_rib_prof, _ribbon_path_l, scale_end=0.12, twist=-50))
+  | flat()
+  | unwrap()
+  | mat("electric_streamer", color=(0.35, 0.92, 1.0), metallic=0.12, roughness=0.22, emissive=(0.18, 0.78, 1.0), emissive_strength=1.6)

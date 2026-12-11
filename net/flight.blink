@@ -1,0 +1,196 @@
+option ClientOutput = "../src/shared/Generated/NetClient.luau"
+option ServerOutput = "../src/server/Generated/NetServer.luau"
+option Casing = Camel
+option WriteValidations = true
+
+struct KiteSnapshot {
+	slotId: u8,
+	gen: u8,
+	-- Anchor-relative coordinates quantized at 0.5 studs (range +-16383.5 studs).
+	-- Covers widely-spaced worlds up to 12,000m+ cleanly!
+	rx: i16,
+	ry: i16,
+	rz: i16,
+	-- Euler visual angles quantized to [-127, 127] -> [-pi, pi]
+	yaw: i8,
+	pitch: i8,
+	roll: i8,
+	-- Tension quantized [0, 255] -> [0, 1]
+	tension: u8,
+	-- Bit 0: reeling, Bit 1: gustActive, Bit 2: atCap, Bit 3: fullCarry,
+	-- Bits 4..5: gustEpoch (0..3), Bits 6..7: reelEpoch (0..3)
+	flags: u8,
+}
+
+struct SlotAssignment {
+	slotId: u8,
+	gen: u8,
+	resetEpoch: u8,
+	-- 0 = on foot in Lobby/Island, 1 = actively flying kite
+	isFlying: u8,
+	-- 1..5 world index launched from (gives altitude boost!)
+	launchWorld: u8,
+	userId: f64,
+	anchorX: f32,
+	anchorY: f32,
+	anchorZ: f32,
+	baseAlt: f32,
+}
+
+struct PetEntryNet {
+	speciesIndex: u8,
+	mutationIndex: u8,
+	-- sizeMultiplier * 100 (e.g. 125 = 1.25x)
+	sizeQ: u16,
+	incomePerSec: u32,
+}
+
+struct PenSnapshot {
+	penIndex: u8,
+	ownerUserId: f64,
+	ownerName: string(0..40),
+	penSlots: u8,
+	cashPerSec: u32,
+	storedCash: f64,
+	pets: PetEntryNet[0..12],
+}
+
+event FlightInput {
+	from: Client,
+	type: Unreliable,
+	call: ManyAsync,
+	data: struct {
+		-- Client 60 Hz simulation tick (u16 wraparound)
+		seq: u16,
+		steerX: f32(-1..1),
+		-- Bit 0: climbing (Kheench), Bit 1: active
+		flags: u8,
+	},
+}
+
+event KiteSnapshots {
+	from: Server,
+	type: Unreliable,
+	call: ManyAsync,
+	data: struct {
+		seq: u16,
+		-- Last client 60 Hz tick simulated by the server for the receiving player
+		ackSeq: u16,
+		kites: KiteSnapshot[0..32],
+	},
+}
+
+event SlotAssignments {
+	from: Server,
+	type: Reliable,
+	call: ManyAsync,
+	data: SlotAssignment[0..32],
+}
+
+event RequestReel {
+	from: Client,
+	type: Reliable,
+	call: ManyAsync,
+}
+
+event RequestExitFlight {
+	from: Client,
+	type: Reliable,
+	call: ManyAsync,
+}
+
+event RequestSnagPet {
+	from: Client,
+	type: Reliable,
+	call: ManyAsync,
+	data: struct {
+		speciesIndex: u8(1..16),
+		altitude: f32,
+	},
+}
+
+event RequestPortalTeleport {
+	from: Client,
+	type: Reliable,
+	call: ManyAsync,
+	data: struct {
+		worldIndex: u8(1..5),
+	},
+}
+
+event RequestUpgrade {
+	from: Client,
+	type: Reliable,
+	call: ManyAsync,
+	data: struct {
+		-- 1 = String, 2 = Carry, 3 = Reel, 4 = PenSlots
+		upgradeKind: u8(1..4),
+	},
+}
+
+event RequestPenAction {
+	from: Client,
+	type: Reliable,
+	call: ManyAsync,
+	data: struct {
+		-- 1 = CollectCash, 2 = PlaceFromCarryOrStarter, 3 = SellSlot
+		action: u8(1..3),
+		slotIndex: u8,
+	},
+}
+
+event PlayerStateSync {
+	from: Server,
+	type: Reliable,
+	call: ManyAsync,
+	data: struct {
+		cash: f64,
+		stringLevel: u16,
+		windPower: u16,
+		carryLevel: u8,
+		carryCap: u8,
+		reelLevel: u8,
+		penSlots: u8,
+		penIndex: u8,
+		unlockedWorldsMask: u8,
+		currentWorld: u8,
+		isFlying: u8,
+		penCashPerSec: u32,
+		pendingPenCash: f64,
+		bestAltitude: f32,
+		carriedPets: PetEntryNet[0..16],
+	},
+}
+
+event PenSnapshots {
+	from: Server,
+	type: Reliable,
+	call: ManyAsync,
+	data: PenSnapshot[0..8],
+}
+
+event WorldNotification {
+	from: Server,
+	type: Reliable,
+	call: ManyAsync,
+	data: struct {
+		-- 1 = Catch, 2 = Banked, 3 = NewWorld, 4 = Upgrade, 5 = PenCollect, 6 = Info/Error
+		kind: u8,
+		title: string(0..80),
+		subtitle: string(0..120),
+		accentR: u8,
+		accentG: u8,
+		accentB: u8,
+	},
+}
+
+event DebugFlightControl {
+	from: Client,
+	type: Reliable,
+	call: ManyAsync,
+	data: struct {
+		-- 1 = setStringLevel, 2 = setMockCarry, 3 = triggerGust, 4 = toggleMovementUnlock, 5 = addDebugCash
+		action: u8(1..5),
+		value: u8,
+	},
+}

@@ -1,0 +1,68 @@
+# Harbor Compass Pad — Circular Wind-Compass Launch Pad (flyakite)
+# Coordinates: Z-up in Sculta (1.0 = 1 Roblox stud). ~16 diameter x 1.2h studs, base at z=0.
+# Beveled circular timber & stone deck, inlaid gold 8-point compass rose star,
+# outer brass trim ring, and 4 low corner mooring bollards.
+
+# 1. Beveled circular stone base foundation + inner harbor sandstone medallion (z = 0.0 .. 0.78)
+_stone_base = cyl(8.05, 0.24, segs=24, z0=0.0)
+_stone_bevel = cone(8.05, 7.72, 0.22, segs=24, z0=0.22)
+_inner_medallion = cyl(5.15, 0.08, segs=24, z0=0.70)
+stone_deck = _stone_base
+  | add(_stone_bevel)
+  | add(_inner_medallion)
+  | flat()
+  | unwrap()
+  | mat("harbor_stone", color=(0.76, 0.72, 0.65), metallic=0.0, roughness=0.86)
+
+# 2. Circular timber launch deck ring (z = 0.42 .. 0.74)
+_timber_main = cyl(7.36, 0.26, segs=24, z0=0.42)
+_timber_top = cone(7.36, 7.18, 0.08, segs=24, z0=0.66)
+timber_deck = _timber_main
+  | add(_timber_top)
+  | flat()
+  | unwrap()
+  | mat("deck_timber", color=(0.56, 0.36, 0.20), metallic=0.0, roughness=0.76)
+
+# 3. Outer brass trim ring + 8 decorative perimeter rivets (z = 0.42 .. 0.88)
+_brass_ring = pipe(7.74, 7.26, 0.38, segs=24, z0=0.42)
+_rivet_one = cyl(0.18, 0.10, segs=6, z0=0.78)
+_rivet_pts = [(7.50 * cos(2 * pi * i / 8), 7.50 * sin(2 * pi * i / 8), 0) for i in range(8)]
+brass_trim_ring = _brass_ring
+  | add(_rivet_one, at=_rivet_pts)
+  | flat()
+  | unwrap()
+  | mat("harbor_brass", color=(0.86, 0.66, 0.24), metallic=0.86, roughness=0.28)
+
+# 4. Inlaid gold 8-point compass rose star + inner compass ring + center boss (z = 0.74 .. 0.98)
+# Trig radius selector: even i -> outer tip (cardinal 6.35 vs intercardinal 4.45), odd i -> valley 1.35
+def star_r(i) = 1.35 + 0.5 * (1 + cos(pi * i)) * (3.10 + 1.90 * cos(pi * i / 2) * cos(pi * i / 2))
+_star_pts = [(star_r(i) * cos(2 * pi * i / 16), star_r(i) * sin(2 * pi * i / 16)) for i in range(16)]
+_compass_star = extrude2d(_star_pts, 0.74, 0.85)
+_compass_ring = pipe(3.10, 2.74, 0.08, segs=24, z0=0.76)
+_center_boss = cone(1.05, 0.42, 0.16, segs=8, z0=0.82)
+
+compass_gold = _compass_star
+  | add(_compass_ring)
+  | add(_center_boss)
+  | flat()
+  | unwrap()
+  | mat("compass_gold", color=(0.95, 0.76, 0.24), metallic=0.90, roughness=0.22)
+
+# 5. Saffron-crimson North wind-pointer enamel inlay (+Y cardinal tip)
+_north_tip = extrude2d([(0.0, 6.28), (0.62, 3.10), (0.0, 3.45), (-0.62, 3.10)], 0.83, 0.89)
+compass_north = _north_tip
+  | flat()
+  | unwrap()
+  | mat("compass_crimson", color=(0.86, 0.22, 0.16), metallic=0.15, roughness=0.42)
+
+# 6. 4 low corner mooring bollards at 45, 135, 225, 315 deg (r = 7.05, top at z = 1.24)
+_bollard = cyl(0.46, 0.14, segs=8, z0=0.68)
+  | add(cyl(0.28, 0.36, segs=8, z0=0.78))
+  | add(cone(0.38, 0.28, 0.14, segs=8, z0=1.10))
+  | add(cyl(0.08, 0.76, segs=6, axis=x, at=(0, 0, 1.00)))
+mooring_bollards = _bollard
+  | radial(4, r=7.05, axis=z)
+  | rot(0, 0, 45)
+  | flat()
+  | unwrap()
+  | mat("bollard_iron", color=(0.28, 0.31, 0.36), metallic=0.78, roughness=0.38)

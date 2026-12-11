@@ -1,0 +1,34 @@
+# Festival Garland (short) — sagging rope of patang pennants and paper lanterns (flyakite)
+# Z-up, 1.0 = 1 stud. End A at the origin, end B at (+24, 0, 0); sag 1.9 at mid-span.
+# Pennants alternate festival red / saffron; every third hang point is a glowing lantern.
+# Code places end A on a post top and yaws the model toward end B.
+
+L = 24
+SAG = 1.9
+NP = 9
+def cz(t) = -SAG * sin(pi * t)
+def tx(k) = L * (k + 1) / (NP + 1)
+def tz(k) = cz((k + 1) / (NP + 1))
+
+rope = tube([(L * i / 12, 0, cz(i / 12)) for i in range(13)], r=0.07)
+  | flat()
+  | unwrap()
+  | mat("rope", color=(0.35, 0.26, 0.17), roughness=0.9)
+
+_tri = extrude2d([(-0.75, 0.1), (0.75, 0.1), (0, -1.7)], -0.04, 0.04) | rot(90, 0, 0)
+_lan = cyl(0.45, 0.85, segs=6, z0=-0.95)
+pennant_red = _tri | move(tx(0), 0, tz(0))
+  | add(_tri, at=[(tx(k * 3), 0, tz(k * 3)) for k in range(1, NP / 3)])
+  | flat()
+  | unwrap()
+  | mat("pennant_red", color=(0.87, 0.23, 0.23), roughness=0.7)
+pennant_saffron = _tri | move(tx(1), 0, tz(1))
+  | add(_tri, at=[(tx(k * 3 + 1), 0, tz(k * 3 + 1)) for k in range(1, NP / 3)])
+  | flat()
+  | unwrap()
+  | mat("pennant_saffron", color=(1.0, 0.70, 0.26), roughness=0.7)
+glow_lanterns = _lan | move(tx(2), 0, tz(2))
+  | add(_lan, at=[(tx(k * 3 + 2), 0, tz(k * 3 + 2)) for k in range(1, NP / 3)])
+  | flat()
+  | unwrap()
+  | mat("lantern_glow", color=(1.0, 0.79, 0.45), emissive=(1.0, 0.72, 0.35), emissive_strength=2.0)

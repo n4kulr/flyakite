@@ -1,0 +1,29 @@
+# Windsock — striped harbour windsock mast (Compass Plaza). Z-up, base centre at origin, 19 tall.
+# Cedar mast on a stone foot, gold ball finial, and a red/white tapered sock pointing +Y
+# (Roblox -Z). `sock_red` / `sock_white` hinge at the mast ring (0, 0, 17.4) so code can swing them.
+
+mast = cyl(0.55, 0.6, segs=8, z0=0)
+  | add(cyl(0.35, 18.0, segs=6, z0=0.5))
+  | flat()
+  | unwrap()
+  | mat("mast_cedar", color=(0.47, 0.31, 0.20), roughness=0.8)
+
+finial = sphere(0.65, segs=6) | move(0, 0, 18.8)
+  | add(pipe(0.95, 0.75, 0.18, segs=8, z0=17.3))
+  | flat()
+  | unwrap()
+  | mat("gold", color=(1.0, 0.80, 0.33), metallic=0.6, roughness=0.35)
+
+# Sock along +Y from the ring, drooping slightly; 4 alternating bands (cone frusta).
+_b1 = cone(0.9, 0.82, 1.2, segs=8) | rot(-86, 0, 0) | move(0, 1.5, 17.35)
+_b2 = cone(0.82, 0.72, 1.2, segs=8) | rot(-84, 0, 0) | move(0, 2.7, 17.25)
+_b3 = cone(0.72, 0.6, 1.2, segs=8) | rot(-82, 0, 0) | move(0, 3.9, 17.1)
+_b4 = cone(0.6, 0.48, 1.2, segs=8) | rot(-80, 0, 0) | move(0, 5.1, 16.92)
+sock_red = _b1 | add(_b3)
+  | flat()
+  | unwrap()
+  | mat("sock_red", color=(0.87, 0.23, 0.23), roughness=0.7)
+sock_white = _b2 | add(_b4)
+  | flat()
+  | unwrap()
+  | mat("sock_white", color=(0.98, 0.97, 0.94), roughness=0.7)

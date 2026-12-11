@@ -1,0 +1,27 @@
+# Launch Pedestal — the "Fly Kite" pad at the centre of the Compass Plaza (flyakite)
+# Z-up, 1.0 = 1 stud, base centre at origin, walkable top at z = 1.0 (code pivots it 1.0 below the
+# launch pad point). Octagonal marble drum (r7) with a brass rim, a cyan glow ring (r5) and a
+# raised saffron patang emblem — the prompt lives on the `pedestal` part.
+
+pedestal = cyl(7.0, 0.9, segs=8, z0=0)
+  | add(cone(7.0, 6.6, 0.1, segs=8, z0=0.9))
+  | flat()
+  | unwrap()
+  | mat("pedestal_marble", color=(0.92, 0.88, 0.80), roughness=0.6)
+
+brass_rim = pipe(7.25, 6.85, 0.5, segs=8, z0=0.55)
+  | add(pipe(3.3, 3.0, 0.14, segs=8, z0=0.95))
+  | flat()
+  | unwrap()
+  | mat("brass", color=(0.84, 0.64, 0.28), metallic=0.6, roughness=0.4)
+
+glow_ring = pipe(5.2, 4.6, 0.1, segs=16, z0=0.96)
+  | flat()
+  | unwrap()
+  | mat("launch_glow", color=(0.38, 0.89, 1.0), emissive=(0.3, 0.85, 1.0), emissive_strength=2.0)
+
+emblem = extrude2d([(0, 2.4), (1.5, 0.3), (0, -1.6), (-1.5, 0.3)], 0.95, 1.12)
+  | add(extrude2d([(-0.2, -1.2), (0.2, -1.2), (0.1, -2.6), (-0.1, -2.6)], 0.95, 1.1))
+  | flat()
+  | unwrap()
+  | mat("emblem_saffron", color=(1.0, 0.70, 0.26), roughness=0.5)

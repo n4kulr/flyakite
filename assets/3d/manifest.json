@@ -137,6 +137,54 @@
       "assetId": "72388293953341",
       "tris": 144,
       "batch": 3
+    },
+    {
+      "name": "LaunchPedestal",
+      "category": "Props",
+      "source": "props/launch_pedestal.sculta",
+      "assetId": "132889331648671",
+      "tris": 332,
+      "batch": 4
+    },
+    {
+      "name": "Bollard",
+      "category": "Props",
+      "source": "props/bollard.sculta",
+      "assetId": "105141327021026",
+      "tris": 220,
+      "batch": 4
+    },
+    {
+      "name": "Windsock",
+      "category": "Props",
+      "source": "props/windsock.sculta",
+      "assetId": "123453219950024",
+      "tris": 360,
+      "batch": 4
+    },
+    {
+      "name": "KiteRack",
+      "category": "Props",
+      "source": "props/kite_rack.sculta",
+      "assetId": "93322264675183",
+      "tris": 352,
+      "batch": 4
+    },
+    {
+      "name": "FestivalGarland_Short",
+      "category": "Props",
+      "source": "props/festival_garland_short.sculta",
+      "assetId": "83624415146794",
+      "tris": 416,
+      "batch": 4
+    },
+    {
+      "name": "FestivalGarland_Long",
+      "category": "Props",
+      "source": "props/festival_garland_long.sculta",
+      "assetId": "72823739200909",
+      "tris": 596,
+      "batch": 4
     }
   ],
   "importNotes": "Open Cloud uploads arrive with the pivot yawed 180deg vs glTF and drop colours/materials: fix-up rotates WorldPivot by 180deg about Y, restores sRGB colours from GLB baseColorFactor, Neon for emissive parts, anchors all, removes PackageLinks."

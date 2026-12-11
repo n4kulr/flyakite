@@ -89,6 +89,54 @@
       "assetId": "82494513577488",
       "tris": 686,
       "batch": 2
+    },
+    {
+      "name": "HarborDecor_TreeA",
+      "category": "Props",
+      "source": "props/harbor_decor_tree_a.sculta",
+      "assetId": "95430172520059",
+      "tris": 850,
+      "batch": 3
+    },
+    {
+      "name": "HarborDecor_TreeB",
+      "category": "Props",
+      "source": "props/harbor_decor_tree_b.sculta",
+      "assetId": "122941645944425",
+      "tris": 692,
+      "batch": 3
+    },
+    {
+      "name": "HarborDecor_FlowerPatch",
+      "category": "Props",
+      "source": "props/harbor_decor_flower_patch.sculta",
+      "assetId": "93685110977826",
+      "tris": 372,
+      "batch": 3
+    },
+    {
+      "name": "HarborDecor_Bench",
+      "category": "Props",
+      "source": "props/harbor_decor_bench.sculta",
+      "assetId": "139764628750328",
+      "tris": 228,
+      "batch": 3
+    },
+    {
+      "name": "HarborDecor_Barrel",
+      "category": "Props",
+      "source": "props/harbor_decor_barrel.sculta",
+      "assetId": "125157729610707",
+      "tris": 208,
+      "batch": 3
+    },
+    {
+      "name": "HarborDecor_Crate",
+      "category": "Props",
+      "source": "props/harbor_decor_crate.sculta",
+      "assetId": "72388293953341",
+      "tris": 144,
+      "batch": 3
     }
   ],
   "importNotes": "Open Cloud uploads arrive with the pivot yawed 180deg vs glTF and drop colours/materials: fix-up rotates WorldPivot by 180deg about Y, restores sRGB colours from GLB baseColorFactor, Neon for emissive parts, anchors all, removes PackageLinks."

@@ -361,6 +361,30 @@
       "assetId": "75538162150938",
       "tris": 248,
       "batch": 8
+    },
+    {
+      "name": "Pigeon",
+      "category": "Creatures",
+      "source": "creatures/pigeon.sculta",
+      "assetId": "117873278032141",
+      "tris": 1432,
+      "batch": 8
+    },
+    {
+      "name": "PuffSheep",
+      "category": "Creatures",
+      "source": "creatures/puff_sheep.sculta",
+      "assetId": "95997239917509",
+      "tris": 1442,
+      "batch": 8
+    },
+    {
+      "name": "StormDragon",
+      "category": "Creatures",
+      "source": "creatures/storm_dragon.sculta",
+      "assetId": "127541981315526",
+      "tris": 1476,
+      "batch": 8
     }
   ],
   "importNotes": "Open Cloud uploads arrive with the pivot yawed 180deg vs glTF and drop colours/materials: fix-up rotates WorldPivot by 180deg about Y, restores sRGB colours from GLB baseColorFactor, Neon for emissive parts, anchors all, removes PackageLinks."

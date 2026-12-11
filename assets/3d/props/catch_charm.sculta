@@ -1,0 +1,14 @@
+# Catch Charm — the bead that shows a caught pet hanging on the kite string (flyakite)
+# Z-up, 1.0 = 1 stud, centred at origin, ~1.4 tall. Faceted double-pyramid gem (code tints
+# `glow_gem` by rarity and fades it) with a tiny brass cap the string threads through.
+
+glow_gem = cone(0.0, 0.6, 0.75, segs=6, z0=-0.75)
+  | add(cone(0.6, 0.0, 0.55, segs=6, z0=0.0))
+  | flat()
+  | unwrap()
+  | mat("gem_glow", color=(1.0, 0.84, 0.28), emissive=(1.0, 0.8, 0.25), emissive_strength=2.0)
+
+cap = cyl(0.16, 0.22, segs=6, z0=0.5)
+  | flat()
+  | unwrap()
+  | mat("brass", color=(0.84, 0.64, 0.28), metallic=0.6, roughness=0.4)

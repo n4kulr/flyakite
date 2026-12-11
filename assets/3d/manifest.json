@@ -233,6 +233,62 @@
       "assetId": "118239700717225",
       "tris": 576,
       "batch": 5
+    },
+    {
+      "name": "HarborGazebo",
+      "category": "Props",
+      "source": "props/harbor_gazebo.sculta",
+      "assetId": "127679925919783",
+      "tris": 586,
+      "batch": 6
+    },
+    {
+      "name": "KiteSkiff",
+      "category": "Props",
+      "source": "props/kite_skiff.sculta",
+      "assetId": "139628647362727",
+      "tris": 552,
+      "batch": 6
+    },
+    {
+      "name": "BoostHoop",
+      "category": "Props",
+      "source": "props/boost_hoop.sculta",
+      "assetId": "135564605986843",
+      "tris": 608,
+      "batch": 6
+    },
+    {
+      "name": "CatchCharm",
+      "category": "Props",
+      "source": "props/catch_charm.sculta",
+      "assetId": "97930483865575",
+      "tris": 32,
+      "batch": 6
+    },
+    {
+      "name": "CloudPuff_A",
+      "category": "Props",
+      "source": "props/cloud_puff_a.sculta",
+      "assetId": "98502097579138",
+      "tris": 236,
+      "batch": 6
+    },
+    {
+      "name": "CloudPuff_B",
+      "category": "Props",
+      "source": "props/cloud_puff_b.sculta",
+      "assetId": "138246542792797",
+      "tris": 236,
+      "batch": 6
+    },
+    {
+      "name": "CloudPuff_C",
+      "category": "Props",
+      "source": "props/cloud_puff_c.sculta",
+      "assetId": "122484221557331",
+      "tris": 236,
+      "batch": 6
     }
   ],
   "importNotes": "Open Cloud uploads arrive with the pivot yawed 180deg vs glTF and drop colours/materials: fix-up rotates WorldPivot by 180deg about Y, restores sRGB colours from GLB baseColorFactor, Neon for emissive parts, anchors all, removes PackageLinks."

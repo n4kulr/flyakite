@@ -1,0 +1,13 @@
+# Cloud Puff b — translucent faceted cumulus for the sky corridor (flyakite)
+# Z-up, 1.0 = 1 stud, centred at origin, ~34 wide. Rounder puff, one tall dome.
+# One loft (no booleans) so it stays well under the 250-tri brief: lobed rings
+# (sin(3θ)/sin(5θ) wobble) stacked with shifting phases read as several domes.
+# Code scales, tints per world band and drives Transparency (proximity fade).
+
+def ring(n, r, ph, k) = [(r * (1 + k * sin(3 * 2 * pi * i / n + ph) + 0.06 * sin(5 * 2 * pi * i / n + 2 * ph)) * cos(2 * pi * i / n), r * (1 + k * sin(3 * 2 * pi * i / n + ph) + 0.06 * sin(5 * 2 * pi * i / n + 2 * ph)) * sin(2 * pi * i / n)) for i in range(n)]
+
+cloud = loft([(-3.0, ring(14, 7.6, 1.7, 0.10)), (-0.8, ring(14, 10.2, 0.4, 0.15)), (3.2, ring(14, 10.0, 1.7 + 0.5, 0.20)), (7.0, ring(14, 7.6, 0.4 + 0.9, 0.24)), (10.0, ring(14, 3.8, 1.7 + 1.4, 0.18))])
+  | scale(1.3, 1.0, 1.0)
+  | flat()
+  | unwrap()
+  | mat("cloud", color=(1.0, 1.0, 1.0, 0.7), roughness=1.0)

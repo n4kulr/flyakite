@@ -1,0 +1,37 @@
+# Kite Skiff — small moored boat with a patang kite sail (Sky Harbor cove; wreck variant upstairs)
+# Z-up, 1.0 = 1 stud. Pivot = waterline centre (z = 0). Bow points +Y (Roblox -Z), 4.6 x 10.
+# Teal-and-cream hull, plank seats, cedar mast (8) flying a red diamond kite sail, stern lantern.
+
+def boat(w, l) = [(0.0, l / 2), (w * 0.32, l * 0.36), (w / 2, l * 0.1), (w / 2, -l * 0.32), (w * 0.38, -l / 2), (-w * 0.38, -l / 2), (-w / 2, -l * 0.32), (-w / 2, l * 0.1), (-w * 0.32, l * 0.36)]
+
+_outer = loft([(-0.9, boat(3.4, 8.2)), (0.2, boat(4.3, 9.4)), (1.0, boat(4.6, 10.0))])
+_inner = loft([(-0.3, boat(2.8, 7.2)), (1.2, boat(4.0, 9.0))])
+hull = _outer | cut(_inner)
+  | flat()
+  | unwrap()
+  | mat("hull_teal", color=(0.24, 0.62, 0.66), roughness=0.7)
+
+trim = loft([(0.8, boat(4.62, 10.02)), (1.05, boat(4.66, 10.06))]) | cut(loft([(0.7, boat(4.1, 9.1)), (1.2, boat(4.1, 9.1))]))
+  | flat()
+  | unwrap()
+  | mat("hull_cream", color=(0.98, 0.94, 0.84), roughness=0.7)
+
+seats = box(3.9, 0.9, 0.25, z0=0.4, at=(0, 1.6, 0))
+  | add(box(3.9, 0.9, 0.25, z0=0.4, at=(0, -2.4, 0)))
+  | add(box(3.0, 8.0, 0.2, z0=-0.3))
+  | add(cyl(0.22, 8.6, segs=6, z0=-0.2, at=(0, 1.6, 0)))
+  | add(box(0.12, 0.12, 4.4) | move(0, 1.78, 5.6))
+  | add(box(0.12, 0.12, 3.0) | rot(0, 90, 0) | move(0, 1.78, 6.2))
+  | flat()
+  | unwrap()
+  | mat("skiff_cedar", color=(0.47, 0.31, 0.20), roughness=0.8)
+
+sail = extrude2d([(0, 2.3), (1.5, 0.5), (0, -2.1), (-1.5, 0.5)], -0.06, 0.06) | rot(90, 0, 0) | move(0, 1.9, 6.0)
+  | flat()
+  | unwrap()
+  | mat("sail_red", color=(0.87, 0.23, 0.23), roughness=0.7)
+
+glow_lantern = cyl(0.3, 0.55, segs=6, z0=1.4, at=(0, -4.2, 0))
+  | flat()
+  | unwrap()
+  | mat("lantern_glow", color=(1.0, 0.79, 0.45), emissive=(1.0, 0.72, 0.35), emissive_strength=2.0)

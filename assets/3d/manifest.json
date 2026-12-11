@@ -289,6 +289,62 @@
       "assetId": "122484221557331",
       "tris": 236,
       "batch": 6
+    },
+    {
+      "name": "BreezeIsland",
+      "category": "Props",
+      "source": "props/breeze_island.sculta",
+      "assetId": "113827230252633",
+      "tris": 1748,
+      "batch": 7
+    },
+    {
+      "name": "CloudIsland",
+      "category": "Props",
+      "source": "props/cloud_island.sculta",
+      "assetId": "79757955959996",
+      "tris": 1860,
+      "batch": 7
+    },
+    {
+      "name": "StormIsland",
+      "category": "Props",
+      "source": "props/storm_island.sculta",
+      "assetId": "137284249846799",
+      "tris": 1902,
+      "batch": 7
+    },
+    {
+      "name": "AuroraIsland",
+      "category": "Props",
+      "source": "props/aurora_island.sculta",
+      "assetId": "121767278578034",
+      "tris": 1384,
+      "batch": 7
+    },
+    {
+      "name": "SteppingIslet_Meadow",
+      "category": "Props",
+      "source": "props/stepping_islet_meadow.sculta",
+      "assetId": "74259179184891",
+      "tris": 160,
+      "batch": 7
+    },
+    {
+      "name": "SteppingIslet_Marble",
+      "category": "Props",
+      "source": "props/stepping_islet_marble.sculta",
+      "assetId": "128839619842318",
+      "tris": 188,
+      "batch": 7
+    },
+    {
+      "name": "SteppingIslet_Obsidian",
+      "category": "Props",
+      "source": "props/stepping_islet_obsidian.sculta",
+      "assetId": "96177708634604",
+      "tris": 160,
+      "batch": 7
     }
   ],
   "importNotes": "Open Cloud uploads arrive with the pivot yawed 180deg vs glTF and drop colours/materials: fix-up rotates WorldPivot by 180deg about Y, restores sRGB colours from GLB baseColorFactor, Neon for emissive parts, anchors all, removes PackageLinks."

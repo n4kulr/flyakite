@@ -1,0 +1,27 @@
+# Stepping Islet (Obsidian) — small floating rock along the Storm / Aurora climb (flyakite)
+# Z-up, 1.0 = 1 stud. Pivot = top centre (walk surface z = 0), ~13 wide, ~11 deep.
+# Dark basalt cap, slate cone, a cluster of glassy obsidian shards. Code may tint `shards`
+# violet for Aurora.
+
+N = 10
+
+def wob(i, ph) = 1.0 + 0.09 * sin(3 * 2 * pi * i / N + ph) + 0.05 * sin(5 * 2 * pi * i / N + 2 * ph)
+def ring(r, ph) = [(r * wob(i, ph) * cos(2 * pi * i / N), r * wob(i, ph) * sin(2 * pi * i / N)) for i in range(N)]
+
+cap = loft([(-0.9, ring(6.3, 1.4)), (0.0, ring(5.9, 1.4))], segs=10)
+  | flat()
+  | unwrap()
+  | mat("cap_basalt", color=(0.18, 0.17, 0.24), roughness=0.9)
+
+rock = loft([(-0.7, ring(6.1, 1.4)), (-3.6, ring(4.8, 0.1)), (-7.0, ring(2.6, 2.6)), (-10.6, ring(0.5, 0.7))], segs=10)
+  | flat()
+  | unwrap()
+  | mat("rock", color=(0.26, 0.24, 0.35), roughness=0.95)
+
+shards = cone(1.0, 0.05, 4.2, segs=4, z0=-0.4) | rot(-8, 6, 0) | move(-2.2, 2.0, 0)
+  | add(cone(0.7, 0.05, 2.8, segs=4, z0=-0.4) | rot(12, -10, 30) | move(-0.8, 3.2, 0))
+  | add(cone(0.8, 0.05, 3.2, segs=4, z0=-0.4) | rot(0, 14, 15) | move(-3.4, 0.4, 0))
+  | add(cone(0.6, 0.05, 2.0, segs=4, z0=-0.4) | rot(-10, -8, 0) | move(3.2, -2.4, 0))
+  | flat()
+  | unwrap()
+  | mat("shards", color=(0.32, 0.24, 0.48), metallic=0.3, roughness=0.15)

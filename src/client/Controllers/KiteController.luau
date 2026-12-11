@@ -1,10 +1,9 @@
 --!strict
--- Client-rendered kites (imported Sculta models from ReplicatedStorage/Assets or procedural
--- placeholders), Beam strings, dangling caught-pet beads, golden wind-boost hoops, fluffy sky
--- cloud layers, cel-shaded snaggable Sky Pets (all 10 PetCatalog species spread across the five
--- widely-spaced worlds, 0m -> 8,000m), 60 Hz client-predicted FlightSim with tick-accurate
--- reconciliation & epoch-safe boost/reel sync, buffered remote interpolation, and single-pass
--- PreRender + BulkMoveTo.
+-- Client-rendered Sculta kites (ReplicatedStorage/Assets/Kites), Beam strings, dangling
+-- CatchCharm caught-pet beads, golden BoostHoop rings, CloudPuff sky cloud layers, cel-shaded
+-- snaggable Sky Pets (all 15 PetCatalog species spread across the five widely-spaced worlds,
+-- 0m -> 8,000m), 60 Hz client-predicted FlightSim with tick-accurate reconciliation & epoch-safe
+-- boost/reel sync, buffered remote interpolation, and single-pass PreRender + BulkMoveTo.
 -- Players start ON FOOT: the server-owned SlotAssignments.isFlying flag flips the local player
 -- into kite flight (InputController / CameraController setFlightActive) and back again.
 
@@ -69,6 +68,13 @@ type RemoteSnapEntry = {
 	flags: number,
 }
 
+type CarryBead = {
+	parts: { KitePartSpec },
+	glowGem: BasePart?,
+	spark: ParticleEmitter?,
+	visible: boolean,
+}
+
 type KiteRig = {
 	slotId: number,
 	gen: number,
@@ -81,12 +87,14 @@ type KiteRig = {
 	anchorPart: BasePart,
 	anchorAttach: Attachment,
 	bridleAttach: Attachment,
+	bridleOffset: CFrame,
+	tailTrail: Trail,
 	beam: Beam,
 	gustEmitter: ParticleEmitter,
 	windEmitter: ParticleEmitter?,
 	windRateKey: number,
 	parts: { KitePartSpec },
-	beads: { BasePart },
+	beads: { CarryBead },
 	-- Remote buffered interpolation state
 	snapBuffer: { RemoteSnapEntry },
 	hasSnapshot: boolean,
@@ -100,8 +108,8 @@ type KiteRig = {
 
 type HoopVisual = {
 	def: FlightConfig.GustRibbonDef,
-	segments: { BasePart },
-	segOffsets: { CFrame },
+	parts: { BasePart },
+	offsets: { CFrame },
 }
 
 type SkyPet = {
@@ -121,9 +129,11 @@ type SkyPet = {
 }
 
 type CloudPuff = {
-	part: BasePart,
-	rel: Vector3,
+	parts: { KitePartSpec },
+	relCf: CFrame,
+	worldPos: Vector3,
 	baseTransparency: number,
+	lastTransparency: number,
 }
 
 type BotKite = {
@@ -131,6 +141,7 @@ type BotKite = {
 	anchorPart: BasePart,
 	anchorAttach: Attachment,
 	bridleAttach: Attachment,
+	bridleOffset: CFrame,
 	beam: Beam,
 	baseAlt: number,
 	anchorAlt: number, -- the bot's own world island level (string anchor height)
@@ -295,30 +306,47 @@ local function makeOrthoCFrameFromAxis(pos: Vector3, axis: Vector3): CFrame
 	return CFrame.fromMatrix(pos, xAxis, yAxis, zAxis)
 end
 
+local function setBeadVisible(bead: CarryBead, visible: boolean)
+	if bead.visible == visible then
+		return
+	end
+	bead.visible = visible
+	for _, spec in bead.parts do
+		spec.part.Transparency = if visible then spec.baseTransparency else 1
+	end
+	if bead.spark then
+		bead.spark.Enabled = visible
+	end
+end
+
 local function setRigVisible(rig: KiteRig, visible: boolean)
 	if rig.visible == visible then
 		return
 	end
 	rig.visible = visible
 	rig.beam.Enabled = visible
+	rig.tailTrail.Enabled = visible
+	if not visible then
+		rig.tailTrail:Clear()
+	end
 	for _, spec in rig.parts do
 		spec.part.Transparency = if visible then spec.baseTransparency else 1
 	end
 	if not visible then
 		for _, bead in rig.beads do
-			bead.Transparency = 1
+			setBeadVisible(bead, false)
 		end
 	end
 end
 
 -- ===== Imported Sculta .glb support (ReplicatedStorage/Assets/...) =====
--- Drop Studio-imported Sculta models (Importer: Scale Unit = Studs, Merge Meshes = Disabled,
--- Use Imported Pivot = Enabled) into ReplicatedStorage/Assets/Kites and Assets/Creatures and
--- they replace the procedural placeholders automatically. Optional template attribute
--- `ImportRotation` (Vector3, degrees, applied as CFrame.Angles(X, Y, Z)) overrides the default
+-- Strict Sculta-only asset loading (Importer: Scale Unit = Studs, Merge Meshes = Disabled,
+-- Use Imported Pivot = Enabled). Missing assets fail loudly with error(...).
+-- Optional template attribute `ImportRotation` (Vector3, degrees) overrides the default
 -- orientation fix-up.
 
 local KITE_TEMPLATE_NAMES = { "StarterKite", "StormSovereign" }
+local CLOUD_TEMPLATE_NAMES = { "CloudPuff_A", "CloudPuff_B", "CloudPuff_C" }
 -- Sculta is Z-up with +Y = kite nose / +Z = sail face; its .glb export is Y-up, so imported
 -- kites arrive nose -Z / face +Y. Rotate +90 deg about X => nose +Y, sail facing +Z (camera).
 local DEFAULT_KITE_IMPORT_ROTATION = Vector3.new(90, 0, 0)
@@ -327,9 +355,17 @@ local function isModelTemplate(inst: Instance): boolean
 	return inst:IsA("Model") or inst:IsA("BasePart")
 end
 
-local function getAssetsSubfolder(name: string): Instance?
+local function requireAssetsSubfolder(name: string): Instance
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
-	return if assets then assets:FindFirstChild(name) else nil
+		or ReplicatedStorage:WaitForChild("Assets", 10)
+	if not assets then
+		error("[KiteController] Missing ReplicatedStorage/Assets folder")
+	end
+	local sub = assets:FindFirstChild(name) or assets:WaitForChild(name, 10)
+	if not sub then
+		error(`[KiteController] Missing ReplicatedStorage/Assets/{name} folder`)
+	end
+	return sub
 end
 
 local function findTemplateByName(parent: Instance, name: string): PVInstance?
@@ -346,23 +382,31 @@ local function findTemplateByName(parent: Instance, name: string): PVInstance?
 	return nil
 end
 
-local function findKiteTemplate(): PVInstance?
-	local kites = getAssetsSubfolder("Kites")
-	if not kites then
-		return nil
+local function requireAssetTemplate(subfolder: string, name: string): PVInstance
+	local folder = requireAssetsSubfolder(subfolder)
+	local found = findTemplateByName(folder, name)
+	if not found then
+		error(
+			`[KiteController] Missing required Sculta asset: ReplicatedStorage/Assets/{subfolder}/{name}`
+		)
 	end
+	return found
+end
+
+local function requireKiteTemplate(preferredName: string?): PVInstance
+	if preferredName then
+		return requireAssetTemplate("Kites", preferredName)
+	end
+	local kites = requireAssetsSubfolder("Kites")
 	for _, name in KITE_TEMPLATE_NAMES do
 		local found = findTemplateByName(kites, name)
 		if found then
 			return found
 		end
 	end
-	for _, child in kites:GetChildren() do
-		if isModelTemplate(child) then
-			return child :: PVInstance
-		end
-	end
-	return nil
+	error(
+		"[KiteController] Missing required Sculta kite asset in ReplicatedStorage/Assets/Kites (expected StarterKite or StormSovereign)"
+	)
 end
 
 local function importRotation(template: Instance, default: Vector3): CFrame
@@ -371,10 +415,25 @@ local function importRotation(template: Instance, default: Vector3): CFrame
 	return CFrame.Angles(math.rad(deg.X), math.rad(deg.Y), math.rad(deg.Z))
 end
 
--- Clones a template, strips scripts/joints (every part is BulkMoveTo-driven), and prepares
--- every BasePart as an anchored, non-colliding, shadowless visual.
-local function cloneImportedTemplate(template: PVInstance): (PVInstance, { BasePart }, CFrame)
-	local clone = template:Clone()
+-- Clones a template into a Model, strips scripts/joints (every part is BulkMoveTo-driven),
+-- optionally scales via Model:ScaleTo, and prepares every BasePart as anchored/non-colliding.
+local function cloneImportedTemplate(
+	template: PVInstance,
+	scale: number?
+): (Model, { BasePart }, CFrame)
+	local raw = template:Clone()
+	local clone: Model
+	if raw:IsA("Model") then
+		clone = raw
+	else
+		clone = Instance.new("Model")
+		clone.Name = raw.Name
+		raw.Parent = clone
+		if raw:IsA("BasePart") then
+			clone.PrimaryPart = raw
+		end
+	end
+
 	for _, desc in clone:GetDescendants() do
 		if
 			desc:IsA("LuaSourceContainer")
@@ -386,26 +445,25 @@ local function cloneImportedTemplate(template: PVInstance): (PVInstance, { BaseP
 		end
 	end
 
-	local parts: { BasePart } = {}
-	if clone:IsA("BasePart") then
-		table.insert(parts, clone)
+	if scale and math.abs(scale - 1) > 1e-3 then
+		clone:ScaleTo(clone:GetScale() * scale)
 	end
+
+	local parts: { BasePart } = {}
 	for _, desc in clone:GetDescendants() do
 		if desc:IsA("BasePart") then
+			desc.Anchored = true
+			desc.CanCollide = false
+			desc.CanTouch = false
+			desc.CanQuery = false
+			desc.CastShadow = false
 			table.insert(parts, desc)
 		end
-	end
-	for _, part in parts do
-		part.Anchored = true
-		part.CanCollide = false
-		part.CanTouch = false
-		part.CanQuery = false
-		part.CastShadow = false
 	end
 	return clone, parts, clone:GetPivot()
 end
 
--- Half-height of a part along the local frame's Y axis (for finding the kite's lowest point)
+-- Half-height of a part along the local frame's Y axis
 local function halfExtentY(cf: CFrame, size: Vector3): number
 	return math.abs(cf.RightVector.Y) * size.X * 0.5
 		+ math.abs(cf.UpVector.Y) * size.Y * 0.5
@@ -415,135 +473,152 @@ end
 type BuiltKite = {
 	parts: { KitePartSpec },
 	fxPart: BasePart, -- holds GustSparks + WindRush emitters
-	tailPart: BasePart, -- holds the TailRibbon Trail attachments
-	tailAttachY: number,
+	bridlePart: BasePart, -- Sculta `bridle` helper cone (string Attachment1)
+	bridleOffset: CFrame,
+	tailPart: BasePart, -- Sculta `tail` helper cone (TailRibbon Trail attachments)
 }
 
 local function buildImportedKite(model: Model, template: PVInstance): BuiltKite
 	local clone, importedParts, pivot = cloneImportedTemplate(template)
 	if #importedParts == 0 then
 		clone:Destroy()
-		error("template has no BaseParts")
+		error(`[KiteController] Sculta kite "{template.Name}" has no BaseParts`)
 	end
 	local orient = importRotation(template, DEFAULT_KITE_IMPORT_ROTATION)
 	clone.Parent = model
 
 	local parts: { KitePartSpec } = {}
-	local bottomY = 0
+	local bridlePart: BasePart? = nil
+	local bridleOffset = CFrame.identity
+	local tailPart: BasePart? = nil
+	local glowCorePart: BasePart? = nil
+
 	for _, part in importedParts do
 		local offset = orient * pivot:ToObjectSpace(part.CFrame)
-		bottomY = math.min(bottomY, offset.Position.Y - halfExtentY(offset, part.Size))
+		local lowerName = string.lower(part.Name)
+		local baseTransparency = part.Transparency
+		if lowerName == "bridle" then
+			bridlePart = part
+			bridleOffset = offset
+			part.Transparency = 1
+			baseTransparency = 1
+		elseif lowerName == "tail" then
+			tailPart = part
+			part.Transparency = 1
+			baseTransparency = 1
+		elseif lowerName == "glow_core" then
+			glowCorePart = part
+		end
 		table.insert(parts, {
 			part = part,
 			offset = offset,
-			baseTransparency = part.Transparency,
+			baseTransparency = baseTransparency,
 		})
 	end
 
-	-- Invisible helpers so the Trail + emitters ride along with the imported mesh
-	local coreFx = makeSkyPart(
-		"KiteFxCore",
-		Vector3.one * 0.2,
-		Color3.new(1, 1, 1),
-		Enum.Material.SmoothPlastic,
-		model
-	)
-	coreFx.Transparency = 1
-	table.insert(parts, { part = coreFx, offset = CFrame.new(0, 0.15, 0.25), baseTransparency = 1 })
-
-	local tailPart = makeSkyPart(
-		"KiteTailAnchor",
-		Vector3.one * 0.2,
-		Color3.new(1, 1, 1),
-		Enum.Material.SmoothPlastic,
-		model
-	)
-	tailPart.Transparency = 1
-	table.insert(
-		parts,
-		{ part = tailPart, offset = CFrame.new(0, bottomY + 0.3, 0), baseTransparency = 1 }
-	)
-
-	return { parts = parts, fxPart = coreFx, tailPart = tailPart, tailAttachY = 0 }
-end
-
--- Stylized diamond festival kite placeholder (~4.4 x 4.5 studs, matching storm_sovereign.sculta).
--- Camera sits at +Z looking toward -Z; with yaw=0 local +Z faces the camera.
--- Layer front-to-back along +Z -> -Z so sail, inner diamond, spars, and gold rim read
--- cleanly with zero occlusion or z-fighting.
-local function buildProceduralKite(
-	model: Model,
-	sailPrimary: Color3,
-	sailAccent: Color3,
-	rimColor: Color3
-): BuiltKite
-	local parts: { KitePartSpec } = {}
-	local function add(
-		name: string,
-		size: Vector3,
-		color: Color3,
-		material: Enum.Material,
-		offset: CFrame
-	): BasePart
-		local p = makeSkyPart(name, size, color, material, model)
-		table.insert(parts, { part = p, offset = offset, baseTransparency = 0 })
-		return p
+	if not bridlePart then
+		clone:Destroy()
+		error(`[KiteController] Sculta kite "{template.Name}" is missing required "bridle" part`)
+	end
+	if not tailPart then
+		clone:Destroy()
+		error(`[KiteController] Sculta kite "{template.Name}" is missing required "tail" part`)
 	end
 
-	local diamond = CFrame.Angles(0, 0, math.rad(45))
-	local wood = Color3.fromRGB(224, 186, 118)
+	return {
+		parts = parts,
+		fxPart = glowCorePart or bridlePart,
+		bridlePart = bridlePart,
+		bridleOffset = bridleOffset,
+		tailPart = tailPart,
+	}
+end
 
-	-- Bridle / core gem (frontmost on +Z camera-facing side, holds the BOOST burst emitter)
-	local bridlePart = add(
-		"BridleCore",
-		Vector3.new(0.68, 0.68, 0.24),
-		rimColor,
-		Enum.Material.Neon,
-		CFrame.new(0, 0.15, 0.18) * diamond
-	)
-	-- Inner chevron diamond accent (proud of main sail on +Z)
-	add(
-		"SailInner",
-		Vector3.new(1.75, 1.75, 0.10),
-		sailAccent,
-		Enum.Material.SmoothPlastic,
-		CFrame.new(0, 0.15, 0.10) * diamond
-	)
-	-- Bamboo center spine & cross-spar
-	add("Spine", Vector3.new(0.14, 4.5, 0.12), wood, Enum.Material.Wood, CFrame.new(0, 0, 0.08))
-	add(
-		"CrossSpar",
-		Vector3.new(4.3, 0.14, 0.12),
-		wood,
-		Enum.Material.Wood,
-		CFrame.new(0, 0.35, 0.08)
-	)
-	-- Main diamond sail (vivid red/blue facing camera at z = 0)
-	add(
-		"SailMain",
-		Vector3.new(3.05, 3.05, 0.12),
-		sailPrimary,
-		Enum.Material.SmoothPlastic,
-		diamond
-	)
-	-- Outer gilded border (behind main sail at z = -0.09 so its larger edges frame the sail)
-	add(
-		"GoldRim",
-		Vector3.new(3.32, 3.32, 0.08),
-		rimColor,
-		Enum.Material.Metal,
-		CFrame.new(0, 0, -0.09) * diamond
-	)
-	-- Tail fin (holds the flowing ribbon Trail)
-	local tailFin = add(
-		"TailFin",
-		Vector3.new(0.9, 0.9, 0.1),
-		sailAccent,
-		Enum.Material.SmoothPlastic,
-		CFrame.new(0, -2.55, 0) * diamond
-	)
+local function attachTailRibbon(
+	tailPart: BasePart,
+	colorA: Color3,
+	colorB: Color3,
+	enabled: boolean
+): Trail
+	local a0 = Instance.new("Attachment")
+	a0.Name = "TailTrailA0"
+	a0.Position = Vector3.new(-0.16, 0, 0)
+	a0.Parent = tailPart
 
-	return { parts = parts, fxPart = bridlePart, tailPart = tailFin, tailAttachY = -0.35 }
+	local a1 = Instance.new("Attachment")
+	a1.Name = "TailTrailA1"
+	a1.Position = Vector3.new(0.16, 0, 0)
+	a1.Parent = tailPart
+
+	local trail = Instance.new("Trail")
+	trail.Name = "TailRibbon"
+	trail.Attachment0 = a0
+	trail.Attachment1 = a1
+	trail.FaceCamera = true
+	trail.Lifetime = 0.42
+	trail.MinLength = 0.25
+	trail.LightEmission = 0.35
+	trail.LightInfluence = 0
+	trail.Color = ColorSequence.new(colorA, colorB)
+	trail.WidthScale = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	trail.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.22),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	trail.Enabled = enabled
+	trail.Parent = tailPart
+	return trail
+end
+
+local function createCarryBead(model: Model, index: number, template: PVInstance): CarryBead
+	local clone, importedParts, pivot = cloneImportedTemplate(template)
+	if #importedParts == 0 then
+		clone:Destroy()
+		error(`[KiteController] Sculta prop "{template.Name}" has no BaseParts`)
+	end
+	clone.Name = `CarryCharm_{index}`
+	local orient = importRotation(template, Vector3.zero)
+	clone.Parent = model
+
+	local parts: { KitePartSpec } = {}
+	local glowGem: BasePart? = nil
+	for _, part in importedParts do
+		local baseTransparency = part.Transparency
+		part.Transparency = 1
+		if string.lower(part.Name) == "glow_gem" then
+			glowGem = part
+		end
+		table.insert(parts, {
+			part = part,
+			offset = orient * pivot:ToObjectSpace(part.CFrame),
+			baseTransparency = baseTransparency,
+		})
+	end
+
+	local sparkHost = glowGem or parts[1].part
+	local spark = Instance.new("ParticleEmitter")
+	spark.Name = "BeadSparkle"
+	spark.Rate = 6
+	spark.Lifetime = NumberRange.new(0.3, 0.55)
+	spark.Speed = NumberRange.new(1, 3)
+	spark.SpreadAngle = Vector2.new(180, 180)
+	spark.LightEmission = 1
+	spark.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.32),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	spark.Enabled = false
+	spark.Parent = sparkHost
+
+	return {
+		parts = parts,
+		glowGem = glowGem,
+		spark = spark,
+		visible = false,
+	}
 end
 
 local function createKiteRig(
@@ -557,9 +632,7 @@ local function createKiteRig(
 	model.Name = `KiteSlot_{slotId}_{userId}`
 	model.Parent = skyFolder
 
-	-- Anchor part lives inside ClientSkyEntities (immune to remote character stream-out).
-	-- BOTH Beam attachments live on this unrotated part so BulkMoveTo on the kite mesh
-	-- NEVER shifts or rotates Attachment1 after WorldCFrame is written!
+	-- Anchor helper lives inside ClientSkyEntities (immune to remote character stream-out).
 	local anchorPart = makeSkyPart(
 		"StringAnchor",
 		Vector3.new(0.25, 0.25, 0.25),
@@ -574,60 +647,21 @@ local function createKiteRig(
 	anchorAttach.Name = "Attachment0"
 	anchorAttach.Parent = anchorPart
 
-	local bridleAttach = Instance.new("Attachment")
-	bridleAttach.Name = "Attachment1"
-	bridleAttach.Parent = anchorPart
-
-	local sailPrimary = if isLocal
-		then Color3.fromRGB(238, 76, 48)
-		else Color3.fromRGB(54, 152, 245)
-	local sailAccent = if isLocal
-		then Color3.fromRGB(250, 198, 56)
-		else Color3.fromRGB(165, 92, 255)
-	local rimColor = Color3.fromRGB(248, 202, 72)
-
-	-- Imported Sculta kite (ReplicatedStorage/Assets/Kites/...) if present, else procedural placeholder
-	local built: BuiltKite? = nil
-	local template = findKiteTemplate()
-	if template then
-		local ok, result = pcall(buildImportedKite, model, template)
-		if ok then
-			built = result
-		else
-			warn(
-				`[KiteController] Imported kite "{template.Name}" failed, using placeholder: {result}`
-			)
-		end
-	end
-	local kite: BuiltKite = built or buildProceduralKite(model, sailPrimary, sailAccent, rimColor)
+	-- Strictly clone Sculta kite from ReplicatedStorage/Assets/Kites (fails loudly if missing)
+	local kiteTemplate = requireKiteTemplate("StarterKite")
+	local kite = buildImportedKite(model, kiteTemplate)
 	local parts = kite.parts
 	local kiteFx = kite.fxPart
 
-	-- Playful fluttering kite-tail bows (reads unmistakably as a kite tail, never a second string!)
-	local tailBowA = makeSkyPart(
-		"TailBowA",
-		Vector3.new(0.48, 0.48, 0.08),
-		rimColor,
-		Enum.Material.SmoothPlastic,
-		model
-	)
-	local tailBowB = makeSkyPart(
-		"TailBowB",
-		Vector3.new(0.36, 0.36, 0.08),
-		sailPrimary,
-		Enum.Material.SmoothPlastic,
-		model
-	)
-	table.insert(parts, {
-		part = tailBowA,
-		offset = CFrame.new(0, kite.tailAttachY - 2.95, 0) * CFrame.Angles(0, 0, math.rad(45)),
-		baseTransparency = 0,
-	})
-	table.insert(parts, {
-		part = tailBowB,
-		offset = CFrame.new(0, kite.tailAttachY - 3.65, 0) * CFrame.Angles(0, 0, math.rad(45)),
-		baseTransparency = 0,
-	})
+	-- Bind string attachment directly to the Sculta `bridle` part
+	local bridleAttach = Instance.new("Attachment")
+	bridleAttach.Name = "Attachment1"
+	bridleAttach.Parent = kite.bridlePart
+
+	-- Bind ribbon Trail directly to the Sculta `tail` part
+	local trailA = if isLocal then Color3.fromRGB(250, 198, 56) else Color3.fromRGB(165, 92, 255)
+	local trailB = if isLocal then Color3.fromRGB(36, 226, 228) else Color3.fromRGB(98, 198, 255)
+	local tailTrail = attachTailRibbon(kite.tailPart, trailA, trailB, false)
 
 	-- BOOST burst ParticleEmitter (Enabled = false; triggered via :Emit())
 	local gustEmitter = Instance.new("ParticleEmitter")
@@ -688,39 +722,12 @@ local function createKiteRig(
 	beam.Enabled = isLocal
 	beam.Parent = anchorPart
 
-	-- Pooled caught-pet beads (trail visibly right behind/below the kite along the string!)
-	local beads: { BasePart } = {}
-	local beadColors = {
-		Color3.fromRGB(255, 215, 72),
-		Color3.fromRGB(115, 238, 255),
-		Color3.fromRGB(255, 132, 220),
-		Color3.fromRGB(142, 255, 148),
-	}
+	-- Pooled Sculta CatchCharm beads dangling along the string below the kite
+	local beads: { CarryBead } = {}
 	if isLocal then
+		local charmTemplate = requireAssetTemplate("Props", "CatchCharm")
 		for i = 1, MAX_MOCK_BEADS do
-			local bead = makeSkyPart(
-				`CarryBead_{i}`,
-				Vector3.new(1.35, 1.35, 1.35),
-				beadColors[((i - 1) % #beadColors) + 1],
-				Enum.Material.Neon,
-				model,
-				Enum.PartType.Ball
-			)
-			bead.Transparency = 1
-			local spark = Instance.new("ParticleEmitter")
-			spark.Name = "BeadSparkle"
-			spark.Rate = 6
-			spark.Lifetime = NumberRange.new(0.3, 0.55)
-			spark.Speed = NumberRange.new(1, 3)
-			spark.SpreadAngle = Vector2.new(180, 180)
-			spark.LightEmission = 1
-			spark.Size = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.32),
-				NumberSequenceKeypoint.new(1, 0),
-			})
-			spark.Enabled = false
-			spark.Parent = bead
-			table.insert(beads, bead)
+			table.insert(beads, createCarryBead(model, i, charmTemplate))
 		end
 	end
 
@@ -736,6 +743,8 @@ local function createKiteRig(
 		anchorPart = anchorPart,
 		anchorAttach = anchorAttach,
 		bridleAttach = bridleAttach,
+		bridleOffset = kite.bridleOffset,
+		tailTrail = tailTrail,
 		beam = beam,
 		gustEmitter = gustEmitter,
 		windEmitter = windEmitter,
@@ -764,9 +773,9 @@ local function destroyKiteRig(rig: KiteRig)
 	end
 end
 
--- Sleek golden wind-boost hoops: crisp translucent octagonal ring frames lying almost flat
--- so you climb right through them without overpowering the sky or HUD.
-local HOOP_SIDES = 10
+-- Sculta golden wind-boost hoops (radius 10 in boost_hoop.sculta, lying horizontally in XZ):
+-- scaled cleanly to each hoop's visual radius and gently tilted so you climb right through them.
+local HOOP_BASE_RADIUS = 10
 local HOOP_TILT = CFrame.Angles(math.rad(16), 0, 0)
 
 local function hoopBaseCFrame(
@@ -781,41 +790,34 @@ end
 
 local function spawnBoostHoops()
 	-- Built off-tree and pre-posed, then parented ONCE (zero pop-in)
+	local hoopTemplate = requireAssetTemplate("Props", "BoostHoop")
+	local orient = importRotation(hoopTemplate, Vector3.zero)
 	local hoopFolder = Instance.new("Folder")
 	hoopFolder.Name = "BoostHoops"
 	local serverTime = workspace:GetServerTimeNow()
 
-	local sideAngle = (2 * math.pi) / HOOP_SIDES
 	for _, def in FlightConfig.GUST_RIBBONS do
 		local visualRadius = math.clamp(def.radius * 0.62, 10, 22)
-		local thickness = 0.28 + visualRadius * 0.01
-		local apothem = visualRadius * math.cos(sideAngle / 2)
-		local sideLen = 2 * visualRadius * math.sin(sideAngle / 2) + thickness * 0.5
-		local segments: { BasePart } = {}
-		local segOffsets: { CFrame } = {}
-		for i = 0, HOOP_SIDES - 1 do
-			local seg = makeSkyPart(
-				`BoostHoop_{def.id}_{i}`,
-				Vector3.new(sideLen, thickness, thickness),
-				Color3.fromRGB(255, 214, 96),
-				Enum.Material.Neon,
-				hoopFolder
-			)
-			seg.Transparency = 0.35
-			table.insert(segments, seg)
-			table.insert(
-				segOffsets,
-				CFrame.Angles(0, i * sideAngle, 0) * CFrame.new(0, 0, -apothem)
-			)
+		local scale = visualRadius / HOOP_BASE_RADIUS
+		local clone, importedParts, pivot = cloneImportedTemplate(hoopTemplate, scale)
+		if #importedParts == 0 then
+			clone:Destroy()
+			error(`[KiteController] Sculta prop "{hoopTemplate.Name}" has no BaseParts`)
 		end
+		clone.Name = `BoostHoop_{def.id}`
+		clone.Parent = hoopFolder
+
+		local offsets: { CFrame } = {}
 		local baseCf = hoopBaseCFrame(def, serverTime, DEFAULT_SKY_ORIGIN)
-		for i, seg in segments do
-			seg.CFrame = baseCf * segOffsets[i]
+		for i, part in importedParts do
+			local offset = orient * pivot:ToObjectSpace(part.CFrame)
+			offsets[i] = offset
+			part.CFrame = baseCf * offset
 		end
 		table.insert(hoopVisuals, {
 			def = def,
-			segments = segments,
-			segOffsets = segOffsets,
+			parts = importedParts,
+			offsets = offsets,
 		})
 	end
 	hoopFolder.Parent = skyFolder
@@ -854,7 +856,15 @@ local function cloudTint(altitude: number, rng: Random): Color3
 end
 
 local function spawnSkyClouds()
-	-- Built off-tree and pre-posed, then parented ONCE (zero pop-in)
+	-- Built off-tree and pre-posed from Sculta CloudPuff_A/B/C, then parented ONCE (zero pop-in)
+	local cloudTemplates: { PVInstance } = {}
+	local cloudOrients: { CFrame } = {}
+	for i, name in CLOUD_TEMPLATE_NAMES do
+		local tpl = requireAssetTemplate("Props", name)
+		cloudTemplates[i] = tpl
+		cloudOrients[i] = importRotation(tpl, Vector3.zero)
+	end
+
 	local cloudFolder = Instance.new("Folder")
 	cloudFolder.Name = "SkyClouds"
 
@@ -871,41 +881,47 @@ local function spawnSkyClouds()
 				corridorRel(lateral, altitude + rng:NextNumber(-12, 12), rng:NextNumber(10, 110))
 			local tint = cloudTint(altitude, rng)
 			local stormy = altitude >= 2850 and altitude < 5000
+			local baseT = if stormy then 0.56 else 0.62
 
 			local baseW = rng:NextNumber(22, 36) * (1 + math.min(altitude, 4000) / 2200)
-			local puffCount = rng:NextInteger(3, 4)
-			for i = 1, puffCount do
-				local w = if i == 1 then baseW * 1.25 else baseW * rng:NextNumber(0.55, 0.9)
-				local h = w * rng:NextNumber(0.24, 0.34)
-				local d = w * rng:NextNumber(0.55, 0.78)
-				local offset = if i == 1
-					then Vector3.zero
-					else Vector3.new(
-						rng:NextNumber(-0.48, 0.48) * baseW,
-						rng:NextNumber(-0.04, 0.14) * baseW,
-						rng:NextNumber(-0.25, 0.25) * baseW
-					)
-				local puff = makeSkyPart(
-					`Cloud_{clusterId}_{i}`,
-					Vector3.new(w, h, d),
-					tint,
-					Enum.Material.SmoothPlastic,
-					cloudFolder
-				)
-				puff.Reflectance = 0
-				local mesh = Instance.new("SpecialMesh")
-				mesh.MeshType = Enum.MeshType.Sphere
-				mesh.Parent = puff
-				local baseT = if stormy then 0.56 else 0.62
-				puff.Transparency = baseT
-				local rel = center + offset
-				puff.CFrame = CFrame.new(DEFAULT_SKY_ORIGIN + rel)
-				table.insert(cloudPuffs, {
-					part = puff,
-					rel = rel,
+			local variant = rng:NextInteger(1, #cloudTemplates)
+			local tpl = cloudTemplates[variant]
+			local orient = cloudOrients[variant]
+			local scaleFactor = baseW / 36
+
+			local clone, importedParts, pivot = cloneImportedTemplate(tpl, scaleFactor)
+			if #importedParts == 0 then
+				clone:Destroy()
+				error(`[KiteController] Sculta prop "{tpl.Name}" has no BaseParts`)
+			end
+			clone.Name = `Cloud_{clusterId}`
+			clone.Parent = cloudFolder
+
+			local yawCf = CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0)
+			local relCf = CFrame.new(center) * yawCf
+			local worldPos = DEFAULT_SKY_ORIGIN + center
+			local worldCf = CFrame.new(worldPos) * yawCf
+
+			local parts: { KitePartSpec } = {}
+			for _, part in importedParts do
+				local offset = orient * pivot:ToObjectSpace(part.CFrame)
+				part.Color = tint
+				part.Reflectance = 0
+				part.Transparency = baseT
+				part.CFrame = worldCf * offset
+				table.insert(parts, {
+					part = part,
+					offset = offset,
 					baseTransparency = baseT,
 				})
 			end
+			table.insert(cloudPuffs, {
+				parts = parts,
+				relCf = relCf,
+				worldPos = worldPos,
+				baseTransparency = baseT,
+				lastTransparency = baseT,
+			})
 		end
 		altitude += 72 + altitude * 0.045 + rng:NextNumber(0, 26)
 	end
@@ -1087,59 +1103,36 @@ local function spawnSkyPets()
 		local home = corridorRel(lateral, altitude, rng:NextNumber(-4, 4))
 		local phase = rng:NextNumber(0, math.pi * 2)
 
-		local model: Model? = nil
-		local parts: { CelShading.CelPetPart }? = nil
-		local imported = false
-		local ok, err = pcall(function()
-			model, parts, imported = LobbyController.buildCreature(
-				petFolder,
-				`SkyPet_{id}`,
-				species,
-				nil,
-				species.scale,
-				species.scale * 0.52
-			)
-		end)
-		if ok and model and parts then
-			local pet: SkyPet = {
-				speciesIndex = speciesIndex,
-				species = species,
-				home = home,
-				rarityColor = speciesColor(species, 1),
-				model = model,
-				parts = parts,
-				tagGui = nil,
-				shimmer = nil,
-				phase = phase,
-				active = true,
-				respawnAt = 0,
-				worldPos = home,
-				unregister = nil,
-			}
-			if imported then
-				addShimmer(pet)
-			end
-			if species.rarity == "Rare" then
-				addRareTag(pet)
-			end
-			pet.worldPos = DEFAULT_SKY_ORIGIN + home
-			LobbyController.poseCreature(
-				parts,
-				CFrame.new(pet.worldPos),
-				0,
-				posedParts,
-				posedCFrames
-			)
-			for i, part in posedParts do
-				part.CFrame = posedCFrames[i]
-			end
-			table.clear(posedParts)
-			table.clear(posedCFrames)
-			registerPetHighlight(pet)
-			table.insert(skyPets, pet)
-		else
-			warn(`[KiteController] Sky pet {species.id} failed to build: {err}`)
+		local model, parts =
+			LobbyController.buildCreature(petFolder, `SkyPet_{id}`, species, nil, species.scale)
+		local pet: SkyPet = {
+			speciesIndex = speciesIndex,
+			species = species,
+			home = home,
+			rarityColor = speciesColor(species, 1),
+			model = model,
+			parts = parts,
+			tagGui = nil,
+			shimmer = nil,
+			phase = phase,
+			active = true,
+			respawnAt = 0,
+			worldPos = home,
+			unregister = nil,
+		}
+		addShimmer(pet)
+		if species.rarity == "Rare" then
+			addRareTag(pet)
 		end
+		pet.worldPos = DEFAULT_SKY_ORIGIN + home
+		LobbyController.poseCreature(parts, CFrame.new(pet.worldPos), 0, posedParts, posedCFrames)
+		for i, part in posedParts do
+			part.CFrame = posedCFrames[i]
+		end
+		table.clear(posedParts)
+		table.clear(posedCFrames)
+		registerPetHighlight(pet)
+		table.insert(skyPets, pet)
 
 		-- Pets thin out gently as the worlds spread apart higher up
 		altitude += 30 + altitude * 0.035 + rng:NextNumber(0, 14)
@@ -1297,6 +1290,9 @@ local function spawnBotKites()
 		{ Color3.fromRGB(255, 108, 214), Color3.fromRGB(124, 252, 255) },
 	}
 
+	local starterKiteTpl = requireKiteTemplate("StarterKite")
+	local sovereignKiteTpl = requireKiteTemplate("StormSovereign")
+
 	for idx, def in defs do
 		local model = Instance.new("Model")
 		model.Name = `BotKite_{idx}`
@@ -1312,12 +1308,18 @@ local function spawnBotKites()
 		anchorPart.Transparency = 1
 
 		local a0 = Instance.new("Attachment")
+		a0.Name = "Attachment0"
 		a0.Parent = anchorPart
+
+		local tpl = if def.anchorAlt >= 2850 then sovereignKiteTpl else starterKiteTpl
+		local built = buildImportedKite(model, tpl)
+
 		local a1 = Instance.new("Attachment")
-		a1.Parent = anchorPart
+		a1.Name = "Attachment1"
+		a1.Parent = built.bridlePart
 
 		local pair = botColors[((idx - 1) % #botColors) + 1]
-		local built = buildProceduralKite(model, pair[1], pair[2], Color3.fromRGB(250, 220, 120))
+		attachTailRibbon(built.tailPart, pair[1], pair[2], true)
 
 		local beam = Instance.new("Beam")
 		beam.Attachment0 = a0
@@ -1337,6 +1339,7 @@ local function spawnBotKites()
 			anchorPart = anchorPart,
 			anchorAttach = a0,
 			bridleAttach = a1,
+			bridleOffset = built.bridleOffset,
 			beam = beam,
 			baseAlt = def.alt,
 			anchorAlt = def.anchorAlt,
@@ -1383,22 +1386,26 @@ function updateBotKites(skyOrigin: Vector3, cfg: FlightConfig.FlightConfigData)
 			table.insert(bulkCFrames, cf * spec.offset)
 		end
 
+		local bridleCf = cf * bot.bridleOffset
+		local bridlePos = bridleCf.Position
+
 		bot.anchorPart.CFrame = CFrame.new(p0)
 		local curve = FlightSim.computeBeamCurve(
 			p0.X,
 			p0.Y,
 			p0.Z,
-			kitePos.X,
-			kitePos.Y,
-			kitePos.Z,
+			bridlePos.X,
+			bridlePos.Y,
+			bridlePos.Z,
 			0.65,
 			0,
 			cfg
 		)
 		bot.anchorAttach.WorldCFrame =
 			makeOrthoCFrameFromAxis(p0, Vector3.new(curve.a0x, curve.a0y, curve.a0z))
-		bot.bridleAttach.WorldCFrame =
-			makeOrthoCFrameFromAxis(kitePos, Vector3.new(curve.a1x, curve.a1y, curve.a1z))
+		bot.bridleAttach.CFrame = bridleCf:ToObjectSpace(
+			makeOrthoCFrameFromAxis(bridlePos, Vector3.new(curve.a1x, curve.a1y, curve.a1z))
+		)
 		bot.beam.CurveSize0 = curve.curve0
 		bot.beam.CurveSize1 = curve.curve1
 	end
@@ -1493,20 +1500,30 @@ end
 
 local function updateCloudProximityFade(camPos: Vector3)
 	for _, puff in cloudPuffs do
-		local dist = (puff.part.Position - camPos).Magnitude
+		local dist = (puff.worldPos - camPos).Magnitude
+		local targetT = puff.baseTransparency
 		if dist < 26 then
 			local fade = math.clamp((dist - 10) / 16, 0, 1)
-			puff.part.Transparency = 1 - (1 - puff.baseTransparency) * fade
-		elseif puff.part.Transparency ~= puff.baseTransparency then
-			puff.part.Transparency = puff.baseTransparency
+			targetT = 1 - (1 - puff.baseTransparency) * fade
+		end
+		if math.abs(targetT - puff.lastTransparency) > 0.005 then
+			puff.lastTransparency = targetT
+			for _, spec in puff.parts do
+				spec.part.Transparency = targetT
+			end
 		end
 	end
 end
 
 local function placeStaticSky(anchor: Vector3)
+	local anchorCf = CFrame.new(anchor)
 	for _, puff in cloudPuffs do
-		table.insert(bulkParts, puff.part)
-		table.insert(bulkCFrames, CFrame.new(anchor + puff.rel))
+		local worldCf = anchorCf * puff.relCf
+		puff.worldPos = worldCf.Position
+		for _, spec in puff.parts do
+			table.insert(bulkParts, spec.part)
+			table.insert(bulkCFrames, worldCf * spec.offset)
+		end
 	end
 end
 
@@ -1955,16 +1972,18 @@ local function updateKiteRigVisual(
 		rig.lastAnchorApplied = p0
 	end
 
-	-- Update Beam string using exact FlightSim.computeBeamCurve math.
-	-- Because BOTH attachments are parented to unrotated anchorPart (not bridlePart),
-	-- BulkMoveTo never shifts or rotates Attachment1 afterward!
+	-- Update Beam string using exact FlightSim.computeBeamCurve math anchored on the Sculta
+	-- `bridle` part. Setting bridleAttach.CFrame in the upcoming bridleCf's local space ensures
+	-- WorldCFrame lands at the exact Bezier tangent right after BulkMoveTo moves the kite parts.
+	local bridleCf = kiteCFrame * rig.bridleOffset
+	local bridlePos = bridleCf.Position
 	local curve = FlightSim.computeBeamCurve(
 		p0.X,
 		p0.Y,
 		p0.Z,
-		visualPos.X,
-		visualPos.Y,
-		visualPos.Z,
+		bridlePos.X,
+		bridlePos.Y,
+		bridlePos.Z,
 		tension,
 		carryFrac,
 		cfg
@@ -1972,8 +1991,9 @@ local function updateKiteRigVisual(
 
 	rig.anchorAttach.WorldCFrame =
 		makeOrthoCFrameFromAxis(p0, Vector3.new(curve.a0x, curve.a0y, curve.a0z))
-	rig.bridleAttach.WorldCFrame =
-		makeOrthoCFrameFromAxis(visualPos, Vector3.new(curve.a1x, curve.a1y, curve.a1z))
+	rig.bridleAttach.CFrame = bridleCf:ToObjectSpace(
+		makeOrthoCFrameFromAxis(bridlePos, Vector3.new(curve.a1x, curve.a1y, curve.a1z))
+	)
 
 	rig.beam.CurveSize0 = curve.curve0
 	rig.beam.CurveSize1 = curve.curve1
@@ -2013,31 +2033,32 @@ local function updateKiteRigVisual(
 
 	rig.beam.TextureSpeed = if reeling then -4.0 else 0
 
-	-- Caught pets dangle visibly RIGHT BELOW THE KITE along the visible string chord
+	-- Sculta CatchCharm beads dangle visibly RIGHT BELOW THE KITE along the string chord
 	-- (2.6..8.6 studs down toward anchor so every snagged pet stays in clear view on screen!)
 	if #rig.beads > 0 then
-		local toAnchor = p0 - visualPos
+		local toAnchor = p0 - bridlePos
 		local chordDir = if toAnchor.Magnitude > 0.01
 			then toAnchor.Unit
 			else Vector3.new(0, -0.7, 0.7).Unit
 		for i, bead in rig.beads do
-			local spark = bead:FindFirstChild("BeadSparkle")
 			if i <= carryCount then
+				setBeadVisible(bead, true)
 				local distDown = 2.6 + (i - 1) * 2.0
 				local swayX = math.sin(visualClock * 3.8 + i * 1.7) * 0.35
 				local bobY = math.cos(visualClock * 3.2 + i * 1.3) * 0.22
-				local beadPos = visualPos + chordDir * distDown + Vector3.new(swayX, bobY, 0)
-				bead.Transparency = 0.02
-				if spark and spark:IsA("ParticleEmitter") then
-					spark.Enabled = true
+				local beadPos = bridlePos + chordDir * distDown + Vector3.new(swayX, bobY, 0)
+				local beadCf = CFrame.new(beadPos)
+					* CFrame.Angles(
+						0,
+						visualClock * 1.8 + i * 1.1,
+						math.sin(visualClock * 3.8 + i * 1.7) * 0.16
+					)
+				for _, spec in bead.parts do
+					table.insert(bulkParts, spec.part)
+					table.insert(bulkCFrames, beadCf * spec.offset)
 				end
-				table.insert(bulkParts, bead)
-				table.insert(bulkCFrames, CFrame.new(beadPos))
 			else
-				bead.Transparency = 1
-				if spark and spark:IsA("ParticleEmitter") then
-					spark.Enabled = false
-				end
+				setBeadVisible(bead, false)
 			end
 		end
 	end
@@ -2046,9 +2067,9 @@ end
 local function updateBoostHoops(serverTime: number, anchorPos: Vector3)
 	for _, hv in hoopVisuals do
 		local baseCf = hoopBaseCFrame(hv.def, serverTime, anchorPos)
-		for i, seg in hv.segments do
-			table.insert(bulkParts, seg)
-			table.insert(bulkCFrames, baseCf * hv.segOffsets[i])
+		for i, part in hv.parts do
+			table.insert(bulkParts, part)
+			table.insert(bulkCFrames, baseCf * hv.offsets[i])
 		end
 	end
 end
@@ -2272,8 +2293,9 @@ local function syncCaughtSlots(shown: number, rig: KiteRig?)
 		end
 		setCaughtSlot(i, color, value, label)
 		local bead = if rig then rig.beads[i] else nil
-		if bead and bead.Color ~= color then
-			bead.Color = color
+		local gem = if bead then bead.glowGem else nil
+		if gem and gem.Color ~= color then
+			gem.Color = color
 		end
 	end
 	for i = #caughtSlots, shown + 1, -1 do
@@ -2317,6 +2339,9 @@ local KiteController = {}
 
 function KiteController.init()
 	FlightTuning.init()
+	if not game:IsLoaded() then
+		game.Loaded:Wait()
+	end
 
 	local existing = workspace:FindFirstChild("ClientSkyEntities")
 	if existing and existing:IsA("Folder") then
@@ -2371,7 +2396,7 @@ function KiteController.init()
 			end
 		end,
 		onCycleCarry = function()
-			-- Studio C: fake a real snag (cycles all 10 species); empties carry when full
+			-- Studio C: fake a real snag (cycles all 15 species); empties carry when full
 			if not RunService:IsStudio() or not localIsFlying then
 				return
 			end

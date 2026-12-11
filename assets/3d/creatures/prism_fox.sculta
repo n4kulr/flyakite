@@ -1,0 +1,162 @@
+# Prism Fox — World 5 Aurora Rare/Mythic hero creature (flyakite)
+# Z-up, 1.0 = 1 stud, +Y = head. Body centre ~ origin, ~3.8 wingspan, ~3.1 nose-to-tail.
+# Flagship floating celestial sky-fox: plump golden-cream chibi body with fluffy white chest ruff,
+# expressive pointed snout & tall magenta-tipped fox ears, tucked sky-paws, dramatic curving
+# multi-faceted crystal-prism tail with glowing aurora shards, and twin instanced aurora ribbon wings.
+
+def ball(r, k=4, n=8) = revolve([(r * sin(pi * i / k), -r * cos(pi * i / k)) for i in range(k + 1)], segs=n)
+
+# Ellipse section for loft along +Z then rot(-90, 0, 0): loft Z -> +Y, section y -> -Z (h = +Z height).
+def ell(rx, rz, h, n=10) = [(rx * cos(2.0 * pi * i / n), -(h + rz * sin(2.0 * pi * i / n))) for i in range(n)]
+
+# 1. Plump golden-cream chibi fox torso + rounded head + pointed snout (tail base -> rump -> chest -> head -> snout).
+_torso = loft([
+    (-0.92, ell(0.14, 0.14, -0.02)),
+    (-0.74, ell(0.38, 0.34,  0.00)),
+    (-0.42, ell(0.49, 0.43,  0.02)),
+    ( 0.02, ell(0.46, 0.42,  0.06)),
+    ( 0.40, ell(0.44, 0.42,  0.14)),
+    ( 0.62, ell(0.36, 0.35,  0.26)),
+    ( 0.86, ell(0.50, 0.45,  0.42)),
+    ( 1.12, ell(0.44, 0.39,  0.43)),
+    ( 1.32, ell(0.24, 0.21,  0.37)),
+    ( 1.54, ell(0.11, 0.10,  0.34)),
+    ( 1.64, ell(0.05, 0.05,  0.34))
+  ], segs=10)
+  | rot(-90, 0, 0)
+
+# Cheek fluff tufts on either side of the fox face.
+_cheek_r = cone(0.20, 0.03, 0.34, segs=5) | rot(0, 74, -18) | move(0.38, 0.90, 0.30)
+_cheek_l = cone(0.20, 0.03, 0.34, segs=5) | rot(0, -74, 18) | move(-0.38, 0.90, 0.30)
+
+body = _torso
+  | add(_cheek_r)
+  | add(_cheek_l)
+  | smooth(angle=60)
+  | unwrap()
+  | mat("fox_gold", color=(1.0, 0.86, 0.40), roughness=0.52)
+
+# 2. Fluffy white chest mane & belly ruff hugging the throat cleanly.
+chest = ball(0.38, 4, 8) | scale(1.12, 0.72, 1.02) | move(0.0, 0.56, 0.06)
+  | add(ball(0.24, 3, 6) | scale(1.15, 0.75, 0.90) | move(0.20, 0.50, 0.00))
+  | add(ball(0.24, 3, 6) | scale(1.15, 0.75, 0.90) | move(-0.20, 0.50, 0.00))
+  | smooth(angle=65)
+  | unwrap()
+  | mat("fox_cream", color=(0.99, 0.98, 1.0), roughness=0.58)
+
+# 3. Four cute tucked sky-paws underneath the golden body.
+_paw = ball(0.15, 3, 6) | scale(0.95, 1.30, 0.72)
+paws = (_paw | move(0.28, 0.30, -0.34))
+  | add(_paw | move(-0.28, 0.30, -0.34))
+  | add(_paw | move(0.28, -0.44, -0.34))
+  | add(_paw | move(-0.28, -0.44, -0.34))
+  | smooth(angle=65)
+  | unwrap()
+  | mat("fox_paws", color=(0.98, 0.96, 1.0), roughness=0.55)
+
+# 4. Tall tufted fox ears rising from the crown + vibrant aurora-magenta inner ear facets.
+_ear_r = cone(0.23, 0.03, 0.74, segs=5, z0=0) | scale(0.85, 0.60, 1.0) | rot(-10, 22, -10) | move(0.27, 0.82, 0.74)
+_ear_l = cone(0.23, 0.03, 0.74, segs=5, z0=0) | scale(0.85, 0.60, 1.0) | rot(-10, -22, 10) | move(-0.27, 0.82, 0.74)
+
+ears = _ear_r
+  | add(_ear_l)
+  | flat()
+  | unwrap()
+  | mat("fox_ears", color=(1.0, 0.82, 0.36), roughness=0.50)
+
+_ear_in_r = cone(0.14, 0.02, 0.52, segs=4, z0=0) | scale(0.85, 0.55, 1.0) | rot(-10, 22, -10) | move(0.26, 0.89, 0.78)
+_ear_in_l = cone(0.14, 0.02, 0.52, segs=4, z0=0) | scale(0.85, 0.55, 1.0) | rot(-10, -22, 10) | move(-0.26, 0.89, 0.78)
+
+ear_inner = _ear_in_r
+  | add(_ear_in_l)
+  | flat()
+  | unwrap()
+  | mat("ear_magenta", color=(1.0, 0.36, 0.84), roughness=0.35)
+
+# 5. Expressive glossy dark fox eyes, cute dark nose button, and symmetric surface-hugging catchlights.
+eye_dark = (ball(0.135, 4, 8) | scale(0.95, 0.55, 1.12) | rot(-6, 0, -28) | move(0.26, 1.18, 0.50))
+  | add(ball(0.135, 4, 8) | scale(0.95, 0.55, 1.12) | rot(-6, 0, 28) | move(-0.26, 1.18, 0.50))
+  | add(ball(0.085, 3, 6) | scale(1.15, 0.90, 0.80) | move(0.0, 1.62, 0.36))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eye_dark", color=(0.05, 0.03, 0.09), metallic=0.2, roughness=0.08)
+
+glow_eyes = (ball(0.040, 2, 6) | move(0.296, 1.228, 0.546))
+  | add(ball(0.040, 2, 6) | move(-0.296, 1.228, 0.546))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eye_catchlight", color=(1.0, 1.0, 1.0), emissive=(1.0, 1.0, 1.0), emissive_strength=2.0)
+
+# 6. Dramatic large multi-faceted crystal-prism fox tail sweeping proudly upward behind the rump!
+def hex_sec(rx, rz, cy, cz) = [(rx * cos(2.0 * pi * i / 6), cy, cz + rz * sin(2.0 * pi * i / 6)) for i in range(6)]
+# Build faceted sweeping prism tail along a 7-station curving loft (X-Y sections in Z, then rot(-90,0,0)).
+def tail_ring(r, h) = [(r * cos(2.0 * pi * i / 6), -(h + r * 0.92 * sin(2.0 * pi * i / 6))) for i in range(6)]
+
+tail = loft([
+    (-0.75, tail_ring(0.16,  0.04)),
+    (-1.02, tail_ring(0.36,  0.20)),
+    (-1.32, tail_ring(0.52,  0.48)),
+    (-1.60, tail_ring(0.54,  0.80)),
+    (-1.84, tail_ring(0.42,  1.08)),
+    (-2.02, tail_ring(0.24,  1.28)),
+    (-2.14, tail_ring(0.05,  1.40))
+  ], segs=6)
+  | rot(-90, 0, 0)
+  | flat()
+  | unwrap()
+  | mat("prism_tail_violet", color=(0.76, 0.42, 1.0), roughness=0.22)
+
+# Glowing aurora-cyan & magenta crystal prism shards radiating cleanly out of the faceted tail plume.
+def shard(r, hs, ht) = revolve([(0, -0.10), (r, -0.10), (r, hs), (0.02, hs + ht), (0, hs + ht)], segs=5)
+
+glow_tail = (shard(0.14, 0.34, 0.34) | rot(-36, 0, 0) | move(0.0, -1.58, 0.98))
+  | add(shard(0.12, 0.28, 0.28) | rot(-28, 28, 0) | move(0.28, -1.42, 0.72))
+  | add(shard(0.12, 0.28, 0.28) | rot(-28, -28, 0) | move(-0.28, -1.42, 0.72))
+  | add(shard(0.11, 0.26, 0.28) | rot(-52, 0, 0) | move(0.0, -1.84, 1.24))
+  | add(shard(0.08, 0.14, 0.18) | rot(-12, 0, 0) | move(0.0, 0.98, 0.76))
+  | flat()
+  | unwrap()
+  | mat("glow_prism", color=(0.36, 0.96, 1.0), emissive=(0.28, 0.94, 1.0), emissive_strength=2.2)
+
+# 7. Twin graceful aurora ribbon-wings via inst() at the shoulders so code flaps them smoothly!
+def wing_r_pts(k) = [
+    (-0.10, k *  0.26),
+    ( 0.42, k *  0.42),
+    ( 1.05, k *  0.54),
+    ( 1.62, k *  0.42),
+    ( 1.48, k *  0.14),
+    ( 1.18, k * -0.02),
+    ( 1.32, k * -0.24),
+    ( 0.96, k * -0.44),
+    ( 0.62, k * -0.34),
+    ( 0.38, k * -0.52),
+    ( 0.10, k * -0.38),
+    (-0.10, k * -0.24)
+  ]
+def wing_l_pts(k) = [
+    ( 0.10, k *  0.26),
+    ( 0.10, k * -0.24),
+    (-0.10, k * -0.38),
+    (-0.38, k * -0.52),
+    (-0.62, k * -0.34),
+    (-0.96, k * -0.44),
+    (-1.32, k * -0.24),
+    (-1.18, k * -0.02),
+    (-1.48, k *  0.14),
+    (-1.62, k *  0.42),
+    (-1.05, k *  0.54),
+    (-0.42, k *  0.42)
+  ]
+
+_wing_R = loft([(-0.032, wing_r_pts(0.92)), (0.0, wing_r_pts(1.0)), (0.032, wing_r_pts(0.92))], segs=12)
+  | smooth(angle=45)
+  | unwrap()
+  | mat("aurora_wing", color=(0.34, 0.94, 1.0), roughness=0.22)
+
+_wing_L = loft([(-0.032, wing_l_pts(0.92)), (0.0, wing_l_pts(1.0)), (0.032, wing_l_pts(0.92))], segs=12)
+  | smooth(angle=45)
+  | unwrap()
+  | mat("aurora_wing", color=(0.34, 0.94, 1.0), roughness=0.22)
+
+inst(_wing_R, at=(0.38, 0.14, 0.24), rot=(0, -16, 0), name="wing_R")
+inst(_wing_L, at=(-0.38, 0.14, 0.24), rot=(0, 16, 0), name="wing_L")

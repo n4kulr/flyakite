@@ -1,0 +1,97 @@
+# CrownMonolith — ancient floating mythic obelisk with hovering celestial crown ring (flyakite, Aurora & Beyond)
+# Z-up, 1.0 = 1 stud. Pivot = base-centre where the monolith sits on its jagged floating stone shard (z = 0).
+# Tapered faceted obsidian-and-amethyst monolith, inlaid with glowing magenta/cyan rune band (`glow_runes`)
+# and glowing spire crystal (`glow_tip`), topped by a separate hovering golden celestial crown ring via
+# `inst(..., at=(0, 0, HALO_Z), name="halo")` so code can bob/spin `halo` independently.
+
+HALO_Z = 82.0
+N = 8
+def wob(i, ph) = 1.0 + 0.16 * sin(3 * 2 * pi * i / N + ph) + 0.08 * cos(5 * 2 * pi * i / N + 2 * ph)
+def rg(r, ph) = [(r * wob(i, ph) * cos(2 * pi * i / N), r * wob(i, ph) * sin(2 * pi * i / N)) for i in range(N)]
+
+# 1. Jagged floating obsidian-amethyst stone shard anchoring the monolith (z = -24..1.5).
+shard = loft([
+    (-24.0, rg(1.2, 0.4)),
+    (-15.5, rg(6.2, 1.3)),
+    (-14.0, rg(9.2, 1.3)),
+    (-6.5, rg(11.4, 2.2)),
+    (-5.0, rg(13.8, 2.2)),
+    (1.5, rg(12.2, 0.7))
+  ], segs=8)
+  | add(cone(3.6, 0.4, 13.0, segs=5) | rot(180, 16, 20) | move(8.5, 4.5, -5.5))
+  | add(cone(3.4, 0.4, 12.0, segs=5) | rot(180, -15, -160) | move(-8.5, -4.5, -6.0))
+  | add(cone(3.0, 0.4, 11.0, segs=5) | rot(180, 14, -95) | move(-3.5, 8.2, -7.0))
+  | add(cone(2.8, 0.4, 10.5, segs=5) | rot(180, -14, 85) | move(3.8, -8.0, -7.2))
+  | flat()
+  | unwrap()
+  | mat("floating_shard", color=(0.20, 0.15, 0.34), roughness=0.90)
+
+# 2. Tapered faceted obsidian lower monolith shaft (z = 0..34.5) with 4 stepped corner buttress fins.
+_fin = box(3.2, 3.2, 16.0, z0=0.0) | rot(0, -10, 0) | move(7.6, 0, 0)
+obelisk_lower = revolve([
+    (0, -1.0), (9.4, -1.0), (9.4, 3.5), (8.2, 5.0), (6.9, 34.5), (0, 34.5)
+  ], segs=8)
+  | add(_fin)
+  | add(_fin | rot(0, 0, 90))
+  | add(_fin | rot(0, 0, 180))
+  | add(_fin | rot(0, 0, 270))
+  | flat()
+  | unwrap()
+  | mat("obsidian_shaft", color=(0.16, 0.14, 0.24), roughness=0.55)
+
+# 3. Tapered faceted deep-amethyst upper monolith shaft & stepped spire shoulder (z = 38.0..65.5).
+obelisk_upper = revolve([
+    (0, 37.8), (6.8, 37.8), (5.0, 58.0), (5.8, 59.5), (4.2, 65.5), (0, 65.5)
+  ], segs=8)
+  | flat()
+  | unwrap()
+  | mat("amethyst_upper", color=(0.44, 0.28, 0.74), roughness=0.45)
+
+# 4. Gilded gold ritual collars framing the base, rune band, and spire neck.
+trim = pipe(10.0, 8.2, 2.2, segs=8, z0=2.6)
+  | add(pipe(7.9, 6.2, 1.4, segs=8, z0=33.2))
+  | add(pipe(7.7, 6.0, 1.4, segs=8, z0=38.0))
+  | add(pipe(6.2, 4.4, 1.5, segs=8, z0=57.8))
+  | flat()
+  | unwrap()
+  | mat("monolith_gold", color=(1.0, 0.80, 0.28), metallic=0.80, roughness=0.28)
+
+# 5. Glowing magenta rune band inlaid between lower & upper shafts (z = 34.4..38.2) + cardinal rune diamonds.
+_rune_gem = revolve([(0, -3.0), (2.2, 0.0), (0, 3.0)], segs=4) | move(7.5, 0, 36.3)
+glow_runes = cyl(7.2, 3.8, segs=8, z0=34.4)
+  | add(_rune_gem)
+  | add(_rune_gem | rot(0, 0, 90))
+  | add(_rune_gem | rot(0, 0, 180))
+  | add(_rune_gem | rot(0, 0, 270))
+  | flat()
+  | unwrap()
+  | mat("glow_runes", color=(1.0, 0.38, 0.88), emissive=(1.0, 0.34, 0.84), emissive_strength=2.5)
+
+# 6. Glowing cyan crystal spire tip seated atop the monolith (z = 64.5..75.0) + flush inlaid cyan rune bars.
+_chevron = box(1.8, 1.6, 11.5) | rot(0, -2.5, 0) | move(6.7, 0, 22.0)
+glow_tip = revolve([(0, 64.2), (4.4, 67.0), (3.2, 70.0), (0, 75.0)], segs=8)
+  | add(_chevron)
+  | add(_chevron | rot(0, 0, 90))
+  | add(_chevron | rot(0, 0, 180))
+  | add(_chevron | rot(0, 0, 270))
+  | flat()
+  | unwrap()
+  | mat("glow_tip", color=(0.38, 0.96, 1.0), emissive=(0.32, 0.94, 1.0), emissive_strength=2.5)
+
+# 7. Hovering celestial crown ring via inst() centred at (0, 0, HALO_Z) so code bobs/spins it independently!
+#    Clearance above spire tip (z = 75.0): bottom of halo sits at z = 80.6 (5.6 studs clean air gap).
+_tine_tall = revolve([(0, 0.0), (1.7, 0.0), (0, 6.2)], segs=4) | move(10.3, 0, 1.0)
+_tine_short = revolve([(0, 0.0), (1.3, 0.0), (0, 3.6)], segs=4) | move(10.3, 0, 1.0)
+_halo = pipe(11.4, 9.2, 2.6, segs=16, z0=-1.3)
+  | add(_tine_tall)
+  | add(_tine_tall | rot(0, 0, 90))
+  | add(_tine_tall | rot(0, 0, 180))
+  | add(_tine_tall | rot(0, 0, 270))
+  | add(_tine_short | rot(0, 0, 45))
+  | add(_tine_short | rot(0, 0, 135))
+  | add(_tine_short | rot(0, 0, 225))
+  | add(_tine_short | rot(0, 0, 315))
+  | flat()
+  | unwrap()
+  | mat("crown_halo_gold", color=(1.0, 0.86, 0.34), metallic=0.80, roughness=0.22, emissive=(0.75, 0.56, 0.14), emissive_strength=0.9)
+inst(_halo, at=(0, 0, HALO_Z), name="halo")

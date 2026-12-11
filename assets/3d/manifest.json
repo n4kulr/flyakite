@@ -647,6 +647,78 @@
       "batch": 12,
       "tris": 982,
       "reuploadNeeded": true
+    },
+    {
+      "name": "TeslaRelayGate",
+      "category": "Props",
+      "source": "props/tesla_relay_gate.sculta",
+      "assetId": null,
+      "batch": 13,
+      "tris": 1764,
+      "reuploadNeeded": true
+    },
+    {
+      "name": "CelestialAstrolabe",
+      "category": "Props",
+      "source": "props/celestial_astrolabe.sculta",
+      "assetId": null,
+      "batch": 13,
+      "tris": 1598,
+      "reuploadNeeded": true
+    },
+    {
+      "name": "RotatingStarGate",
+      "category": "Props",
+      "source": "props/rotating_star_gate.sculta",
+      "assetId": null,
+      "batch": 13,
+      "tris": 1864,
+      "reuploadNeeded": true
+    },
+    {
+      "name": "PrismCrystalArch",
+      "category": "Props",
+      "source": "props/prism_crystal_arch.sculta",
+      "assetId": null,
+      "batch": 13,
+      "tris": 1436,
+      "reuploadNeeded": true
+    },
+    {
+      "name": "CrownMonolith",
+      "category": "Props",
+      "source": "props/crown_monolith.sculta",
+      "assetId": null,
+      "batch": 13,
+      "tris": 1372,
+      "reuploadNeeded": true
+    },
+    {
+      "name": "GlowJelly",
+      "category": "Creatures",
+      "source": "creatures/glow_jelly.sculta",
+      "assetId": null,
+      "batch": 13,
+      "tris": 1100,
+      "reuploadNeeded": true
+    },
+    {
+      "name": "AuroraMoth",
+      "category": "Creatures",
+      "source": "creatures/aurora_moth.sculta",
+      "assetId": null,
+      "batch": 13,
+      "tris": 1204,
+      "reuploadNeeded": true
+    },
+    {
+      "name": "PrismFox",
+      "category": "Creatures",
+      "source": "creatures/prism_fox.sculta",
+      "assetId": null,
+      "batch": 13,
+      "tris": 1128,
+      "reuploadNeeded": true
     }
   ],
   "importNotes": "Open Cloud uploads arrive with the pivot yawed 180deg vs glTF and drop colours/materials/alpha: fix-up rotates WorldPivot by 180deg about Y, restores sRGB colours from GLB baseColorFactor, sets Transparency = 1 - alpha on BLEND materials (water, waterfall, water_pool, mist, cloud), sets Neon + PreserveMaterial on glow_* parts, anchors all, removes PackageLinks, and uses PreciseConvexDecomposition on walkable ground meshes."

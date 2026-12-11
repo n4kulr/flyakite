@@ -1,0 +1,115 @@
+# RotatingStarGate — colossal Aurora celestial gateway with giant spinning star-ring (flyakite, Aurora & Beyond)
+# Z-up, 1.0 = 1 stud. Pivot = base-centre between twin pylons at z = 0 (corridor along Y).
+# Twin gilded amethyst-and-gold celestial pylons at x = +-162 on floating crystal-crusted rocks.
+# Giant luminous celestial `ring` via inst(..., at=(0, 0, RING_Z), name="ring") centred cleanly
+# in the archway (XZ plane facing corridor Y), with 8 star-spokes / rune tabs so code spins it smoothly.
+
+HX = 162.0
+RING_Z = 92.0
+N = 6
+def wob(i, ph) = 1.0 + 0.13 * sin(3 * 2 * pi * i / N + ph) + 0.07 * cos(5 * 2 * pi * i / N + 2 * ph)
+def rg(r, ph) = [(r * wob(i, ph) * cos(2 * pi * i / N), 0.88 * r * wob(i, ph) * sin(2 * pi * i / N)) for i in range(N)]
+def hex_crys(r, hs, ht) = revolve([(0, -0.5), (r, -0.5), (r, hs), (0.04, hs + ht), (0, hs + ht)], segs=4)
+
+# 1. Twin floating crystal-crusted deep-violet rocks under x = +-162 (z = -38..1.5).
+_rock_one = loft([
+    (-38.0, rg(2.0, 0.3)),
+    (-25.0, rg(9.2, 1.4)),
+    (-12.0, rg(15.2, 2.3)),
+    (1.5, rg(16.6, 0.8))
+  ], segs=6)
+  | add(hex_crys(3.8, 9.0, 7.0) | rot(180, 12, 20) | move(11.0, 7.0, -8.0))
+  | add(hex_crys(3.5, 8.5, 6.5) | rot(180, -14, -30) | move(-10.5, -7.0, -8.5))
+
+rock = (_rock_one | rot(0, 0, 15) | move(-HX, 0, 0))
+  | add(_rock_one | rot(0, 0, -15) | move(HX, 0, 0))
+  | flat()
+  | unwrap()
+  | mat("celestial_rock", color=(0.28, 0.18, 0.50), roughness=0.86)
+
+# 2. Twin gilded amethyst celestial pylons at x = +-162 (z = 0..118), with tiered plinths & inner arms.
+def make_pylon(side) = (
+  revolve([
+    (0, -1.0), (12.0, -1.0), (12.0, 5.5), (9.4, 8.0), (8.2, 52.0),
+    (9.4, 54.5), (7.6, 98.0), (9.0, 102.0), (6.0, 118.0), (0, 118.0)
+  ], segs=6)
+  | add(box(18.0, 6.0, 12.0) | rot(0, side * 18, 0) | move(-side * 12.0, 0, 92.0))
+  | move(side * HX, 0, 0)
+)
+
+pylons = make_pylon(-1)
+  | add(make_pylon(1))
+  | flat()
+  | unwrap()
+  | mat("amethyst_pylon", color=(0.56, 0.38, 0.86), roughness=0.48)
+
+# 3. Ornate gold trim collars, plinth bands, and spire wings framing both pylons.
+def make_gold_trim(side) = (
+  cyl(12.8, 2.8, segs=6, z0=4.2)
+  | add(cyl(10.4, 3.0, segs=6, z0=52.0))
+  | add(cyl(10.0, 3.2, segs=6, z0=99.5))
+  | add(box(6.5, 2.8, 36.0) | rot(0, side * -12, 0) | move(side * 10.5, 0, 72.0))
+  | add(box(21.0, 3.6, 3.6) | rot(0, side * 18, 0) | move(-side * 14.0, 0, 92.0))
+  | move(side * HX, 0, 0)
+)
+
+gold_trim = make_gold_trim(-1)
+  | add(make_gold_trim(1))
+  | flat()
+  | unwrap()
+  | mat("celestial_gold", color=(1.0, 0.82, 0.30), metallic=0.78, roughness=0.28)
+
+# 4. Glowing aurora-cyan capstone gems & inner projector beacons solidly seated on both pylons.
+_cap_gem = revolve([(0, 116.0), (7.2, 126.0), (0, 140.0)], segs=4)
+_arm_gem = revolve([(0, -4.5), (3.8, 0.0), (0, 4.5)], segs=4)
+
+glow_gems = (_cap_gem | move(-HX, 0, 0))
+  | add(_cap_gem | move(HX, 0, 0))
+  | add(_arm_gem | move(-HX + 24.0, 0, 92.0))
+  | add(_arm_gem | move(HX - 24.0, 0, 92.0))
+  | flat()
+  | unwrap()
+  | mat("glow_gems", color=(0.42, 0.96, 1.0), emissive=(0.35, 0.95, 1.0), emissive_strength=2.5)
+
+# 5. Glowing magenta crystal clusters erupting from the floating rock bases.
+def rock_crystals(side) = (
+  hex_crys(3.2, 10.0, 7.5) | rot(10, side * 24, 15) | move(side * 13.0, 6.5, 0.0)
+  | add(hex_crys(2.8, 8.5, 6.5) | rot(-14, side * 20, -25) | move(side * 12.0, -7.5, -0.5))
+  | move(side * HX, 0, 0)
+)
+
+glow_crystals = rock_crystals(-1)
+  | add(rock_crystals(1))
+  | flat()
+  | unwrap()
+  | mat("glow_crystals", color=(1.0, 0.44, 0.88), emissive=(1.0, 0.38, 0.84), emissive_strength=2.2)
+
+# 6. Giant luminous celestial ring via inst() centred cleanly in the archway at (0, 0, RING_Z).
+#    Lies in XZ plane (axis = Y, corridor flow), bold outer hoop r = 68..76 (16-sided) +
+#    inscribed octagonal inner celestial hoop r = 58..61.5 (8-sided).
+#    8 star-spokes / rune tabs at 45 deg intervals (4 long cardinal star-points to r = 97,
+#    4 diagonal rune-tablet fins to r = 86) uniting both hoops into one rigid spinning star-wheel!
+_cardinal_spoke = (
+  box(5.0, 4.6, 30.0) | move(0, 0, 73.0)
+  | add(cone(5.2, 0.1, 11.5, segs=4, z0=85.5))
+  | add(cone(4.0, 0.1, 9.0, segs=4) | rot(180, 0, 0) | move(0, 0, 56.5))
+)
+_diag_tab = (
+  box(7.5, 4.2, 24.0) | move(0, 0, 72.0)
+  | add(box(11.5, 5.2, 6.0) | move(0, 0, 82.5))
+)
+
+_ring = (pipe(76.0, 68.0, 5.6, segs=12, z0=-2.8) | rot(90, 0, 0))
+  | add(pipe(62.0, 58.6, 3.6, segs=6, z0=-1.8) | rot(90, 0, 0))
+  | add(_cardinal_spoke)
+  | add(_cardinal_spoke | rot(0, 90, 0))
+  | add(_cardinal_spoke | rot(0, 180, 0))
+  | add(_cardinal_spoke | rot(0, 270, 0))
+  | add(_diag_tab | rot(0, 45, 0))
+  | add(_diag_tab | rot(0, 135, 0))
+  | add(_diag_tab | rot(0, 225, 0))
+  | add(_diag_tab | rot(0, 315, 0))
+  | flat()
+  | unwrap()
+  | mat("star_ring_gold", color=(1.0, 0.86, 0.38), metallic=0.72, roughness=0.24, emissive=(0.65, 0.50, 0.16), emissive_strength=0.8)
+inst(_ring, at=(0, 0, RING_Z), name="ring")

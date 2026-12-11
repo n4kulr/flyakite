@@ -2,11 +2,12 @@
 -- Sky Harbor Lobby visuals (client-only, zero server trust):
 --   * Cel-shaded pen pets free-roaming the grassy yards of all 8 player pens (wander to random
 --     waypoints, hop & flap while moving, pause to look around, gently separate from each other)
---     using imported Sculta creatures from ReplicatedStorage/Assets/Creatures or procedural cel
---     pets, each with a crisp nearby name + income tag and floating green "+$X" income pops.
---   * Lobby atmosphere: rotating golden LighthouseBeacon sweep, spinning TreadmillFan wind fans,
---     a bobbing KiteSkiff, pulsing/spinning PortalVortex parts tinted unlocked vs locked from the
---     authoritative unlockedWorldsMask (no hovering world-name billboards).
+--     using imported Sculta creatures from ReplicatedStorage/Assets/Creatures, each with a crisp
+--     nearby name + income tag and floating green "+$X" income pops.
+--   * Lobby & island atmosphere: rotating golden LighthouseBeacon sweep, spinning WindTreadmill
+--     fans, BreezeIsland windmill rotors (`rotor_L`/`rotor_R`), swaying Windsock (`sock`/
+--     `sock_rig`/`sock_stripes`), bobbing KiteSkiff, and pulsing/spinning PortalVortex parts
+--     tinted unlocked vs locked from the authoritative unlockedWorldsMask.
 --   * Authoritative PlayerStateSync cache (getPlayerState) for KiteController / InputController.
 --   * WorldNotification -> InputController.showBanner juicy banners + SoundEffects.
 
@@ -106,8 +107,17 @@ type PortalEntry = {
 type SpinEntry = {
 	inst: PVInstance,
 	baseCf: CFrame,
+	pivotOffsetInv: CFrame,
 	speed: number,
 	axis: string,
+	phase: number,
+}
+
+type SwayEntry = {
+	inst: PVInstance,
+	baseCf: CFrame,
+	pivotOffsetInv: CFrame,
+	speed: number,
 	phase: number,
 }
 
@@ -125,7 +135,6 @@ local PET_SPEED_MAX = 5.8
 local PET_PAUSE_MIN = 1.2
 local PET_PAUSE_MAX = 3.2
 local PEN_PET_IMPORT_SCALE = 0.62
-local PEN_PET_PROCEDURAL_SCALE = 0.42
 
 local LABEL_FONT = Enum.Font.Cartoon
 local BODY_FONT = Enum.Font.BuilderSansBold
@@ -166,6 +175,10 @@ local portals: { PortalEntry } = {}
 local portalByPart: { [BasePart]: PortalEntry } = {}
 local fans: { SpinEntry } = {}
 local fanByInst: { [PVInstance]: SpinEntry } = {}
+local windsocks: { SwayEntry } = {}
+local windsockByInst: { [PVInstance]: SwayEntry } = {}
+local windsockGroupPhases: { [Instance]: number } = {}
+local nextWindsockGroup = 0
 local skiff: PVInstance? = nil
 local skiffBase: CFrame = CFrame.identity
 local skiffBob = 0.35
@@ -277,11 +290,15 @@ end
 -- Creature builder (shared with KiteController's Sky Pets)
 --------------------------------------------------------------------------------------------------
 
-local function findCreatureTemplate(name: string): PVInstance?
+local function requireCreatureTemplate(name: string): PVInstance
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
-	local creatures = if assets then assets:FindFirstChild("Creatures") else nil
+		or ReplicatedStorage:WaitForChild("Assets", 10)
+	if not assets then
+		error("[LobbyController] Missing ReplicatedStorage/Assets folder")
+	end
+	local creatures = assets:FindFirstChild("Creatures") or assets:WaitForChild("Creatures", 10)
 	if not creatures then
-		return nil
+		error("[LobbyController] Missing ReplicatedStorage/Assets/Creatures folder")
 	end
 	local exact = creatures:FindFirstChild(name)
 	if exact and (exact:IsA("Model") or exact:IsA("BasePart")) then
@@ -293,7 +310,24 @@ local function findCreatureTemplate(name: string): PVInstance?
 			return child :: PVInstance
 		end
 	end
-	return nil
+	error(
+		`[LobbyController] Missing required Sculta creature asset: ReplicatedStorage/Assets/Creatures/{name}`
+	)
+end
+
+-- Keep eyes and glowing accents crisp when applying Gold/Diamond/Rainbow/Aurora mutation tints.
+local function shouldPreservePartColor(part: BasePart): boolean
+	local lowerName = string.lower(part.Name)
+	if lowerName == "eye_dark" or string.sub(lowerName, 1, 5) == "glow_" then
+		return true
+	end
+	if part:GetAttribute("PreserveMaterial") == true then
+		return true
+	end
+	if part.Material == Enum.Material.Neon then
+		return true
+	end
+	return false
 end
 
 local function wingSideFromName(name: string): number
@@ -364,7 +398,7 @@ local function buildImportedCreature(
 			desc.CanTouch = false
 			desc.CanQuery = false
 			desc.CastShadow = false
-			if mutationTint then
+			if mutationTint and not shouldPreservePartColor(desc) then
 				desc.Color = desc.Color:Lerp(mutationTint, 0.55)
 			end
 		end
@@ -416,29 +450,17 @@ end
 
 local LobbyController = {}
 
--- Builds a cel-shaded creature for `species`: the imported Sculta model when present
--- (scaled by importScale), else CelShading's procedural cel pet (scaled by proceduralScale).
--- Returns the Model, its BulkMoveTo part specs, and whether the Sculta import was used.
+-- Builds a cel-shaded Sculta creature for `species` from ReplicatedStorage/Assets/Creatures.
+-- Fails loudly if the Sculta asset is missing or invalid.
 function LobbyController.buildCreature(
 	parent: Instance,
 	namePrefix: string,
 	species: PetCatalog.PetSpecies,
 	mutationTint: Color3?,
-	importScale: number,
-	proceduralScale: number
-): (Model, { CelShading.CelPetPart }, boolean)
-	local template = findCreatureTemplate(species.model)
-	if template then
-		local ok, model, parts =
-			pcall(buildImportedCreature, parent, namePrefix, template, mutationTint, importScale)
-		if ok then
-			return model, parts, true
-		end
-		warn(`[LobbyController] Imported creature "{template.Name}" failed, using cel pet: {model}`)
-	end
-	local model, parts =
-		CelShading.buildProceduralCelPet(parent, namePrefix, species, mutationTint, proceduralScale)
-	return model, parts, false
+	importScale: number
+): (Model, { CelShading.CelPetPart })
+	local template = requireCreatureTemplate(species.model)
+	return buildImportedCreature(parent, namePrefix, template, mutationTint, importScale)
 end
 
 -- Pose every part of a creature at `cf` (rigid parts follow, wing parts flap by `flap` radians)
@@ -576,16 +598,23 @@ local function registerPortalPart(part: BasePart, worldIndex: number, isSwirl: b
 	end)
 end
 
--- Training wind fans on the South Treadmills spin about their hub (SpinSpeed rad/s attribute)
-local function registerFan(inst: PVInstance)
+-- Spinning fans & rotors (South WindTreadmill fans, BreezeIsland `rotor_L`/`rotor_R`).
+local function registerFan(inst: PVInstance, defaultSpeed: number?, defaultAxis: string?)
 	if fanByInst[inst] then
 		return
 	end
+	local axisAttr = inst:GetAttribute("SpinAxis")
+	local axis = if typeof(axisAttr) == "string"
+		then string.upper(axisAttr)
+		else (defaultAxis or axisFor(inst))
 	local entry: SpinEntry = {
 		inst = inst,
 		baseCf = inst:GetPivot(),
-		speed = attrNumber(inst, "SpinSpeed") or 6,
-		axis = axisFor(inst),
+		pivotOffsetInv = if inst:IsA("BasePart")
+			then inst.PivotOffset:Inverse()
+			else CFrame.identity,
+		speed = attrNumber(inst, "SpinSpeed") or defaultSpeed or 6,
+		axis = axis,
 		phase = #fans * 0.9,
 	}
 	fanByInst[inst] = entry
@@ -597,6 +626,53 @@ local function registerFan(inst: PVInstance)
 			table.remove(fans, idx)
 		end
 	end)
+end
+
+-- Gentle wind-vane sway for Windsock (`sock`, `sock_rig`, `sock_stripes`), grouped by parent
+-- Windsock model so all 3 parts swing in lockstep around their shared mast swivel pivot.
+local function registerWindsockPart(inst: PVInstance)
+	if windsockByInst[inst] then
+		return
+	end
+	local groupKey: Instance = inst.Parent or inst
+	local phase = windsockGroupPhases[groupKey]
+	if phase == nil then
+		nextWindsockGroup += 1
+		phase = nextWindsockGroup * 1.43
+		windsockGroupPhases[groupKey] = phase
+		groupKey.Destroying:Once(function()
+			windsockGroupPhases[groupKey] = nil
+		end)
+	end
+	local entry: SwayEntry = {
+		inst = inst,
+		baseCf = inst:GetPivot(),
+		pivotOffsetInv = if inst:IsA("BasePart")
+			then inst.PivotOffset:Inverse()
+			else CFrame.identity,
+		speed = attrNumber(inst, "SwaySpeed") or 1.4,
+		phase = phase,
+	}
+	windsockByInst[inst] = entry
+	table.insert(windsocks, entry)
+	inst.Destroying:Once(function()
+		windsockByInst[inst] = nil
+		local idx = table.find(windsocks, entry)
+		if idx then
+			table.remove(windsocks, idx)
+		end
+	end)
+end
+
+local function isInsideModelNamed(inst: Instance, stopAt: Instance, substrLower: string): boolean
+	local node: Instance? = inst.Parent
+	while node and node ~= stopAt do
+		if string.find(string.lower(node.Name), substrLower, 1, true) then
+			return true
+		end
+		node = node.Parent
+	end
+	return false
 end
 
 local function registerYard(floor: BasePart, penIndex: number)
@@ -699,19 +775,45 @@ local function scanLobbyWorld()
 
 	table.clear(yards)
 	for _, desc in lobbyWorld:GetDescendants() do
+		local lowerName = string.lower(desc.Name)
 		if desc.Name == "PenYardFloor" and desc:IsA("BasePart") then
 			local penIndex = attrNumber(desc, "PenIndex")
 			if penIndex then
 				registerYard(desc, penIndex)
 			end
-		elseif desc.Name == "TreadmillFan" and desc:IsA("PVInstance") then
-			registerFan(desc)
+		elseif
+			(desc.Name == "TreadmillFan" or lowerName == "turbine_blades")
+			and desc:IsA("PVInstance")
+		then
+			registerFan(desc, 6, "Z")
+		elseif
+			(lowerName == "rotor_l" or lowerName == "rotor_r" or desc:HasTag("WindmillRotor"))
+			and desc:IsA("PVInstance")
+		then
+			registerFan(desc, if lowerName == "rotor_r" then -1.5 else 1.5, "Z")
+		elseif
+			(
+				lowerName == "sock"
+				or lowerName == "sock_rig"
+				or lowerName == "sock_stripes"
+				or desc:HasTag("WindsockSway")
+				or desc:GetAttribute("WindsockSway") == true
+			) and desc:IsA("PVInstance")
+		then
+			registerWindsockPart(desc)
 		elseif desc.Name == "KiteSkiff" and desc:IsA("PVInstance") and skiff ~= desc then
 			skiff = desc
 			skiffBase = desc:GetPivot()
 			skiffBob = attrNumber(desc, "BobAmplitude") or 0.35
 		elseif
-			desc.Name == "LighthouseBeacon"
+			(
+				desc.Name == "LighthouseBeacon"
+				or (
+					lighthouse == nil
+					and lowerName == "glow_lantern"
+					and isInsideModelNamed(desc, lobbyWorld, "lighthouse")
+				)
+			)
 			and desc:IsA("PVInstance")
 			and lighthouse ~= desc
 		then
@@ -801,28 +903,19 @@ local function createPenPet(
 	slotIndex: number,
 	entry: CarriedPet,
 	key: string
-): PenPet?
+): PenPet
 	local species = PetCatalog.getByIndex(entry.speciesIndex)
 	local mutation = PetCatalog.getMutationByIndex(entry.mutationIndex)
 	local tint = if mutation.index > 1 then rgb(mutation.tint) else nil
 	local size = math.clamp(entry.sizeQ / 100, 0.6, 1.8)
 
-	local model: Model? = nil
-	local parts: { CelShading.CelPetPart }? = nil
-	local ok, err = pcall(function()
-		model, parts = LobbyController.buildCreature(
-			parent,
-			`PenPet_{penIndex}_{slotIndex}`,
-			species,
-			tint,
-			species.scale * PEN_PET_IMPORT_SCALE * size,
-			species.scale * PEN_PET_PROCEDURAL_SCALE * size
-		)
-	end)
-	if not ok or not model or not parts then
-		warn(`[LobbyController] pen pet build failed: {err}`)
-		return nil
-	end
+	local model, parts = LobbyController.buildCreature(
+		parent,
+		`PenPet_{penIndex}_{slotIndex}`,
+		species,
+		tint,
+		species.scale * PEN_PET_IMPORT_SCALE * size
+	)
 
 	local minY, maxY = creatureVerticalBounds(parts)
 	local liftY = -minY + 0.1
@@ -965,10 +1058,7 @@ local function onPenSnapshots(snapshots: {
 					destroyPenPet(existing)
 					pen.pets[slot] = nil
 				end
-				local pet = createPenPet(root, penIndex, slot, entry, key)
-				if pet then
-					pen.pets[slot] = pet
-				end
+				pen.pets[slot] = createPenPet(root, penIndex, slot, entry, key)
 			end
 		end
 		for slot, pet in pen.pets do
@@ -1158,20 +1248,22 @@ local function animatePens(camPos: Vector3, nowClock: number, dt: number)
 	end
 end
 
-local function animateAtmosphere()
+local function animateAtmosphere(camPos: Vector3)
 	local t = animClock
 	local beacon = lighthouse
 	if beacon then
 		if beacon.Parent then
-			-- Spin about WORLD up (the beacon may be a Cylinder whose local axes are rotated)
-			beacon:PivotTo(
-				CFrame.new(lighthouseBase.Position)
-					* CFrame.Angles(0, t * lighthouseSpin, 0)
-					* lighthouseBase.Rotation
-			)
-			local light = lighthouseLight
-			if light then
-				light.Brightness = 4.4 + math.sin(t * 2.1) * 0.9
+			if camPos.Y < 320 then
+				-- Spin about WORLD up (the beacon may be a Cylinder whose local axes are rotated)
+				beacon:PivotTo(
+					CFrame.new(lighthouseBase.Position)
+						* CFrame.Angles(0, t * lighthouseSpin, 0)
+						* lighthouseBase.Rotation
+				)
+				local light = lighthouseLight
+				if light then
+					light.Brightness = 4.4 + math.sin(t * 2.1) * 0.9
+				end
 			end
 		else
 			lighthouse = nil
@@ -1182,27 +1274,53 @@ local function animateAtmosphere()
 	local boat = skiff
 	if boat then
 		if boat.Parent then
-			local bob = math.sin(t * 1.3) * skiffBob
-			local roll = math.sin(t * 0.9 + 0.7) * math.rad(2.2)
-			boat:PivotTo(skiffBase * CFrame.new(0, bob, 0) * CFrame.Angles(0, 0, roll))
+			if camPos.Y < 260 then
+				local bob = math.sin(t * 1.3) * skiffBob
+				local roll = math.sin(t * 0.9 + 0.7) * math.rad(2.2)
+				boat:PivotTo(skiffBase * CFrame.new(0, bob, 0) * CFrame.Angles(0, 0, roll))
+			end
 		else
 			skiff = nil
 		end
 	end
 
-	-- Treadmill wind fans: spin about their hub axis in local space
+	-- Spinning WindTreadmill fans & BreezeIsland windmill rotors (`rotor_L`/`rotor_R`)
 	for _, fan in fans do
-		local cf = fan.baseCf * spinCFrame(fan.axis, t * fan.speed + fan.phase)
+		if (fan.baseCf.Position - camPos).Magnitude > 550 then
+			continue
+		end
+		local targetPivot = fan.baseCf * spinCFrame(fan.axis, t * fan.speed + fan.phase)
 		local inst = fan.inst
 		if inst:IsA("BasePart") then
 			table.insert(bulkParts, inst)
-			table.insert(bulkCFrames, cf)
+			table.insert(bulkCFrames, targetPivot * fan.pivotOffsetInv)
 		else
-			inst:PivotTo(cf)
+			inst:PivotTo(targetPivot)
+		end
+	end
+
+	-- Gentle wind-vane sway on Windsock (`sock` / `sock_rig` / `sock_stripes`)
+	for _, sock in windsocks do
+		if (sock.baseCf.Position - camPos).Magnitude > 320 then
+			continue
+		end
+		local yawSway = math.sin(t * sock.speed + sock.phase) * math.rad(14)
+			+ math.sin(t * (sock.speed * 2.1) + sock.phase * 1.7) * math.rad(5)
+		local pitchSway = math.sin(t * (sock.speed * 1.65) + sock.phase * 0.8) * math.rad(4)
+		local targetPivot = sock.baseCf * CFrame.Angles(pitchSway, yawSway, 0)
+		local inst = sock.inst
+		if inst:IsA("BasePart") then
+			table.insert(bulkParts, inst)
+			table.insert(bulkCFrames, targetPivot * sock.pivotOffsetInv)
+		else
+			inst:PivotTo(targetPivot)
 		end
 	end
 
 	for _, entry in portals do
+		if (entry.baseCf.Position - camPos).Magnitude > 380 then
+			continue
+		end
 		local unlocked = entry.unlockedShown == true
 		local speed = if unlocked then 1.6 else 0.35
 		local angle = t * speed * entry.spinSign + entry.phase
@@ -1395,11 +1513,12 @@ function LobbyController.start()
 
 		table.clear(bulkParts)
 		table.clear(bulkCFrames)
-		-- Lobby sits at y~0: skip all pen animation once the camera is far up in the sky
+		-- Lobby pens sit at y~0; atmosphere animations self-cull by distance so BreezeIsland
+		-- windmill rotors (y~450) and high-altitude portals keep animating when nearby.
 		if camPos.Y < 260 then
 			animatePens(camPos, nowClock, safeDt)
-			animateAtmosphere()
 		end
+		animateAtmosphere(camPos)
 		if #bulkParts > 0 then
 			workspace:BulkMoveTo(bulkParts, bulkCFrames, Enum.BulkMoveMode.FireCFrameChanged)
 		end

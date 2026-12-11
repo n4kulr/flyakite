@@ -281,10 +281,42 @@ test("WorldLayout maintains strict corridor clearance and biome bands from 0m to
 	assert(px < 0 and pxEast > 0, "pens split cleanly across West and East wings")
 end)
 
-test("PetCatalog defines all 5 worlds and computes income/mutation rolls", function()
+test("PetCatalog defines all 15 Sculta species across 5 worlds and computes income/mutation rolls", function()
+	assert(#PetCatalog.SPECIES == 15, `expected 15 species, got {#PetCatalog.SPECIES}`)
+	local prevIncome = 0
+	local prevBonus = 0
+	for i, sp in PetCatalog.SPECIES do
+		assert(sp.index == i, `species {sp.id} index mismatch: {sp.index} vs {i}`)
+		assert(
+			sp.model == sp.id,
+			`species {sp.id} must use its own Sculta model (got "{sp.model}", zero placeholder reuse)`
+		)
+		assert(
+			sp.incomePerSec > prevIncome,
+			`species {sp.id} incomePerSec must increase strictly ({sp.incomePerSec} <= {prevIncome})`
+		)
+		assert(
+			sp.reelBonus > prevBonus,
+			`species {sp.id} reelBonus must increase strictly ({sp.reelBonus} <= {prevBonus})`
+		)
+		prevIncome = sp.incomePerSec
+		prevBonus = sp.reelBonus
+	end
 	for worldIdx = 1, 5 do
 		local list = PetCatalog.speciesIndicesForWorld(worldIdx)
-		assert(#list >= 2, `world {worldIdx} should have at least 2 species`)
+		assert(#list == 3, `world {worldIdx} should have exactly 3 species, got {#list}`)
+		assert(
+			PetCatalog.getByIndex(list[1]).rarity == "Common",
+			`world {worldIdx} tier 1 must be Common`
+		)
+		assert(
+			PetCatalog.getByIndex(list[2]).rarity == "Uncommon",
+			`world {worldIdx} tier 2 must be Uncommon`
+		)
+		assert(
+			PetCatalog.getByIndex(list[3]).rarity == "Rare",
+			`world {worldIdx} tier 3 must be Rare`
+		)
 	end
 	local normInc = PetCatalog.computeIncome(1, 1, 1.0)
 	local goldBigInc = PetCatalog.computeIncome(1, 2, 2.0)

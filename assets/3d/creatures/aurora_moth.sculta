@@ -1,0 +1,204 @@
+# Aurora Moth — World 5 Aurora Uncommon/Rare creature (flyakite)
+# Z-up, 1.0 = 1 stud, +Y = head. Body centre ~ origin, ~4.3 wingspan, ~2.5 nose-to-tail.
+# Iconic celestial silk-moth: plump fluffy lavender-cream segmented body, cozy golden neck ruff,
+# cute rounded head with large dark eyes & symmetric catchlights, twin curved feathery glowing
+# plume antennae, glowing aurora dorsal gems, and big ornate scalloped aurora silk-moth wings
+# with concentric teal & magenta eyespots hinged cleanly at wing_L / wing_R. Target: 850-1,400 tris.
+
+def ball(r, k=4, n=8) = revolve([(r * sin(pi * i / k), -r * cos(pi * i / k)) for i in range(k + 1)], segs=n)
+
+# Ellipse section for loft along +Z then rot(-90, 0, 0): loft Z -> +Y, section y -> -Z (so h = +Z height).
+def ell(rx, rz, h, n=12) = [(rx * cos(2.0 * pi * i / n), -(h + rz * sin(2.0 * pi * i / n))) for i in range(n)]
+
+# Soft 8-lobe fluffy ring for the golden silk-moth neck ruff.
+def ruff_ring(r, amp) = [
+    ((r * (1.0 + amp * cos(8.0 * 2.0 * pi * i / 16))) * cos(2.0 * pi * i / 16),
+     (r * (1.0 + amp * cos(8.0 * 2.0 * pi * i / 16))) * sin(2.0 * pi * i / 16))
+    for i in range(16)
+  ]
+
+# 1. Plump fluffy lavender-cream segmented body (tail tip -> ribbed abdomen -> thorax -> rounded head).
+body = loft([
+    (-1.08, ell(0.08, 0.08, -0.02)),
+    (-0.88, ell(0.26, 0.24, -0.02)),
+    (-0.56, ell(0.42, 0.38,  0.00)),
+    (-0.34, ell(0.39, 0.35,  0.01)),
+    (-0.12, ell(0.45, 0.41,  0.03)),
+    ( 0.14, ell(0.47, 0.44,  0.06)),
+    ( 0.42, ell(0.43, 0.41,  0.09)),
+    ( 0.62, ell(0.34, 0.32,  0.12)),
+    ( 0.84, ell(0.40, 0.36,  0.16)),
+    ( 1.04, ell(0.33, 0.31,  0.16)),
+    ( 1.18, ell(0.16, 0.15,  0.15))
+  ], segs=12)
+  | rot(-90, 0, 0)
+  | smooth(angle=65)
+  | unwrap()
+  | mat("moth_lavender", color=(0.94, 0.88, 1.0), roughness=0.62)
+
+# 2. Cozy plush golden silk-moth neck ruff / collar hugging the shoulders cleanly.
+ruff = loft([
+    (-0.22, ruff_ring(0.36, 0.05)),
+    (-0.10, ruff_ring(0.50, 0.09)),
+    ( 0.10, ruff_ring(0.51, 0.09)),
+    ( 0.22, ruff_ring(0.38, 0.05))
+  ], segs=16)
+  | rot(-84, 0, 0)
+  | move(0.0, 0.58, 0.14)
+  | smooth(angle=65)
+  | unwrap()
+  | mat("ruff_gold", color=(1.0, 0.84, 0.42), roughness=0.46)
+
+# 3. Large glossy dark moth eyes + symmetric luminous catchlights on the rounded head.
+eye_dark = ball(0.155, 4, 8) | scale(1.00, 0.56, 1.12) | rot(-8, 0, -28) | move(0.25, 1.08, 0.21)
+  | add(ball(0.155, 4, 8) | scale(1.00, 0.56, 1.12) | rot(-8, 0, 28) | move(-0.25, 1.08, 0.21))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eye_dark", color=(0.04, 0.03, 0.08), metallic=0.25, roughness=0.08)
+
+glow_eyes = ball(0.046, 2, 6) | move(0.292, 1.136, 0.266)
+  | add(ball(0.046, 2, 6) | move(-0.292, 1.136, 0.266))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eye_catchlight", color=(1.0, 1.0, 1.0), emissive=(1.0, 1.0, 1.0), emissive_strength=2.0)
+
+# 4. Twin curved feathery glowing silk-moth antennae (clean bold sculpted fern plumes, zero noisy spikes).
+def plume_r() = extrude2d([
+    (0.00, 0.00),
+    (0.10, 0.22),
+    (0.28, 0.18),
+    (0.18, 0.34),
+    (0.42, 0.32),
+    (0.32, 0.48),
+    (0.56, 0.50),
+    (0.46, 0.62),
+    (0.68, 0.72),
+    (0.46, 0.76),
+    (0.30, 0.64),
+    (0.16, 0.48),
+    (0.04, 0.26),
+    (-0.04, 0.04)
+  ], -0.032, 0.032)
+  | rot(90, 0, 0)
+  | rot(14, 0, -14)
+  | move(0.13, 0.92, 0.42)
+def plume_l() = extrude2d([
+    (0.00, 0.00),
+    (0.04, 0.04),
+    (-0.04, 0.26),
+    (-0.16, 0.48),
+    (-0.30, 0.64),
+    (-0.46, 0.76),
+    (-0.68, 0.72),
+    (-0.46, 0.62),
+    (-0.56, 0.50),
+    (-0.32, 0.48),
+    (-0.42, 0.32),
+    (-0.18, 0.34),
+    (-0.28, 0.18),
+    (-0.10, 0.22)
+  ], -0.032, 0.032)
+  | rot(90, 0, 0)
+  | rot(14, 0, 14)
+  | move(-0.13, 0.92, 0.42)
+
+glow_antennae = plume_r()
+  | add(plume_l())
+  | smooth(angle=45)
+  | unwrap()
+  | mat("glow_antennae", color=(0.44, 0.98, 0.92), emissive=(0.28, 0.95, 0.88), emissive_strength=2.1)
+
+# 5. Glowing aurora-magenta dorsal star-gems nestled flush along the back segments.
+glow_spots = ball(0.10, 3, 6) | scale(1.15, 1.25, 0.45) | move(0.0, 0.18, 0.48)
+  | add(ball(0.092, 3, 6) | scale(1.15, 1.25, 0.45) | move(0.0, -0.18, 0.43))
+  | add(ball(0.078, 3, 6) | scale(1.15, 1.25, 0.45) | move(0.0, -0.54, 0.38))
+  | smooth(angle=65)
+  | unwrap()
+  | mat("glow_spots", color=(1.0, 0.38, 0.86), emissive=(1.0, 0.26, 0.82), emissive_strength=2.1)
+
+# 6. Ornate scalloped aurora silk-moth wings (broad swept forewing + luna-tailed hindwing)
+#    plus concentric teal & magenta eyespots instanced at the exact same shoulder hinge!
+def wing_r(k) = [
+    (-0.14, k *  0.34),
+    ( 0.42, k *  0.54),
+    ( 1.12, k *  0.76),
+    ( 1.72, k *  0.84),
+    ( 1.96, k *  0.66),
+    ( 1.84, k *  0.38),
+    ( 1.62, k *  0.22),
+    ( 1.72, k *  0.04),
+    ( 1.44, k * -0.10),
+    ( 1.12, k * -0.12),
+    ( 1.32, k * -0.34),
+    ( 1.28, k * -0.64),
+    ( 0.98, k * -0.84),
+    ( 0.84, k * -1.16),
+    ( 0.62, k * -1.32),
+    ( 0.56, k * -1.04),
+    ( 0.48, k * -0.78),
+    ( 0.18, k * -0.68),
+    (-0.14, k * -0.46)
+  ]
+def wing_l(k) = [
+    ( 0.14, k *  0.34),
+    ( 0.14, k * -0.46),
+    (-0.18, k * -0.68),
+    (-0.48, k * -0.78),
+    (-0.56, k * -1.04),
+    (-0.62, k * -1.32),
+    (-0.84, k * -1.16),
+    (-0.98, k * -0.84),
+    (-1.28, k * -0.64),
+    (-1.32, k * -0.34),
+    (-1.12, k * -0.12),
+    (-1.44, k * -0.10),
+    (-1.72, k *  0.04),
+    (-1.62, k *  0.22),
+    (-1.84, k *  0.38),
+    (-1.96, k *  0.66),
+    (-1.72, k *  0.84),
+    (-1.12, k *  0.76),
+    (-0.42, k *  0.54)
+  ]
+
+_wing_R = loft([(-0.032, wing_r(0.95)), (0.0, wing_r(1.0)), (0.032, wing_r(0.95))], segs=19)
+  | smooth(angle=45)
+  | unwrap()
+  | mat("aurora_violet", color=(0.44, 0.24, 0.88), roughness=0.30)
+_wing_L = loft([(-0.032, wing_l(0.95)), (0.0, wing_l(1.0)), (0.032, wing_l(0.95))], segs=19)
+  | smooth(angle=45)
+  | unwrap()
+  | mat("aurora_violet", color=(0.44, 0.24, 0.88), roughness=0.30)
+
+# Vivid aurora-teal eyespot outer rings + wingtip accent dots (protrude cleanly on both wing faces).
+def spots_teal(s) = ball(0.28, 3, 8) | scale(1.12, 0.96, 0.24) | move(s * 1.12, 0.36, 0.0)
+  | add(ball(0.14, 3, 6) | scale(1.20, 0.82, 0.42) | move(s * 1.56, 0.56, 0.0))
+  | add(ball(0.17, 3, 6) | scale(1.05, 1.15, 0.36) | move(s * 0.76, -0.50, 0.0))
+_spots_R = spots_teal(1)
+  | smooth(angle=65)
+  | unwrap()
+  | mat("aurora_teal", color=(0.20, 0.98, 0.92), roughness=0.16)
+_spots_L = spots_teal(-1)
+  | smooth(angle=65)
+  | unwrap()
+  | mat("aurora_teal", color=(0.20, 0.98, 0.92), roughness=0.16)
+
+# Vivid aurora-magenta eyespot cores + hindwing streamer accents (centered cleanly on the tail).
+def spots_mag(s) = ball(0.15, 3, 6) | scale(1.08, 0.95, 0.56) | move(s * 1.12, 0.36, 0.0)
+  | add(ball(0.095, 3, 6) | scale(1.05, 1.15, 0.82) | move(s * 0.76, -0.50, 0.0))
+  | add(ball(0.08, 3, 6) | scale(0.82, 1.35, 0.72) | move(s * 0.68, -0.96, 0.0))
+_trim_R = spots_mag(1)
+  | smooth(angle=65)
+  | unwrap()
+  | mat("aurora_magenta", color=(1.0, 0.36, 0.86), roughness=0.18)
+_trim_L = spots_mag(-1)
+  | smooth(angle=65)
+  | unwrap()
+  | mat("aurora_magenta", color=(1.0, 0.36, 0.86), roughness=0.18)
+
+inst(_wing_R,  at=(0.34, 0.24, 0.14), rot=(0, -14, 0), name="wing_R")
+inst(_spots_R, at=(0.34, 0.24, 0.14), rot=(0, -14, 0), name="wing_R_spots")
+inst(_trim_R,  at=(0.34, 0.24, 0.14), rot=(0, -14, 0), name="wing_R_trim")
+inst(_wing_L,  at=(-0.34, 0.24, 0.14), rot=(0, 14, 0), name="wing_L")
+inst(_spots_L, at=(-0.34, 0.24, 0.14), rot=(0, 14, 0), name="wing_L_spots")
+inst(_trim_L,  at=(-0.34, 0.24, 0.14), rot=(0, 14, 0), name="wing_L_trim")

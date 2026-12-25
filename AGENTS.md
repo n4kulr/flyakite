@@ -14,9 +14,9 @@ Rooftop kite-flying incremental + mid-air **Pech** string-cutting PvP game for R
 - **Human Discord mirror (derived):** `docs/discord/*.md` + inline onboarding/build copy in `scripts/sync-discord-docs.mjs`. Always edit canonical `docs/` first, then update `docs/discord/` (and run `node scripts/sync-discord-docs.mjs`) in the same commit.
 - **Frozen / historical (DO NOT edit or quote as current):** `docs/plan/GAMEPLAN.md` (frozen v4.3 snapshot), `docs/plan/LOOP.md`, `docs/plan/research/*`, `docs/plan/reviews/*`, `docs/plan/legacy/*`.
 
-## 2. Decision & Markdown Workflow (Neon ↔ Opus 5.5 Peer Protocol)
+## 2. Decision & Markdown Workflow (Neon ↔ Opus 5.6 Peer Protocol)
 
-Applies to **Zatch's sessions** (Kaif's setup may not include Gemini). For any **major** decision or doc edit, pair **Gemini 4 Neon** (web research, primary-source verification, adversarial critique, sims/benchmarks) with **Claude Opus 5.5** (drafting, synthesis, tight editing, independent verification) via your orchestrator (T3 Code: `delegate_task`) until both agree (`SHIP`):
+Applies to **Zatch's sessions** (Kaif's setup may not include Gemini). For any **major** decision or doc edit, pair **Gemini 4 Neon** (web research, primary-source verification, adversarial critique, sims/benchmarks) with **Claude Opus 5.6** (drafting, synthesis, tight editing, independent verification) via your orchestrator (T3 Code: `delegate_task`) until both agree (`SHIP`):
 - **What counts as "major":** any change to economy/store/PvP numbers in `docs/GAME-PLAN.md` or `docs/MONETIZATION.md`, any `src/shared/Types.luau` schema change, any new tool/dependency, or any new/rewritten `.md` doc over ~30 lines. Skip the loop for tiny 1–2 line fixes.
 - **Disagreements:** Settle with primary sources or sims; escalate unresolved calls to Zatch with both positions. Log settled outcomes as one line in `docs/ARCHIVE.md`.
 - **Fallback:** If the peer model is unavailable, complete the pass solo with a fresh self-review and mark the commit/note `"peer review pending"`.
@@ -26,7 +26,7 @@ Applies to **Zatch's sessions** (Kaif's setup may not include Gemini). For any *
 - **Rojo vs. Roblox Studio MCP:** Zatch is the sole Rojo user (`src/` → `Server/`, `Shared/`, `Client/`). **NEVER** use Studio MCP (`multi_edit` / `.Source`) to edit Rojo-managed scripts—Rojo is one-way Disk → Studio and will overwrite them. Kaif builds visual UI in `DEV - flyakite` via Claude Design + Claude Desktop/Code + Studio MCP strictly inside `StarterGui/*` and `ReplicatedStorage/UI/*` (**zero scripts**, per `docs/UI-CONTRACT.md`).
 - **Roblox Group & Places (`Naeva Studios`, Group ID `4245211`):** Zatch can `rojo serve` into `DEV - flyakite` for integration sessions (sole Rojo user; keep `USER - Zatch` for unstable sandbox work; set `servePlaceIds` to exclude `PROD`). Release to `PROD - flyakite` via `DEV` → **File → Publish to Roblox As**. Upload all Sculta meshes, 2D art, and R15 animations under **Naeva Studios (`4245211`)**.
 - **Cross-platform (Mac + Windows):** Keep LF line endings (`.gitattributes`), **zero symlinks** in Git, and **never commit** `.env`, `.mcp.json`, or `.claude/settings.local.json` (`n4kulr/flyakite` is public).
-- **Strict Luau (`src/` only):** Start every `.luau` file in `src/` with `--!strict`. `ModuleScript`s must **never** `return nil` (use `return {}`). Put Blink-generated modules in `src/shared/Generated/` (excluded from StyLua & Selene).
+- **Strict Luau (`src/` only):** Enforced by `node scripts/check-luau.mjs` (`--!strict` header, no top-level `return nil` in ModuleScripts). Put Blink-generated modules in `src/shared/Generated/` (excluded from StyLua, Selene, and `check-luau.mjs`).
 - **Roblox engine rules:**
   - Server owns catches, Pech crossings/duels, RNG rolls, cash, and idempotent `MarketplaceService.ProcessReceipt` (verified against `ProfileStore` `LastSavedData.purchaseIdCache`).
   - Fetch dynamic/regional Robux prices via `MarketplaceService:GetProductInfoAsync` on the **Client** only (`Enum.InfoType.GamePass` / `Product`).
@@ -35,9 +35,12 @@ Applies to **Zatch's sessions** (Kaif's setup may not include Gemini). For any *
 
 ## 4. Commands
 
+Run targeted checks for what changed, then run the verification commands below **once** before handoff (do not re-run passing checks):
+
 ```sh
 rokit install                               # install pinned rojo, wally, selene, stylua, blink, lune, luau-lsp
 rojo plugin install                         # match Studio's Rojo plugin to rokit.toml's Rojo version
+node scripts/check-luau.mjs                 # enforce --!strict + non-nil module returns
 stylua --check src                          # format check
 selene src                                  # lint check
 rojo build -o ci.rbxl                       # verify default.project.json

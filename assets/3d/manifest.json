@@ -14,10 +14,9 @@
       "name": "HarborIsland",
       "category": "Props",
       "source": "props/harbor_island.sculta",
-      "assetId": "99818841834875",
+      "assetId": "115290454792387",
       "tris": 1440,
-      "batch": 1,
-      "reuploadNeeded": true
+      "batch": 1
     },
     {
       "name": "LanternPost",
@@ -31,28 +30,25 @@
       "name": "SpawnPlazaDeck",
       "category": "Props",
       "source": "props/spawn_plaza_deck.sculta",
-      "assetId": "114747652609620",
+      "assetId": "108845387808472",
       "tris": 628,
-      "batch": 1,
-      "reuploadNeeded": true
+      "batch": 1
     },
     {
       "name": "Leaderboard",
       "category": "Props",
       "source": "props/leaderboard.sculta",
-      "assetId": "128633120516642",
+      "assetId": "140311228696166",
       "tris": 230,
-      "batch": 1,
-      "reuploadNeeded": true
+      "batch": 1
     },
     {
       "name": "SkyLighthouse",
       "category": "Props",
       "source": "props/sky_lighthouse.sculta",
-      "assetId": "89808531420196",
+      "assetId": "96937890723744",
       "tris": 1832,
-      "batch": 1,
-      "reuploadNeeded": true
+      "batch": 1
     },
     {
       "name": "PathKit_Avenue",
@@ -90,46 +86,41 @@
       "name": "RockKit_C",
       "category": "Props",
       "source": "props/rock_kit_c.sculta",
-      "assetId": "82494513577488",
+      "assetId": "79865695081335",
       "tris": 282,
-      "batch": 2,
-      "reuploadNeeded": true
+      "batch": 2
     },
     {
       "name": "HarborDecor_TreeA",
       "category": "Props",
       "source": "props/harbor_decor_tree_a.sculta",
-      "assetId": "95430172520059",
+      "assetId": "96934158658262",
       "tris": 536,
-      "batch": 3,
-      "reuploadNeeded": true
+      "batch": 3
     },
     {
       "name": "HarborDecor_TreeB",
       "category": "Props",
       "source": "props/harbor_decor_tree_b.sculta",
-      "assetId": "122941645944425",
+      "assetId": "125419751636046",
       "tris": 296,
-      "batch": 3,
-      "reuploadNeeded": true
+      "batch": 3
     },
     {
       "name": "HarborDecor_FlowerPatch",
       "category": "Props",
       "source": "props/harbor_decor_flower_patch.sculta",
-      "assetId": "93685110977826",
+      "assetId": "71904113266769",
       "tris": 284,
-      "batch": 3,
-      "reuploadNeeded": true
+      "batch": 3
     },
     {
       "name": "HarborDecor_Bench",
       "category": "Props",
       "source": "props/harbor_decor_bench.sculta",
-      "assetId": "139764628750328",
+      "assetId": "73787948702439",
       "tris": 228,
-      "batch": 3,
-      "reuploadNeeded": true
+      "batch": 3
     },
     {
       "name": "HarborDecor_Barrel",
@@ -151,10 +142,9 @@
       "name": "LaunchPedestal",
       "category": "Props",
       "source": "props/launch_pedestal.sculta",
-      "assetId": "132889331648671",
+      "assetId": "119816786969194",
       "tris": 336,
-      "batch": 4,
-      "reuploadNeeded": true
+      "batch": 4
     },
     {
       "name": "Bollard",
@@ -168,28 +158,25 @@
       "name": "Windsock",
       "category": "Props",
       "source": "props/windsock.sculta",
-      "assetId": "123453219950024",
+      "assetId": "97174354457256",
       "tris": 372,
-      "batch": 4,
-      "reuploadNeeded": true
+      "batch": 4
     },
     {
       "name": "KiteRack",
       "category": "Props",
       "source": "props/kite_rack.sculta",
-      "assetId": "93322264675183",
+      "assetId": "94628347345182",
       "tris": 552,
-      "batch": 4,
-      "reuploadNeeded": true
+      "batch": 4
     },
     {
       "name": "FestivalGarland_Short",
       "category": "Props",
       "source": "props/festival_garland_short.sculta",
-      "assetId": "83624415146794",
+      "assetId": "94798799473879",
       "tris": 572,
-      "batch": 4,
-      "reuploadNeeded": true
+      "batch": 4
     },
     {
       "name": "FestivalGarland_Long",
@@ -203,46 +190,41 @@
       "name": "PetYard",
       "category": "Props",
       "source": "props/pet_yard.sculta",
-      "assetId": "122077175368327",
+      "assetId": "126022698909996",
       "tris": 1244,
-      "batch": 5,
-      "reuploadNeeded": true
+      "batch": 5
     },
     {
       "name": "PierSegment",
       "category": "Props",
       "source": "props/pier_segment.sculta",
-      "assetId": "82087125329007",
+      "assetId": "80282275065147",
       "tris": 296,
-      "batch": 5,
-      "reuploadNeeded": true
+      "batch": 5
     },
     {
       "name": "PierDeckIslet",
       "category": "Props",
       "source": "props/pier_deck_islet.sculta",
-      "assetId": "137941107472500",
+      "assetId": "85773664510121",
       "tris": 772,
-      "batch": 5,
-      "reuploadNeeded": true
+      "batch": 5
     },
     {
       "name": "TrainingDeckPlatform",
       "category": "Props",
       "source": "props/training_deck_platform.sculta",
-      "assetId": "135245306947315",
+      "assetId": "84264369077188",
       "tris": 960,
-      "batch": 5,
-      "reuploadNeeded": true
+      "batch": 5
     },
     {
       "name": "LighthouseHeadland",
       "category": "Props",
       "source": "props/lighthouse_headland.sculta",
-      "assetId": "89327126918512",
+      "assetId": "129932751734599",
       "tris": 484,
-      "batch": 5,
-      "reuploadNeeded": true
+      "batch": 5
     },
     {
       "name": "Footbridge",
@@ -264,136 +246,121 @@
       "name": "KiteSkiff",
       "category": "Props",
       "source": "props/kite_skiff.sculta",
-      "assetId": "139628647362727",
+      "assetId": "123473668517626",
       "tris": 674,
-      "batch": 6,
-      "reuploadNeeded": true
+      "batch": 6
     },
     {
       "name": "BoostHoop",
       "category": "Props",
       "source": "props/boost_hoop.sculta",
-      "assetId": "135564605986843",
+      "assetId": "76560179215998",
       "tris": 464,
-      "batch": 6,
-      "reuploadNeeded": true
+      "batch": 6
     },
     {
       "name": "CatchCharm",
       "category": "Props",
       "source": "props/catch_charm.sculta",
-      "assetId": "97930483865575",
+      "assetId": "119417577820455",
       "tris": 48,
-      "batch": 6,
-      "reuploadNeeded": true
+      "batch": 6
     },
     {
       "name": "CloudPuff_A",
       "category": "Props",
       "source": "props/cloud_puff_a.sculta",
-      "assetId": "98502097579138",
+      "assetId": "134332228073451",
       "tris": 202,
-      "batch": 6,
-      "reuploadNeeded": true
+      "batch": 6
     },
     {
       "name": "CloudPuff_B",
       "category": "Props",
       "source": "props/cloud_puff_b.sculta",
-      "assetId": "138246542792797",
+      "assetId": "124223271286886",
       "tris": 198,
-      "batch": 6,
-      "reuploadNeeded": true
+      "batch": 6
     },
     {
       "name": "CloudPuff_C",
       "category": "Props",
       "source": "props/cloud_puff_c.sculta",
-      "assetId": "122484221557331",
+      "assetId": "81388736151938",
       "tris": 190,
-      "batch": 6,
-      "reuploadNeeded": true
+      "batch": 6
     },
     {
       "name": "BreezeIsland",
       "category": "Props",
       "source": "props/breeze_island.sculta",
-      "assetId": "113827230252633",
+      "assetId": "136762621398526",
       "tris": 1848,
-      "batch": 7,
-      "reuploadNeeded": true
+      "batch": 7
     },
     {
       "name": "CloudIsland",
       "category": "Props",
       "source": "props/cloud_island.sculta",
-      "assetId": "79757955959996",
+      "assetId": "95164945702466",
       "tris": 1884,
-      "batch": 7,
-      "reuploadNeeded": true
+      "batch": 7
     },
     {
       "name": "StormIsland",
       "category": "Props",
       "source": "props/storm_island.sculta",
-      "assetId": "137284249846799",
+      "assetId": "103201179604149",
       "tris": 1956,
-      "batch": 7,
-      "reuploadNeeded": true
+      "batch": 7
     },
     {
       "name": "AuroraIsland",
       "category": "Props",
       "source": "props/aurora_island.sculta",
-      "assetId": "121767278578034",
+      "assetId": "73046506879494",
       "tris": 1964,
-      "batch": 7,
-      "reuploadNeeded": true
+      "batch": 7
     },
     {
       "name": "SteppingIslet_Meadow",
       "category": "Props",
       "source": "props/stepping_islet_meadow.sculta",
-      "assetId": "74259179184891",
+      "assetId": "124286138572171",
       "tris": 412,
-      "batch": 7,
-      "reuploadNeeded": true
+      "batch": 7
     },
     {
       "name": "SteppingIslet_Marble",
       "category": "Props",
       "source": "props/stepping_islet_marble.sculta",
-      "assetId": "128839619842318",
+      "assetId": "91523359282750",
       "tris": 420,
-      "batch": 7,
-      "reuploadNeeded": true
+      "batch": 7
     },
     {
       "name": "SteppingIslet_Obsidian",
       "category": "Props",
       "source": "props/stepping_islet_obsidian.sculta",
-      "assetId": "96177708634604",
+      "assetId": "100769159984855",
       "tris": 448,
-      "batch": 7,
-      "reuploadNeeded": true
+      "batch": 7
     },
     {
       "name": "StarterKite",
       "category": "Kites",
       "source": "kites/starter_kite.sculta",
-      "assetId": "79999829362277",
+      "assetId": "125410375539244",
       "tris": 242,
-      "batch": 8,
-      "reuploadNeeded": true
+      "batch": 8
     },
     {
       "name": "StormSovereign",
       "category": "Kites",
       "source": "kites/storm_sovereign.sculta",
-      "assetId": "75538162150938",
+      "assetId": "93740742617380",
       "tris": 246,
-      "batch": 8,
-      "reuploadNeeded": true
+      "batch": 8
     },
     {
       "name": "Pigeon",
@@ -407,10 +374,9 @@
       "name": "PuffSheep",
       "category": "Creatures",
       "source": "creatures/puff_sheep.sculta",
-      "assetId": "95997239917509",
+      "assetId": "135294489713803",
       "tris": 1494,
-      "batch": 8,
-      "reuploadNeeded": true
+      "batch": 8
     },
     {
       "name": "StormDragon",
@@ -424,10 +390,9 @@
       "name": "LostBalloon",
       "category": "Creatures",
       "source": "creatures/lost_balloon.sculta",
-      "assetId": "111476965373646",
+      "assetId": "88461434141050",
       "tris": 922,
-      "batch": 9,
-      "reuploadNeeded": true
+      "batch": 9
     },
     {
       "name": "GoldenPigeon",
@@ -441,64 +406,57 @@
       "name": "PaperFinch",
       "category": "Creatures",
       "source": "creatures/paper_finch.sculta",
-      "assetId": "75505216095156",
+      "assetId": "72228844559989",
       "tris": 702,
-      "batch": 9,
-      "reuploadNeeded": true
+      "batch": 9
     },
     {
       "name": "SeedSprite",
       "category": "Creatures",
       "source": "creatures/seed_sprite.sculta",
-      "assetId": "94917587654741",
+      "assetId": "112611470666421",
       "tris": 1024,
-      "batch": 9,
-      "reuploadNeeded": true
+      "batch": 9
     },
     {
       "name": "KiteSpirit",
       "category": "Creatures",
       "source": "creatures/kite_spirit.sculta",
-      "assetId": "82882749294803",
+      "assetId": "75613545231550",
       "tris": 848,
-      "batch": 9,
-      "reuploadNeeded": true
+      "batch": 9
     },
     {
       "name": "CloudRay",
       "category": "Creatures",
       "source": "creatures/cloud_ray.sculta",
-      "assetId": "100525440395265",
+      "assetId": "137952096730882",
       "tris": 884,
-      "batch": 9,
-      "reuploadNeeded": true
+      "batch": 9
     },
     {
       "name": "SkyWhalelet",
       "category": "Creatures",
       "source": "creatures/sky_whalelet.sculta",
-      "assetId": "107734030560903",
+      "assetId": "83606539710062",
       "tris": 1056,
-      "batch": 9,
-      "reuploadNeeded": true
+      "batch": 9
     },
     {
       "name": "RainImp",
       "category": "Creatures",
       "source": "creatures/rain_imp.sculta",
-      "assetId": "70818879220159",
+      "assetId": "98682262664401",
       "tris": 710,
-      "batch": 9,
-      "reuploadNeeded": true
+      "batch": 9
     },
     {
       "name": "ThunderEel",
       "category": "Creatures",
       "source": "creatures/thunder_eel.sculta",
-      "assetId": "114533825755687",
+      "assetId": "129158953482451",
       "tris": 1102,
-      "batch": 9,
-      "reuploadNeeded": true
+      "batch": 9
     },
     {
       "name": "MountainRing_A",
@@ -512,28 +470,25 @@
       "name": "MountainRing_B",
       "category": "Props",
       "source": "props/mountain_ring_b.sculta",
-      "assetId": "120095927799382",
+      "assetId": "122677012485995",
       "tris": 412,
-      "batch": 10,
-      "reuploadNeeded": true
+      "batch": 10
     },
     {
       "name": "SeaStack",
       "category": "Props",
       "source": "props/sea_stack.sculta",
-      "assetId": "134908036868927",
+      "assetId": "135634498137661",
       "tris": 238,
-      "batch": 10,
-      "reuploadNeeded": true
+      "batch": 10
     },
     {
       "name": "Waterfall",
       "category": "Props",
       "source": "props/waterfall.sculta",
-      "assetId": "77850700732694",
+      "assetId": "80506469263678",
       "tris": 382,
-      "batch": 10,
-      "reuploadNeeded": true
+      "batch": 10
     },
     {
       "name": "SkyBastion_A",
@@ -563,10 +518,9 @@
       "name": "SkyDirigible",
       "category": "Props",
       "source": "props/sky_dirigible.sculta",
-      "assetId": "93254483852696",
+      "assetId": "126112394357787",
       "tris": 544,
-      "batch": 11,
-      "reuploadNeeded": true
+      "batch": 11
     },
     {
       "name": "StoneAqueduct",
@@ -580,145 +534,129 @@
       "name": "Windmill",
       "category": "Props",
       "source": "props/windmill.sculta",
-      "assetId": "135736014736715",
+      "assetId": "74498392310815",
       "tris": 320,
-      "batch": 11,
-      "reuploadNeeded": true
+      "batch": 11
     },
     {
       "name": "WindTurbineRing",
       "category": "Props",
       "source": "props/wind_turbine_ring.sculta",
-      "assetId": "136817383114712",
+      "assetId": "101564486215946",
       "tris": 456,
-      "batch": 11,
-      "reuploadNeeded": true
+      "batch": 11
     },
     {
       "name": "WreckedSkySkiff",
       "category": "Props",
       "source": "props/wrecked_sky_skiff.sculta",
-      "assetId": "125060500736010",
+      "assetId": "106350707007722",
       "tris": 196,
-      "batch": 11,
-      "reuploadNeeded": true
+      "batch": 11
     },
     {
       "name": "HarborDecor_RopeCoil",
       "category": "Props",
       "source": "props/harbor_decor_rope_coil.sculta",
-      "assetId": null,
+      "assetId": "139754290995700",
       "batch": 3,
-      "tris": 282,
-      "reuploadNeeded": true
+      "tris": 282
     },
     {
       "name": "SkyToriiGate",
       "category": "Props",
       "source": "props/sky_torii_gate.sculta",
-      "assetId": null,
+      "assetId": "135873680529984",
       "batch": 12,
-      "tris": 662,
-      "reuploadNeeded": true
+      "tris": 662
     },
     {
       "name": "GoldenBellShrine",
       "category": "Props",
       "source": "props/golden_bell_shrine.sculta",
-      "assetId": null,
+      "assetId": "73441888383029",
       "batch": 12,
-      "tris": 698,
-      "reuploadNeeded": true
+      "tris": 698
     },
     {
       "name": "MarbleColonnade",
       "category": "Props",
       "source": "props/marble_colonnade.sculta",
-      "assetId": null,
+      "assetId": "116556058737654",
       "batch": 12,
-      "tris": 1034,
-      "reuploadNeeded": true
+      "tris": 1034
     },
     {
       "name": "BrassObservatory",
       "category": "Props",
       "source": "props/brass_observatory.sculta",
-      "assetId": null,
+      "assetId": "127803489030693",
       "batch": 12,
-      "tris": 982,
-      "reuploadNeeded": true
+      "tris": 982
     },
     {
       "name": "TeslaRelayGate",
       "category": "Props",
       "source": "props/tesla_relay_gate.sculta",
-      "assetId": null,
+      "assetId": "111921303390123",
       "batch": 13,
-      "tris": 1764,
-      "reuploadNeeded": true
+      "tris": 1764
     },
     {
       "name": "CelestialAstrolabe",
       "category": "Props",
       "source": "props/celestial_astrolabe.sculta",
-      "assetId": null,
+      "assetId": "110884367437089",
       "batch": 13,
-      "tris": 1598,
-      "reuploadNeeded": true
+      "tris": 1598
     },
     {
       "name": "RotatingStarGate",
       "category": "Props",
       "source": "props/rotating_star_gate.sculta",
-      "assetId": null,
+      "assetId": "95541985789848",
       "batch": 13,
-      "tris": 1864,
-      "reuploadNeeded": true
+      "tris": 1864
     },
     {
       "name": "PrismCrystalArch",
       "category": "Props",
       "source": "props/prism_crystal_arch.sculta",
-      "assetId": null,
+      "assetId": "104388862564001",
       "batch": 13,
-      "tris": 1436,
-      "reuploadNeeded": true
+      "tris": 1436
     },
     {
       "name": "CrownMonolith",
       "category": "Props",
       "source": "props/crown_monolith.sculta",
-      "assetId": null,
+      "assetId": "120029507060305",
       "batch": 13,
-      "tris": 1372,
-      "reuploadNeeded": true
+      "tris": 1372
     },
     {
       "name": "GlowJelly",
       "category": "Creatures",
       "source": "creatures/glow_jelly.sculta",
-      "assetId": null,
+      "assetId": "121616690234297",
       "batch": 13,
-      "tris": 1100,
-      "reuploadNeeded": true
+      "tris": 1100
     },
     {
       "name": "AuroraMoth",
       "category": "Creatures",
       "source": "creatures/aurora_moth.sculta",
-      "assetId": null,
+      "assetId": "83481227056850",
       "batch": 13,
-      "tris": 1204,
-      "reuploadNeeded": true
+      "tris": 1204
     },
     {
       "name": "PrismFox",
       "category": "Creatures",
       "source": "creatures/prism_fox.sculta",
-      "assetId": null,
+      "assetId": "138597138911393",
       "batch": 13,
-      "tris": 1128,
-      "reuploadNeeded": true
+      "tris": 1128
     }
   ],
   "importNotes": "Open Cloud uploads arrive with the pivot yawed 180deg vs glTF and drop colours/materials/alpha: fix-up rotates WorldPivot by 180deg about Y, restores sRGB colours from GLB baseColorFactor, sets Transparency = 1 - alpha on BLEND materials (water, waterfall, water_pool, mist, cloud), sets Neon + PreserveMaterial on glow_* parts, anchors all, removes PackageLinks, and uses PreciseConvexDecomposition on walkable ground meshes."

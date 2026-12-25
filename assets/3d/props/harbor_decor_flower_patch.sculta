@@ -1,0 +1,51 @@
+# HarborDecor FlowerPatch — low festival flower bed (borders, yards). Z-up, ~4 x 4 x 1.0,
+# base centre at origin. Soil mound, outward-angled low foliage blades, and two colours
+# of chunky 5-petal blooms with tiny yellow flower centers.
+
+def rng(n, r, ph) = [(r * (1 + 0.14 * sin(3 * 2 * pi * i / n + ph)) * cos(2 * pi * i / n), r * (1 + 0.14 * sin(3 * 2 * pi * i / n + ph)) * sin(2 * pi * i / n)) for i in range(n)]
+
+soil = loft([(0.0, rng(8, 2.05, 0.3)), (0.28, rng(8, 1.85, 0.8)), (0.44, rng(8, 1.30, 1.2))], segs=8)
+  | flat()
+  | unwrap()
+  | mat("soil", color=(0.45, 0.32, 0.22), roughness=1.0)
+
+_stem = cyl(0.065, 0.48, segs=3, z0=0.22)
+stems = _stem | move(-0.4, 0.1, 0)
+  | add(_stem, at=[(0.95, 0.55, 0), (-1.05, -0.55, 0), (0.10, -0.88, 0), (-0.55, 1.05, 0), (1.02, -0.45, 0)])
+  | flat()
+  | unwrap()
+  | mat("stem", color=(0.30, 0.62, 0.30), roughness=0.85)
+
+# Low outward-angled foliage blades radiating from the mound (no upright cones).
+_blade = extrude2d([(0.0, 0.0), (0.42, -0.24), (1.05, 0.0), (0.42, 0.24)], -0.04, 0.04)
+  | rot(0, -20, 0)
+leaves = _blade | rot(0, 0, 18) | move(0.65, 0.22, 0.36)
+  | add(_blade | rot(0, 0, 90) | move(0.05, 0.72, 0.36))
+  | add(_blade | rot(0, 0, 162) | move(-0.66, 0.28, 0.36))
+  | add(_blade | rot(0, 0, 234) | move(-0.48, -0.60, 0.36))
+  | add(_blade | rot(0, 0, 306) | move(0.48, -0.58, 0.36))
+  | flat()
+  | unwrap()
+  | mat("leaf", color=(0.36, 0.72, 0.34), roughness=0.85)
+
+_bloom = cyl(0.40, 0.16, segs=5)
+blooms_saffron = _bloom | move(-0.4, 0.1, 0.66)
+  | add(_bloom | move(0.95, 0.55, 0.66))
+  | add(_bloom | move(-1.05, -0.55, 0.66))
+  | flat()
+  | unwrap()
+  | mat("bloom_saffron", color=(1.0, 0.70, 0.26), roughness=0.6)
+
+blooms_pink = _bloom | move(0.10, -0.88, 0.66)
+  | add(_bloom | move(-0.55, 1.05, 0.66))
+  | add(_bloom | move(1.02, -0.45, 0.66))
+  | flat()
+  | unwrap()
+  | mat("bloom_pink", color=(1.0, 0.42, 0.84), roughness=0.6)
+
+_center = cone(0.16, 0.0, 0.11, segs=4)
+centers = _center | move(-0.4, 0.1, 0.73)
+  | add(_center, at=[(0.95, 0.55, 0.73), (-1.05, -0.55, 0.73), (0.10, -0.88, 0.73), (-0.55, 1.05, 0.73), (1.02, -0.45, 0.73)])
+  | flat()
+  | unwrap()
+  | mat("bloom_center", color=(1.0, 0.88, 0.24), roughness=0.5)

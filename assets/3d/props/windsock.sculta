@@ -1,0 +1,49 @@
+# Windsock — striped harbour windsock mast (Compass Plaza). Z-up, base centre at origin, 19 tall.
+# Cedar mast on a stepped base, gold ball finial + mast ring, and a smooth red/white tapered sock
+# connected via swivel arm, 2 bridle struts, and mouth hoop. `sock`, `sock_stripes`, and `sock_rig`
+# are placed via inst() at (0, 0, 17.4) so code can swing them cleanly around the mast ring.
+
+mast = cyl(0.55, 0.6, segs=6, z0=0)
+  | add(cyl(0.35, 18.0, segs=6, z0=0.5))
+  | flat()
+  | unwrap()
+  | mat("mast_cedar", color=(0.47, 0.31, 0.20), roughness=0.8)
+
+_ball = revolve([(0.0, 0.0), (0.44, 0.16), (0.62, 0.56), (0.44, 0.96), (0.0, 1.12)], segs=6) | move(0, 0, 18.24)
+finial = _ball
+  | add(pipe(0.56, 0.34, 0.28, segs=6, z0=17.26))
+  | flat()
+  | unwrap()
+  | mat("gold", color=(1.0, 0.80, 0.33), metallic=0.6, roughness=0.35)
+
+# Articulated sock rig & smooth drooping tapered sock in local coords with swivel hinge at (0,0,0).
+# Built along +Z with gentle +Y sag, then rot(-90, 0, 0) maps +Z -> +Y and +Y -> -Z droop.
+def sring(r, sag) = [(r * cos(2 * pi * i / 8), sag + r * sin(2 * pi * i / 8)) for i in range(8)]
+
+_strut = box(0.08, 1.06, 0.08) | move(0, 0.50, 0) | rot(50, 0, 0)
+_sock_rig = box(0.10, 0.66, 0.10) | move(0, 0.72, 0)
+  | add(_strut | move(0, 0.98, 0))
+  | add(_strut | rot(0, 180, 0) | move(0, 0.98, 0))
+  | add(pipe(0.88, 0.76, 0.14, segs=8) | rot(90, 0, 0) | move(0, 1.64, 0))
+  | flat()
+  | unwrap()
+  | mat("brass_rig", color=(0.86, 0.68, 0.30), metallic=0.6, roughness=0.35)
+
+_b1 = loft([(1.62, sring(0.84, 0.00)), (2.82, sring(0.75, 0.06))], segs=8) | rot(-90, 0, 0)
+_b2 = loft([(2.80, sring(0.75, 0.06)), (4.00, sring(0.65, 0.20))], segs=8) | rot(-90, 0, 0)
+_b3 = loft([(3.98, sring(0.65, 0.20)), (5.18, sring(0.55, 0.42))], segs=8) | rot(-90, 0, 0)
+_b4 = loft([(5.16, sring(0.55, 0.42)), (6.36, sring(0.43, 0.72))], segs=8) | rot(-90, 0, 0)
+
+_sock = _b1 | add(_b3)
+  | flat()
+  | unwrap()
+  | mat("sock_red", color=(0.87, 0.23, 0.23), roughness=0.7)
+
+_sock_stripes = _b2 | add(_b4)
+  | flat()
+  | unwrap()
+  | mat("sock_white", color=(0.98, 0.97, 0.94), roughness=0.7)
+
+inst(_sock_rig, at=(0, 0, 17.4), name="sock_rig")
+inst(_sock, at=(0, 0, 17.4), name="sock")
+inst(_sock_stripes, at=(0, 0, 17.4), name="sock_stripes")

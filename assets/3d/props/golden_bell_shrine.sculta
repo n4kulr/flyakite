@@ -1,0 +1,64 @@
+# GoldenBellShrine — floating temple-bell pavilion (flyakite, Cloud -> Storm band)
+# Z-up, 1.0 = 1 stud. Pivot; the plinth top sits at z = 0, centred. ~30 wide, ~32 tall above
+# the plinth, with a rock spire and cloud skirt hanging ~34 below.
+# Four crimson posts carry a two-tier square roof. The giant gold `bell` and its `glow_bell_rim`
+# hang free inside so code can bob them together (both are centred on x = y = 0).
+
+N = 9
+def wob(i, ph) = 1.0 + 0.13 * sin(3 * 2 * pi * i / N + ph) + 0.07 * sin(5 * 2 * pi * i / N + 2 * ph)
+def rg(r, ph) = [(r * wob(i, ph) * cos(2 * pi * i / N), r * wob(i, ph) * sin(2 * pi * i / N)) for i in range(N)]
+def ring(n, r, ph, k) = [(r * (1 + k * sin(3 * 2 * pi * i / n + ph)) * cos(2 * pi * i / n), r * (1 + k * sin(3 * 2 * pi * i / n + ph)) * sin(2 * pi * i / n)) for i in range(n)]
+
+plinth = cyl(15.2, 4.5, segs=8) | move(0, 0, -2.25) | rot(0, 0, 22.5)
+  | add(cyl(16.2, 1.6, segs=8) | move(0, 0, -5.2) | rot(0, 0, 22.5))
+  | flat()
+  | unwrap()
+  | mat("marble", color=(0.98, 0.96, 0.93), roughness=0.5)
+
+plinth_trim = pipe(15.5, 14.2, 0.7, segs=8, z0=-0.5) | rot(0, 0, 22.5)
+  | flat()
+  | unwrap()
+  | mat("gold", color=(1.0, 0.81, 0.26), metallic=0.6, roughness=0.35)
+
+_post = cyl(1.2, 21.2, segs=6, z0=-0.2)
+posts = _post | move(8.0, 8.0, 0) | add(_post | move(-8.0, 8.0, 0)) | add(_post | move(8.0, -8.0, 0)) | add(_post | move(-8.0, -8.0, 0))
+  | flat()
+  | unwrap()
+  | mat("crimson", color=(0.82, 0.22, 0.20), roughness=0.6)
+
+roof = cone(21.5, 12.0, 4.4, segs=4, z0=20.6) | rot(0, 0, 45)
+  | add(cone(13.0, 2.2, 5.6, segs=4, z0=24.6) | rot(0, 0, 45))
+  | flat()
+  | unwrap()
+  | mat("roof_crimson", color=(0.72, 0.16, 0.17), roughness=0.55)
+
+roof_trim = cone(21.9, 21.0, 0.9, segs=4, z0=20.2) | rot(0, 0, 45)
+  | add(cone(13.4, 12.6, 0.8, segs=4, z0=24.2) | rot(0, 0, 45))
+  | add(cone(1.4, 0.0, 4.4, segs=6, z0=29.8))
+  | add(cyl(0.35, 8.6, segs=4, z0=13.0))
+  | flat()
+  | unwrap()
+  | mat("gold_trim", color=(1.0, 0.81, 0.26), metallic=0.6, roughness=0.35)
+
+# Bell centred on its own origin, then hung at z = 10.5.
+bell = revolve([(0, 5.25), (1.8, 5.2), (2.8, 4.2), (3.1, 1.4), (3.4, -2.2), (4.0, -4.2), (4.25, -5.25), (0, -5.25)], segs=12)
+  | move(0, 0, 10.5)
+  | smooth(50)
+  | unwrap()
+  | mat("bell_gold", color=(1.0, 0.76, 0.22), metallic=0.8, roughness=0.3)
+
+glow_bell_rim = pipe(4.9, 3.5, 1.2, segs=12, z0=4.4)
+  | flat()
+  | unwrap()
+  | mat("glow_bell_rim", color=(1.0, 0.92, 0.52), emissive=(1.0, 0.86, 0.40), emissive_strength=2.2)
+
+rock = loft([(-34.0, rg(1.6, 0.4)), (-24.0, rg(6.0, 1.5)), (-12.0, rg(10.5, 2.4)), (-5.0, rg(12.0, 0.7))], segs=9)
+  | rot(0, 0, 18)
+  | flat()
+  | unwrap()
+  | mat("rock", color=(0.55, 0.50, 0.58), roughness=0.95)
+
+cloud = loft([(-11.0, ring(12, 11.0, 0.3, 0.12)), (-7.5, ring(12, 17.5, 1.2, 0.16)), (-3.6, ring(12, 16.0, 0.8, 0.2)), (-1.6, ring(12, 9.0, 2.1, 0.15))], segs=12)
+  | flat()
+  | unwrap()
+  | mat("cloud", color=(0.98, 0.96, 1.0, 0.8), roughness=1.0)

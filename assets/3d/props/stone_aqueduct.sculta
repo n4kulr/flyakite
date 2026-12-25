@@ -1,0 +1,26 @@
+# StoneAqueduct — three-arch floating aqueduct span carrying a glowing water channel (flyakite)
+# Z-up, 1.0 = 1 stud. Base-centre pivot; pier feet at z = 0. ~60 long (X), ~8 wide, ~26 tall.
+# Stacked span with arched openings, corbelled cornice, translucent `water` channel on top.
+
+span = box(60.0, 7.0, 22.0, z0=0.0)
+  | cut(cyl(7.0, 12.0, segs=12) | rot(90, 0, 0) | move(-19.0, 0, 9.0))
+  | cut(cyl(7.0, 12.0, segs=12) | rot(90, 0, 0) | move(0.0, 0, 9.0))
+  | cut(cyl(7.0, 12.0, segs=12) | rot(90, 0, 0) | move(19.0, 0, 9.0))
+  | cut(box(14.0, 12.0, 9.0, z0=-1.0) | move(-19.0, 0, 0))
+  | cut(box(14.0, 12.0, 9.0, z0=-1.0) | move(0.0, 0, 0))
+  | cut(box(14.0, 12.0, 9.0, z0=-1.0) | move(19.0, 0, 0))
+  | flat()
+  | unwrap()
+  | mat("stone", color=(0.88, 0.83, 0.74), roughness=0.85)
+
+cornice = box(62.0, 9.0, 1.4, z0=21.6)
+  | add(box(62.0, 2.0, 2.4, z0=22.8) | move(0, 3.5, 0))
+  | add(box(62.0, 2.0, 2.4, z0=22.8) | move(0, -3.5, 0))
+  | flat()
+  | unwrap()
+  | mat("cornice", color=(0.78, 0.70, 0.60), roughness=0.85)
+
+water = box(62.0, 5.0, 1.6, z0=23.0)
+  | flat()
+  | unwrap()
+  | mat("water", color=(0.50, 0.85, 1.0, 0.65), emissive=(0.3, 0.6, 0.8), emissive_strength=0.6)

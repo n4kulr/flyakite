@@ -1,0 +1,104 @@
+# World Portal Arch — Sculpted Sky Harbor inter-world gateway (flyakite)
+# Coordinates: Z-up in Sculta (1.0 = 1 Roblox stud). ~14w x 4d x 15h studs, base at z=0.
+# Stepped stone plinth, twin beveled rune pillars, sweeping curved arch top,
+# floating diamond keystone crest, and translucent glowing vortex center pane.
+
+def chamfer_rect(hw, hd, c) = [
+  (-hw + c, -hd), (hw - c, -hd), (hw, -hd + c), (hw, hd - c),
+  (hw - c, hd), (-hw + c, hd), (-hw, hd - c), (-hw, -hd + c)
+]
+
+# 1. Stepped chamfered stone plinth (z = 0.0 .. 1.30, 14.0w x 4.0d)
+_step1 = extrude2d(chamfer_rect(7.0, 2.0, 0.45), 0.0, 0.65)
+_step2 = extrude2d(chamfer_rect(6.3, 1.65, 0.35), 0.62, 1.30)
+stone_plinth = _step1
+  | add(_step2)
+  | flat()
+  | unwrap()
+  | mat("portal_stone_dark", color=(0.56, 0.58, 0.64), metallic=0.0, roughness=0.86)
+
+# 2. Twin beveled rune pillars + sweeping curved arch top (z = 1.26 .. 14.20)
+_pillar_base = extrude2d(chamfer_rect(1.30, 1.30, 0.26), 1.26, 2.15)
+_pillar_shaft = extrude2d(chamfer_rect(1.02, 1.02, 0.22), 2.10, 8.70)
+_pillar_cap = extrude2d(chamfer_rect(1.28, 1.28, 0.24), 8.64, 9.25)
+_pillar = _pillar_base | add(_pillar_shaft) | add(_pillar_cap)
+
+# Sweeping semicircular arch via half-pipe cut (inner R=3.95, outer R=5.55, centered at z=8.65)
+_half_cut = box(14.0, 4.0, 7.0, z0=-7.0)
+_arch_body = pipe(5.55, 3.95, 1.90, segs=24)
+  | rot(90, 0, 0)
+  | cut(_half_cut)
+  | move(0, 0, 8.65)
+
+# Sculpted keystone cradle brackets flanking the floating diamond apex
+_arch_brackets = (box(0.55, 2.15, 1.15) | rot(0, 22, 0) | move(-1.55, 0, 13.75))
+  | add(box(0.55, 2.15, 1.15) | rot(0, -22, 0) | move(1.55, 0, 13.75))
+
+arch_stone = (_pillar | move(-4.75, 0, 0))
+  | add(_pillar | move(4.75, 0, 0))
+  | add(_arch_body)
+  | add(_arch_brackets)
+  | flat()
+  | unwrap()
+  | mat("portal_stone_light", color=(0.74, 0.76, 0.80), metallic=0.0, roughness=0.80)
+
+# 3. Brass/gold architectural trim along the arch rim & pillar collars
+_arch_trim = pipe(5.82, 5.42, 2.12, segs=24)
+  | rot(90, 0, 0)
+  | cut(_half_cut)
+  | move(0, 0, 8.65)
+_collar = extrude2d(chamfer_rect(1.16, 1.16, 0.22), 2.12, 2.38)
+  | add(extrude2d(chamfer_rect(1.16, 1.16, 0.22), 8.42, 8.68))
+
+arch_gold_trim = _arch_trim
+  | add(_collar | move(-4.75, 0, 0))
+  | add(_collar | move(4.75, 0, 0))
+  | flat()
+  | unwrap()
+  | mat("portal_gold", color=(0.90, 0.70, 0.24), metallic=0.86, roughness=0.26)
+
+# 4. Glowing cyan rune inlays on both pillars (front -Y and back +Y, 3 per face)
+_rune_glyph = extrude2d([(0.0, 0.56), (0.34, 0.0), (0.0, -0.56), (-0.34, 0.0)], -0.10, 0.10) | rot(90, 0, 0)
+_rune_col = _rune_glyph | move(0, 0, 3.45)
+  | add(_rune_glyph | move(0, 0, 5.40))
+  | add(_rune_glyph | move(0, 0, 7.35))
+_rune_pair = (_rune_col | move(0, -1.02, 0)) | add(_rune_col | move(0, 1.02, 0))
+pillar_runes = (_rune_pair | move(-4.75, 0, 0))
+  | add(_rune_pair | move(4.75, 0, 0))
+  | flat()
+  | unwrap()
+  | mat("rune_cyan", color=(0.35, 0.94, 1.0), emissive=(0.22, 0.85, 1.0), emissive_strength=2.8)
+
+# 5. Floating diamond keystone crest hovering visibly above the crown (z = 14.70 .. 16.02)
+_dia_top = cone(0.68, 0.02, 0.72, segs=4, z0=15.32)
+_dia_bot = cone(0.68, 0.02, 0.72, segs=4, z0=0.0) | rot(180, 0, 0) | move(0, 0, 15.34)
+keystone_gem = _dia_top
+  | add(_dia_bot)
+  | flat()
+  | unwrap()
+  | mat("keystone_crystal", color=(0.35, 0.90, 1.0), metallic=0.1, roughness=0.15, emissive=(0.22, 0.84, 1.0), emissive_strength=3.0)
+
+keystone_halo = pipe(1.06, 0.88, 0.16, segs=12)
+  | rot(90, 0, 0)
+  | move(0, 0, 15.33)
+  | flat()
+  | unwrap()
+  | mat("keystone_gold", color=(0.95, 0.76, 0.26), metallic=0.90, roughness=0.22)
+
+# 6. Translucent glowing vortex center pane filling the archway opening
+_vortex_top = cyl(4.02, 0.18, segs=24, axis=y)
+  | cut(box(10.0, 2.0, 6.0, z0=-6.0))
+  | move(0, 0, 8.65)
+_vortex_bot = box(8.04, 0.18, 7.42, z0=1.28)
+vortex_pane = _vortex_top
+  | add(_vortex_bot)
+  | flat()
+  | unwrap()
+  | mat("portal_vortex", color=(0.22, 0.78, 1.0), alpha=0.52, roughness=0.15, emissive=(0.16, 0.68, 1.0), emissive_strength=2.2)
+
+# Glowing concentric inner portal energy rings suspended in the vortex center
+vortex_ring = (pipe(2.34, 2.12, 0.24, segs=16) | rot(90, 0, 0) | move(0, 0, 7.5))
+  | add(pipe(1.24, 1.06, 0.24, segs=12) | rot(90, 0, 0) | move(0, 0, 7.5))
+  | flat()
+  | unwrap()
+  | mat("vortex_swirl", color=(0.65, 0.96, 1.0), alpha=0.82, emissive=(0.45, 0.92, 1.0), emissive_strength=3.0)

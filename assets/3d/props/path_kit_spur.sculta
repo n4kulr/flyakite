@@ -1,0 +1,16 @@
+# PathKit Spur — 6-wide timber plank spur tile, 10 long (flyakite, Sky Harbor)
+# Z-up, 1.0 = 1 stud. Pivot = TOP centre of the boards (z = 0). Long axis = Sculta Y.
+# Ten cross boards with small gaps over two dark stringers: friendly boardwalk rhythm.
+
+_board = box(6.0, 0.88, 0.3, z0=-0.3)
+boards = _board | move(0, -4.5, 0)
+  | add(_board, at=[(0, -3.5 + i, 0) for i in range(9)])
+  | flat()
+  | unwrap()
+  | mat("plank_light", color=(0.85, 0.67, 0.45), roughness=0.8)
+
+stringers = box(0.6, 10.0, 0.5, z0=-0.75, at=(-2.2, 0, 0))
+  | add(box(0.6, 10.0, 0.5, z0=-0.75, at=(2.2, 0, 0)))
+  | flat()
+  | unwrap()
+  | mat("plank_dark", color=(0.47, 0.31, 0.20), roughness=0.8)

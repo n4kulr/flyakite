@@ -1,0 +1,75 @@
+# Seed Sprite — Uncommon Breeze creature (flyakite)
+# Z-up, 1.0 = 1 stud, +Y = face. Body centre ~ origin, ~2.4 wide (leaves), ~2.6 tall (puff).
+# A round seed-pod sprite floating under a glowing dandelion puff (`glow_puff`): 10 pappus stalks
+# with fluffy tips, two leaf wings (wing_L / wing_R hinge), curly root tail, and symmetric catchlights.
+# Uncommon cue: the glowing seed puff crown. Target: 900-1,200 tris.
+
+def ball(r, k=6, n=12) = revolve([(r * sin(pi * i / k), -r * cos(pi * i / k)) for i in range(k + 1)], segs=n)
+
+# 1. Smooth plump seed-pod body.
+body = ball(0.55, 8, 16) | scale(1.0, 0.95, 1.05)
+  | smooth(angle=70)
+  | unwrap()
+  | mat("seed_body", color=(0.80, 0.90, 0.52), roughness=0.6)
+
+# 2. Acorn-like seed cap on the crown.
+cap = ball(0.40, 4, 12) | scale(1.0, 1.0, 0.45) | move(0.0, 0.0, 0.50)
+  | smooth(angle=70)
+  | unwrap()
+  | mat("seed_cap", color=(0.55, 0.40, 0.25), roughness=0.7)
+
+# 3. Pappus: stem and 10 thin stalks fanning cleanly from a hub above the cap.
+_stalk = cone(0.025, 0.012, 0.75, segs=4, z0=0.0) | rot(0, 52, 0)
+stalks = cyl(0.035, 0.5, segs=5, z0=0.55)
+  | add(_stalk | radial(10, r=0.0) | move(0.0, 0.0, 1.02))
+  | flat()
+  | unwrap()
+  | mat("stalk_cream", color=(0.96, 0.94, 0.84), roughness=0.7)
+
+# 4. Glowing dandelion puff tips (`glow_*` Neon convention).
+_fluff = ball(0.11, 3, 6)
+glow_puff = _fluff | radial(10, r=0.60) | move(0.0, 0.0, 1.50)
+  | add(ball(0.12, 3, 6) | move(0.0, 0.0, 1.05))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("glow_puff", color=(1.0, 1.0, 1.0), emissive=(0.90, 0.96, 1.0), emissive_strength=0.8)
+
+# 5. Curly root tail underneath.
+root_tail = tube([(0.0, -0.1, -0.5), (0.05, -0.2, -0.75), (-0.06, -0.15, -0.95), (0.02, -0.02, -1.05)], r=0.05)
+  | smooth(angle=60)
+  | unwrap()
+  | mat("seed_cap", color=(0.55, 0.40, 0.25), roughness=0.7)
+
+# 6. Glossy dark eyes + symmetric surface-hugging catchlights.
+eye_dark = ball(0.12, 4, 8) | scale(0.92, 0.50, 1.10) | rot(0, 0, 22) | move(0.20, 0.475, 0.08)
+  | add(ball(0.12, 4, 8) | scale(0.92, 0.50, 1.10) | rot(0, 0, -22) | move(-0.20, 0.475, 0.08))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eye_dark", color=(0.04, 0.04, 0.08), metallic=0.25, roughness=0.08)
+
+glow_eyes = ball(0.034, 2, 6) | move(0.235, 0.515, 0.12)
+  | add(ball(0.034, 2, 6) | move(-0.235, 0.515, 0.12))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eye_catchlight", color=(1.0, 1.0, 1.0), emissive=(1.0, 1.0, 1.0), emissive_strength=1.9)
+
+# 7. Rosy cheeks contoured smoothly to the seed pod.
+blush = ball(0.072, 3, 8) | scale(1.18, 0.48, 0.70) | rot(0, 0, 35) | move(0.34, 0.40, -0.08)
+  | add(ball(0.072, 3, 8) | scale(1.18, 0.48, 0.70) | rot(0, 0, -35) | move(-0.34, 0.40, -0.08))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("blush", color=(1.0, 0.60, 0.55), roughness=0.7)
+
+# 8. Leaf wings: pointed leaf outline, hinge at local origin, extending +X (s = 1).
+def leaf_r() = extrude2d([(0.0, 0.0), (0.30, 0.20), (0.75, 0.24), (1.15, 0.08), (0.80, -0.14), (0.35, -0.14)], -0.025, 0.025)
+def leaf_l() = extrude2d([(0.0, 0.0), (-0.35, -0.14), (-0.80, -0.14), (-1.15, 0.08), (-0.75, 0.24), (-0.30, 0.20)], -0.025, 0.025)
+_wing_R = leaf_r()
+  | smooth(angle=40)
+  | unwrap()
+  | mat("leaf_green", color=(0.36, 0.74, 0.32), roughness=0.6)
+_wing_L = leaf_l()
+  | smooth(angle=40)
+  | unwrap()
+  | mat("leaf_green", color=(0.36, 0.74, 0.32), roughness=0.6)
+inst(_wing_R, at=(0.48, -0.05, 0.12), rot=(0, -20, 0), name="wing_R")
+inst(_wing_L, at=(-0.48, -0.05, 0.12), rot=(0, 20, 0), name="wing_L")

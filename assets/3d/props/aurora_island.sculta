@@ -1,0 +1,170 @@
+# Aurora Island — World 5 (AURORA CROWN) floating launch island (flyakite)
+# Z-up, 1.0 = 1 stud. Pivot = deck-top centre (walkable deck surface at z = 0).
+# Sculta +Y = Roblox -Z (North / open launch lane x in [-10, +10]).
+# Sculta -Y = Roblox +Z (South / Return Portal bay at (0, -18), open rail gap x in [-12.8, +12.8]).
+# Required nodes: `launch_pad` (top z = 1.0, r = 4.0), `glow_pad`, `glow_lanterns`,
+#                 `glow_arcs`, `glow_crystals`.
+
+R_RAIL = 25.6
+R_CHORD = R_RAIL * cos(15 * pi / 180)
+
+# True 6-sided hexagonal prism + 6-sided pyramid tip crystal (30 tris each, zero booleans!).
+def hex_crys(r, hs, ht) = revolve([(0, -0.5), (r, -0.5), (r, hs), (0.04, hs + ht), (0, hs + ht)], segs=6)
+
+# Faceted 6-point celestial star-polygon ring for sculpted tiered deep-violet strata.
+def star_r(i, r_out, r_in) = 0.5 * (r_out + r_in) + 0.5 * (r_out - r_in) * cos(pi * i)
+def star_ring(r_out, r_in, ph) = [
+  (
+    star_r(i, r_out, r_in) * cos(2 * pi * i / 12 + ph),
+    star_r(i, r_out, r_in) * sin(2 * pi * i / 12 + ph)
+  ) for i in range(12)
+]
+
+# 1. Luminous amethyst stone dais (16-sided crown deck, r = 29.6) + rose-gold cornice trim (r = 31.6).
+deck = cyl(29.6, 1.5, segs=16, z0=-1.5)
+  | flat()
+  | unwrap()
+  | mat("deck_amethyst", color=(0.64, 0.48, 0.92), roughness=0.45)
+
+rim = revolve([(0, -3.0), (30.4, -3.0), (31.8, -1.6), (31.4, -0.9), (0, -0.9)], segs=16)
+  | flat()
+  | unwrap()
+  | mat("rim_rosegold", color=(1.0, 0.74, 0.88), metallic=0.55, roughness=0.30)
+
+# 2. Sculpted tiered deep-violet celestial stone strata (NO smooth carrot cone!).
+rock_upper = loft([
+    (-10.0, star_ring(26.5, 22.8, 0.0)),
+    (-8.8, star_ring(28.5, 24.5, 0.0)),
+    (-2.8, star_ring(30.4, 27.6, 0.0))
+  ], segs=12)
+  | flat()
+  | unwrap()
+  | mat("celestial_violet", color=(0.44, 0.28, 0.70), roughness=0.78)
+
+rock_lower = loft([
+    (-24.0, star_ring(8.2, 6.4, 0.26)),
+    (-18.2, star_ring(14.8, 12.0, 0.26)),
+    (-17.0, star_ring(19.5, 16.0, 0.26)),
+    (-9.6, star_ring(22.2, 18.8, 0.26))
+  ], segs=12)
+  | flat()
+  | unwrap()
+  | mat("celestial_deep", color=(0.28, 0.18, 0.52), roughness=0.84)
+
+# Hanging faceted hexagonal crystal stalactites under the celestial stone core!
+stalactites = (hex_crys(3.6, 8.5, 6.0) | rot(180, 0, 0) | move(0, 0, -21.0))
+  | add(hex_crys(2.1, 6.0, 4.2) | rot(180, 4, 15) | move(11.5, 8.5, -14.5))
+  | add(hex_crys(2.2, 6.4, 4.4) | rot(180, -4, -15) | move(-12.0, 8.0, -14.5))
+  | add(hex_crys(2.0, 5.8, 4.0) | rot(180, 5, 30) | move(10.5, -10.5, -14.8))
+  | add(hex_crys(1.9, 5.5, 3.8) | rot(180, -5, -30) | move(-11.0, -9.8, -14.8))
+  | add(hex_crys(1.8, 5.0, 3.6) | rot(180, 0, 45) | move(18.5, -1.0, -8.5))
+  | add(hex_crys(1.8, 5.0, 3.6) | rot(180, 0, -45) | move(-18.5, 1.5, -8.5))
+  | flat()
+  | unwrap()
+  | mat("crystal_stalactites", color=(0.76, 0.52, 1.0), roughness=0.22)
+
+# 3. Central marble Kite Launch Pad (top z = 1.0, r = 4.0) + aurora-magenta glow disc.
+launch_pad = revolve([(0, -0.1), (4.7, -0.1), (4.7, 0.42), (4.0, 0.42), (4.0, 1.0), (0, 1.0)], segs=12)
+  | flat()
+  | unwrap()
+  | mat("launch_pad", color=(0.95, 0.93, 0.96), roughness=0.38)
+
+glow_pad = cyl(3.0, 0.12, segs=12, z0=0.96)
+  | flat()
+  | unwrap()
+  | mat("glow_pad", color=(1.0, 0.42, 0.84), emissive=(1.0, 0.42, 0.84), emissive_strength=2.0)
+
+# 4. Collision-safe, zero-overhang segmented rose-gold railings (East & West flanks only).
+#    Leaves North launch overlook (x in [-12.8, +12.8]) and South Return Portal bay (x in [-12.8, +12.8]) WIDE OPEN!
+def rail_seg(a_deg) = (
+  box(0.38, 12.5, 0.36, z0=1.85)
+  | add(box(0.26, 12.5, 0.24, z0=0.90))
+  | rot(0, 0, a_deg)
+  | move(R_CHORD * cos(a_deg * pi / 180), R_CHORD * sin(a_deg * pi / 180), 0)
+)
+
+rail_east = rail_seg(-45)
+  | add(rail_seg(-15))
+  | add(rail_seg(15))
+  | add(rail_seg(45))
+  | flat()
+  | unwrap()
+  | mat("rail_rosegold", color=(0.98, 0.72, 0.88), metallic=0.52, roughness=0.32)
+
+rail_west = rail_seg(135)
+  | add(rail_seg(165))
+  | add(rail_seg(195))
+  | add(rail_seg(225))
+  | flat()
+  | unwrap()
+  | mat("rail_rosegold", color=(0.98, 0.72, 0.88), metallic=0.52, roughness=0.32)
+
+def pt(r, deg) = (r * cos(deg * pi / 180), r * sin(deg * pi / 180), 0)
+
+_corner_post = box(0.78, 0.78, 5.1, z0=-0.2)
+  | add(box(1.50, 1.50, 0.30, z0=6.25))
+_mid_post = box(0.60, 0.60, 2.45, z0=-0.2)
+
+rail_posts = _corner_post | move(R_RAIL * cos(60 * pi / 180), R_RAIL * sin(60 * pi / 180), 0)
+  | add(_corner_post, at=[pt(R_RAIL, 120), pt(R_RAIL, 240), pt(R_RAIL, 300)])
+  | add(_mid_post, at=[pt(R_RAIL, -30), pt(R_RAIL, 0), pt(R_RAIL, 30), pt(R_RAIL, 150), pt(R_RAIL, 180), pt(R_RAIL, 210)])
+  | flat()
+  | unwrap()
+  | mat("rail_rosegold", color=(0.98, 0.72, 0.88), metallic=0.52, roughness=0.32)
+
+# Faceted diamond lantern gems atop the 4 gateway posts.
+_gem = revolve([(0, 4.85), (0.82, 5.55), (0, 6.30)], segs=4)
+glow_lanterns = _gem | move(R_RAIL * cos(60 * pi / 180), R_RAIL * sin(60 * pi / 180), 0)
+  | add(_gem, at=[pt(R_RAIL, 120), pt(R_RAIL, 240), pt(R_RAIL, 300)])
+  | flat()
+  | unwrap()
+  | mat("glow_lanterns", color=(1.0, 0.42, 0.84), emissive=(1.0, 0.42, 0.84), emissive_strength=2.2)
+
+# 5. Twin sweeping neon StarlightArcs soaring over the East & West flanks (echoing LobbySystem.luau:3096!).
+#    Stays strictly outside x in [-10, +10] and anchored well inside R_RAIL = 25.6 (ZERO clipping!).
+_arc_prof = [(0, 0.72), (0.50, 0), (0, -0.72), (-0.50, 0)]
+_arc_E_path = bezier([(19.2, -9.2, -0.4), (18.2, -1.5, 16.5), (14.4, 10.5, 22.0), (14.6, 17.6, -0.4)], segs=12)
+_arc_W_path = bezier([(-19.2, -9.2, -0.4), (-18.2, -1.5, 16.5), (-14.4, 10.5, 22.0), (-14.6, 17.6, -0.4)], segs=12)
+
+glow_arcs = sweep(_arc_prof, _arc_E_path)
+  | add(sweep(_arc_prof, _arc_W_path))
+  | flat()
+  | unwrap()
+  | mat("glow_arcs_magenta", color=(1.0, 0.48, 0.88), emissive=(1.0, 0.44, 0.86), emissive_strength=2.3)
+
+# Complementary inner aurora-cyan StarlightArc ribbons (dual-tone magenta + cyan aurora!).
+_arc_prof2 = [(0, 0.46), (0.34, 0), (0, -0.46), (-0.34, 0)]
+_arc_E2_path = bezier([(17.6, -8.5, -0.4), (16.5, -1.0, 12.5), (13.4, 9.5, 17.5), (13.6, 16.4, -0.4)], segs=10)
+_arc_W2_path = bezier([(-17.6, -8.5, -0.4), (-16.5, -1.0, 12.5), (-13.4, 9.5, 17.5), (-13.6, 16.4, -0.4)], segs=10)
+
+glow_arcs_cyan = sweep(_arc_prof2, _arc_E2_path)
+  | add(sweep(_arc_prof2, _arc_W2_path))
+  | flat()
+  | unwrap()
+  | mat("glow_arcs_cyan", color=(0.45, 0.96, 1.0), emissive=(0.42, 0.95, 1.0), emissive_strength=2.3)
+
+# 6. Asymmetric clusters of hexagonal prism+pyramid crystals along the outer rim terrace (r ~ 28.2..28.8,
+#    completely outside the R_RAIL = 25.6 railing -> ZERO clipping! Due North x in [-10, +10] 100% OPEN!).
+crystals = (hex_crys(1.75, 10.2, 4.4) | rot(-14, -14, 10) | move(-21.2, 19.6, -0.3))
+  | add(hex_crys(1.20, 6.4, 2.9) | rot(-18, -22, 30) | move(-23.4, 16.8, -0.3))
+  | add(hex_crys(0.90, 4.2, 2.0) | rot(-10, -26, 48) | move(-24.8, 14.4, -0.3))
+  | add(hex_crys(1.65, 8.6, 3.8) | rot(-14, 14, -10) | move(21.4, 19.2, -0.3))
+  | add(hex_crys(1.10, 5.4, 2.6) | rot(-16, 22, -25) | move(23.6, 16.4, -0.3))
+  | add(hex_crys(1.55, 7.6, 3.4) | rot(8, -18, 15) | move(-27.6, -6.2, -0.3))
+  | add(hex_crys(1.05, 4.8, 2.2) | rot(14, -24, 40) | move(-26.6, -9.4, -0.3))
+  | add(hex_crys(1.60, 8.2, 3.6) | rot(10, 18, -15) | move(27.5, -7.0, -0.3))
+  | add(hex_crys(1.05, 5.0, 2.4) | rot(14, 24, -35) | move(26.3, -10.2, -0.3))
+  | add(hex_crys(0.85, 3.6, 1.8) | rot(6, 28, -5) | move(28.0, -4.0, -0.3))
+  | flat()
+  | unwrap()
+  | mat("crystals_amethyst", color=(0.82, 0.56, 1.0), roughness=0.20)
+
+# Glowing accent hexagonal mini-crystals anchored cleanly at the StarlightArc feet (well inside rails -> ZERO clipping!).
+glow_crystals = (hex_crys(0.75, 2.8, 1.6) | rot(-10, -14, 0) | move(-15.4, 17.8, -0.2))
+  | add(hex_crys(0.75, 2.8, 1.6) | rot(-10, 14, 0) | move(15.4, 17.8, -0.2))
+  | add(hex_crys(0.70, 2.4, 1.5) | rot(8, -12, 20) | move(-19.8, -10.2, -0.2))
+  | add(hex_crys(0.70, 2.4, 1.5) | rot(8, 12, -20) | move(19.8, -10.2, -0.2))
+  | add(hex_crys(1.55, 4.2, 3.2) | rot(180, 0, 30) | move(0, 0, -28.6))
+  | flat()
+  | unwrap()
+  | mat("glow_crystals", color=(0.50, 0.96, 1.0), emissive=(0.45, 0.94, 1.0), emissive_strength=2.2)

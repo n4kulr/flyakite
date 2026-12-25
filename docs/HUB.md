@@ -14,6 +14,7 @@
 
 ## Decisions
 - **Already agreed:**
+  - **World = Sky Harbor Island (Decision B) + Sculta-Only & Edit-Mode Pre-Placed World:** Every 3D model is authored in Sculta (`assets/3d/**/*.sculta`), imported to `ReplicatedStorage/Assets`, and permanently placed in Studio Edit Mode (`workspace.LobbyWorld` + `workspace.WorldBackdrop`) via `scripts/studio-assemble-*.luau`; runtime server/client code binds directly to the pre-placed Studio world without respawning procedural Parts. Studio `SkyIslands` corridor monuments stay until dedicated large-scale Sculta replacements ship.
   - Paid `2× Luck` (in-game gated Dev Product, 149 R$) + `Ascend` ship first Saturday with Aurora.
   - **Kaif's UI workflow:** Claude Design (palette/layout) → Claude Desktop/Code + **Roblox Studio MCP** directly into `DEV - flyakite` `StarterGui` & `ReplicatedStorage/UI` (no Rojo/Rokit/Git needed for Kaif; follows [UI-CONTRACT.md](UI-CONTRACT.md)).
   - **Roblox Group:** **Naeva Studios (`4245211`)** — Owner meets 2FA + ID-verification requirements; Kaif (`kaifchocho`) has the **Developer** role.

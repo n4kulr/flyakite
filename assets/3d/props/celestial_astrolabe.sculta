@@ -1,0 +1,110 @@
+# CelestialAstrolabe — floating observatory sculpture with 3 concentric spinning rings (flyakite, Storm -> Aurora)
+# Z-up, 1.0 = 1 stud. Pivot = base-centre where the brass plinth sits on the stepped violet-slate rock (z = 0).
+# Glowing central star core `glow_core` hovers at HUB_Z = 28.0.
+# 3 concentric brass/gold orbital rings authored via `inst()` centred at EXACTLY (0, 0, HUB_Z):
+#   `ring_1` (r = 7.4..9.0, max 9.8), `ring_2` (r = 11.4..13.2, max 14.2), `ring_3` (r = 15.8..18.0, max 19.8)
+# Radial clearances >= 1.4 studs between all rings, core (r <= 4.8), and plinth/cradle (r_in = 21.8, z <= 6.2),
+# so code can spin every ring cleanly on any axis about its local origin with zero wobble or clipping.
+
+HUB_Z = 28.0
+N = 10
+def wob(i, ph) = 1.0 + 0.11 * sin(3 * 2 * pi * i / N + ph) + 0.06 * cos(5 * 2 * pi * i / N + 2 * ph)
+def rg(r, ph) = [(r * wob(i, ph) * cos(2 * pi * i / N), r * wob(i, ph) * sin(2 * pi * i / N)) for i in range(N)]
+
+# 1. Floating stepped violet-slate base rock (z = -22..0.2), faceted angular strata.
+rock = loft([
+    (-22.0, rg(1.4, 0.5)),
+    (-14.5, rg(6.4, 1.4)),
+    (-13.2, rg(9.2, 1.4)),
+    (-6.5, rg(11.4, 2.2)),
+    (-5.2, rg(14.0, 2.2)),
+    (0.2, rg(13.6, 0.6))
+  ], segs=10)
+  | add(cone(3.2, 0.5, 11.0, segs=5) | rot(180, 14, 30) | move(9.0, 5.5, -5.5))
+  | add(cone(3.0, 0.5, 10.5, segs=5) | rot(180, -14, -150) | move(-8.8, -5.2, -5.8))
+  | add(cone(2.6, 0.4, 9.5, segs=5) | rot(180, -12, 110) | move(-4.5, 8.8, -7.0))
+  | flat()
+  | unwrap()
+  | mat("violet_slate", color=(0.30, 0.24, 0.46), roughness=0.88)
+
+# 2. Stepped brass plinth (z = -0.4..6.0) + wide outer meridian cradle arms rising cleanly outside ring_3 (r >= 21.8).
+def cradle_arm(side) = (
+  box(2.2, 2.8, 12.6) | rot(0, side * 46, 0) | move(side * 12.6, 0, 7.6)
+  | add(cyl(1.75, 3.2, segs=6) | rot(90, 0, 0) | move(side * 17.2, 0, 11.4))
+  | add(box(2.2, 2.8, 15.0) | rot(0, side * 16, 0) | move(side * 19.6, 0, 17.6))
+  | add(cyl(1.75, 3.2, segs=6) | rot(90, 0, 0) | move(side * 21.7, 0, 24.4))
+  | add(box(2.4, 3.0, 8.2) | rot(0, side * -6, 0) | move(side * 22.0, 0, 27.6))
+)
+
+plinth = revolve([
+    (0, -0.4), (11.2, -0.4), (11.2, 1.4), (9.4, 2.2), (9.4, 3.8),
+    (7.2, 4.4), (6.4, 5.8), (0, 5.8)
+  ], segs=8)
+  | add(cradle_arm(-1))
+  | add(cradle_arm(1))
+  | flat()
+  | unwrap()
+  | mat("plinth_brass", color=(0.68, 0.50, 0.22), metallic=0.78, roughness=0.38)
+
+# 3. Glowing central star core hovering at HUB_Z (max radius 4.8 < ring_1 inner 7.4).
+_spike = revolve([(0, -4.8), (1.3, 0), (0, 4.8)], segs=4)
+glow_core = revolve([(0, -3.2), (2.4, -2.0), (3.2, 0), (2.4, 2.0), (0, 3.2)], segs=6)
+  | add(_spike)
+  | add(_spike | rot(90, 0, 0))
+  | add(_spike | rot(0, 90, 0))
+  | move(0, 0, HUB_Z)
+  | flat()
+  | unwrap()
+  | mat("glow_core", color=(0.48, 0.96, 1.0), emissive=(0.40, 0.94, 1.0), emissive_strength=2.6)
+
+# 4. Glowing magenta cradle bearing gems (centred cleanly on cradle tips) & plinth inlay ring.
+_gem = revolve([(0, -1.7), (1.25, 0), (0, 1.7)], segs=4)
+glow_accents = (_gem | move(-21.6, 0, 32.5))
+  | add(_gem | move(21.6, 0, 32.5))
+  | add(pipe(8.8, 7.9, 0.45, segs=8, z0=3.75))
+  | flat()
+  | unwrap()
+  | mat("glow_accents", color=(1.0, 0.45, 0.88), emissive=(1.0, 0.40, 0.84), emissive_strength=2.2)
+
+# 5. Three concentric orbital rings via inst() centred at EXACTLY (0, 0, HUB_Z).
+#    ring_1 (innermost): r = 7.4..9.0, 4 cardinal star pips (max r = 9.7).
+_pip1 = box(1.2, 1.2, 1.2) | move(9.1, 0, 0)
+_r1 = pipe(9.0, 7.4, 1.5, segs=16, z0=-0.75)
+  | add(_pip1)
+  | add(_pip1 | rot(0, 0, 90))
+  | add(_pip1 | rot(0, 0, 180))
+  | add(_pip1 | rot(0, 0, 270))
+  | flat()
+  | unwrap()
+  | mat("ring_rosegold", color=(0.98, 0.72, 0.56), metallic=0.82, roughness=0.26)
+inst(_r1, at=(0, 0, HUB_Z), rot=(58, 22, 0), name="ring_1")
+
+#    ring_2 (middle): r = 11.4..13.2, 6 zodiac degree lugs (max r = 14.1).
+_lug2 = box(1.5, 1.4, 1.8) | move(13.35, 0, 0)
+_r2 = pipe(13.2, 11.4, 1.8, segs=18, z0=-0.9)
+  | add(_lug2)
+  | add(_lug2 | rot(0, 0, 60))
+  | add(_lug2 | rot(0, 0, 120))
+  | add(_lug2 | rot(0, 0, 180))
+  | add(_lug2 | rot(0, 0, 240))
+  | add(_lug2 | rot(0, 0, 300))
+  | flat()
+  | unwrap()
+  | mat("ring_gold", color=(1.0, 0.82, 0.32), metallic=0.84, roughness=0.26)
+inst(_r2, at=(0, 0, HUB_Z), rot=(-36, 54, 18), name="ring_2")
+
+#    ring_3 (outermost): r = 15.8..18.0, 8 cardinal/ordinal compass finials (max r = 19.7 < cradle 21.8).
+_fin3 = box(2.2, 1.6, 2.2) | move(18.6, 0, 0)
+_r3 = pipe(18.0, 15.8, 2.2, segs=20, z0=-1.1)
+  | add(_fin3)
+  | add(_fin3 | rot(0, 0, 45))
+  | add(_fin3 | rot(0, 0, 90))
+  | add(_fin3 | rot(0, 0, 135))
+  | add(_fin3 | rot(0, 0, 180))
+  | add(_fin3 | rot(0, 0, 225))
+  | add(_fin3 | rot(0, 0, 270))
+  | add(_fin3 | rot(0, 0, 315))
+  | flat()
+  | unwrap()
+  | mat("ring_brass", color=(0.88, 0.68, 0.28), metallic=0.80, roughness=0.30)
+inst(_r3, at=(0, 0, HUB_Z), rot=(78, -14, 0), name="ring_3")

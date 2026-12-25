@@ -1,0 +1,66 @@
+# MarbleColonnade — sunken marble temple ruin in a cloud bank (flyakite, Cloud -> Storm band)
+# Z-up, 1.0 = 1 stud. Pivot; the stylobate top sits at z = 0, centred. ~64 wide x ~30 deep,
+# ~40 tall to the pediment apex. Front row of six fluted columns, a ruined back row (one
+# broken, one fallen drum), gold frieze, triangular pediment and two glowing braziers.
+
+def ring(n, r, ph, k) = [(r * (1 + k * sin(3 * 2 * pi * i / n + ph)) * cos(2 * pi * i / n), r * (1 + k * sin(3 * 2 * pi * i / n + ph)) * sin(2 * pi * i / n)) for i in range(n)]
+
+stylobate = box(60.0, 26.0, 4.0, z0=-4.0)
+  | add(box(64.0, 30.0, 2.4, z0=-6.4))
+  | flat()
+  | unwrap()
+  | mat("marble", color=(0.98, 0.96, 0.94), roughness=0.45)
+
+# Column = base block + slightly tapered octagonal shaft + capital block (24 tall overall).
+_col = box(5.2, 5.2, 1.2, z0=0.0) | add(cone(2.2, 1.9, 21.6, segs=8, z0=1.2)) | add(box(5.4, 5.4, 1.2, z0=22.8))
+_broken = box(5.2, 5.2, 1.2, z0=0.0) | add(cone(2.2, 2.0, 12.0, segs=8, z0=1.2) | cut(box(8.0, 8.0, 6.0, z0=0.0) | rot(0, 24, 0) | move(0, 0, 12.0)))
+columns = _col | move(-25, 9, 0) | add(_col | move(-15, 9, 0)) | add(_col | move(-5, 9, 0))
+  | add(_col | move(5, 9, 0)) | add(_col | move(15, 9, 0)) | add(_col | move(25, 9, 0))
+  | add(_col | move(-25, -9, 0)) | add(_col | move(-5, -9, 0)) | add(_col | move(25, -9, 0))
+  | add(_broken | move(15, -9, 0))
+  | add(cone(2.1, 2.0, 7.0, segs=8, z0=-3.5) | rot(0, 90, 18) | move(8.0, -3.0, 2.1))
+  | flat()
+  | unwrap()
+  | mat("column_marble", color=(0.96, 0.94, 0.92), roughness=0.5)
+
+# Pure half-space diagonal corner cutter (x_local >= 0 annihilated) so ZERO sliver can survive.
+# Tilted so upper pediment/cornice break back further than lower architrave, keeping (25, -9) supported.
+_ruin_cut = box(80.0, 80.0, 80.0) | move(40.0, 0.0, 0.0) | rot(0, -22, 0) | rot(0, 0, -35) | move(28.8, -7.5, 29.0)
+
+entablature = box(62.0, 24.0, 4.0, z0=24.0) | move(0, 1.0, 0)
+  | add(box(64.0, 26.0, 1.0, z0=29.4) | move(0, 1.0, 0))
+  | cut(_ruin_cut)
+  | flat()
+  | unwrap()
+  | mat("entablature", color=(0.95, 0.93, 0.90), roughness=0.45)
+
+frieze = box(62.6, 24.6, 1.4, z0=28.0) | move(0, 1.0, 0)
+  | cut(_ruin_cut)
+  | flat()
+  | unwrap()
+  | mat("gold", color=(1.0, 0.81, 0.26), metallic=0.6, roughness=0.35)
+
+# Triangular pediment prism, apex up, 60 wide x 9 tall, seated cleanly on cornice top (z = 30.4).
+pediment = cyl(1.0, 24.0, segs=3) | rot(0, 0, 90) | rot(90, 0, 0) | scale(34.6, 1.0, 6.0) | move(0, 1.0, 33.4)
+  | cut(_ruin_cut)
+  | flat()
+  | unwrap()
+  | mat("pediment", color=(0.97, 0.95, 0.93), roughness=0.45)
+
+_bowl = cone(1.2, 2.6, 2.2, segs=8, z0=3.0) | add(cone(0.8, 1.0, 3.0, segs=6, z0=0.0))
+braziers = _bowl | move(-27.0, 12.5, 0) | add(_bowl | move(27.0, 12.5, 0))
+  | flat()
+  | unwrap()
+  | mat("bronze", color=(0.62, 0.42, 0.22), metallic=0.6, roughness=0.4)
+
+_flame = cone(1.9, 0.0, 3.8, segs=5, z0=4.8)
+glow_braziers = _flame | move(-27.0, 12.5, 0) | add(_flame | move(27.0, 12.5, 0))
+  | flat()
+  | unwrap()
+  | mat("glow_braziers", color=(1.0, 0.78, 0.38), emissive=(1.0, 0.66, 0.25), emissive_strength=2.2)
+
+_bank = loft([(-10.0, ring(12, 10.0, 0.3, 0.12)), (-6.0, ring(12, 16.0, 1.2, 0.16)), (-1.5, ring(12, 13.5, 0.8, 0.2)), (1.5, ring(12, 6.0, 2.1, 0.15))], segs=12) | scale(1.4, 1.0, 1.0)
+cloud = _bank | move(-20.0, 3.0, 0) | add(_bank | rot(0, 0, 40) | move(22.0, -4.0, 0))
+  | flat()
+  | unwrap()
+  | mat("cloud", color=(0.98, 0.96, 1.0, 0.8), roughness=1.0)

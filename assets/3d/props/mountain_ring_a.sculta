@@ -1,0 +1,36 @@
+# MountainRing_A — snow-capped alpine peak trio for the far panorama ring (flyakite)
+# Z-up, 1.0 = 1 stud at native size: ~240 wide x ~225 tall x ~170 deep. Base-centre pivot.
+# Seen at 600-1,000 studs: bold faceted silhouette only. Code may ScaleTo() per ring slot and
+# tint the `rock_*` parts (lavender-slate palette); `snow_*` caps stay white.
+# Each peak is its own mesh (overlapping, no booleans); snow caps are the peak's 1.5%-larger
+# skin clipped above the snow line, so they sit exactly on the faces.
+
+N = 9
+def wob(i, ph) = 1.0 + 0.12 * sin(3 * 2 * pi * i / N + ph) + 0.07 * sin(5 * 2 * pi * i / N + 2 * ph)
+def rg(r, ph, sx, sy, cx, cy) = [(cx + sx * r * wob(i, ph) * cos(2 * pi * i / N), cy + sy * r * wob(i, ph) * sin(2 * pi * i / N)) for i in range(N)]
+
+_pa = loft([(0.0, rg(112, 0.3, 1.0, 0.74, 0, 0)), (70.0, rg(80, 1.4, 1.0, 0.74, 4, -3)), (140.0, rg(42, 2.6, 1.0, 0.8, 8, -6)), (198.0, rg(12, 0.9, 1.0, 0.9, 10, -8)), (224.0, rg(2, 0.5, 1.0, 1.0, 10, -8))], segs=9)
+_pb = loft([(0.0, rg(70, 2.0, 1.0, 0.8, -72, 18)), (55.0, rg(50, 0.6, 1.0, 0.8, -76, 18)), (110.0, rg(22, 1.8, 1.0, 0.85, -80, 16)), (152.0, rg(2, 1.1, 1.0, 1.0, -82, 15))], segs=9)
+_pc = loft([(0.0, rg(62, 1.1, 1.0, 0.8, 78, -14)), (45.0, rg(44, 2.4, 1.0, 0.8, 80, -14)), (90.0, rg(18, 0.4, 1.0, 0.85, 84, -16)), (122.0, rg(2, 2.0, 1.0, 1.0, 85, -16))], segs=9)
+
+rock_a = _pa
+  | flat()
+  | unwrap()
+  | mat("rock_a", color=(0.57, 0.48, 0.64), roughness=0.95)
+rock_b = _pb
+  | flat()
+  | unwrap()
+  | mat("rock_b", color=(0.52, 0.45, 0.62), roughness=0.95)
+rock_c = _pc
+  | flat()
+  | unwrap()
+  | mat("rock_c", color=(0.60, 0.50, 0.63), roughness=0.95)
+
+snow_a = _pa | scale(1.015, 1.015, 1.004) | intersect(box(400.0, 400.0, 80.0, z0=150.0))
+  | flat()
+  | unwrap()
+  | mat("snow_a", color=(1.0, 0.96, 0.91), roughness=0.8)
+snow_b = _pb | scale(1.015, 1.015, 1.004) | intersect(box(400.0, 400.0, 60.0, z0=112.0) | move(-80, 16, 0))
+  | flat()
+  | unwrap()
+  | mat("snow_b", color=(1.0, 0.96, 0.91), roughness=0.8)

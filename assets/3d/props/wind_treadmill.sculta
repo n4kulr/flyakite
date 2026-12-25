@@ -1,0 +1,107 @@
+# Wind Treadmill — Stylized Sky-Wind Training Treadmill (flyakite)
+# Coordinates: Z-up in Sculta (1.0 = 1 Roblox stud). ~5w x 8d x 6h studs, base at z=0.
+# Timber & brass treadmill base, recessed dark running belt with raised chevron slats,
+# twin curved side handrails, and front ducted wind-turbine fan housing with glowing cyan core.
+
+# 1. Timber treadmill chassis side rails, crossbeams & turbine pedestal struts (z = 0.22 .. 2.62)
+_side_L = box(0.62, 7.80, 0.88, z0=0.22, at=(-2.12, 0.0, 0))
+_side_R = box(0.62, 7.80, 0.88, z0=0.22, at=(2.12, 0.0, 0))
+_rear_bar = box(4.40, 0.65, 0.72, z0=0.22, at=(0.0, -3.65, 0))
+_front_deck = box(4.65, 1.75, 0.92, z0=0.22, at=(0.0, 3.05, 0))
+_fan_strut_L = box(0.48, 0.84, 1.85) | rot(0, 14, 0) | move(-1.52, 3.05, 1.86)
+_fan_strut_R = box(0.48, 0.84, 1.85) | rot(0, -14, 0) | move(1.52, 3.05, 1.86)
+_fan_saddle = box(2.80, 0.92, 0.42, z0=1.08, at=(0.0, 3.05, 0))
+
+base_timber = _side_L
+  | add(_side_R)
+  | add(_rear_bar)
+  | add(_front_deck)
+  | add(_fan_strut_L)
+  | add(_fan_strut_R)
+  | add(_fan_saddle)
+  | flat()
+  | unwrap()
+  | mat("treadmill_timber", color=(0.56, 0.34, 0.18), metallic=0.0, roughness=0.74)
+
+# 2. Brass corner feet, side trim plates, rollers, curved handrails & shroud lip rings
+_foot = cyl(0.32, 0.28, segs=8, z0=0.0)
+_foot_pts = [(-2.12, -3.55, 0), (2.12, -3.55, 0), (-2.12, 3.55, 0), (2.12, 3.55, 0)]
+_trim_L = box(0.10, 7.20, 0.26, z0=0.52, at=(-2.44, 0.0, 0))
+_trim_R = box(0.10, 7.20, 0.26, z0=0.52, at=(2.44, 0.0, 0))
+_roller_rear = cyl(0.26, 3.72, segs=12, axis=x, at=(0, -3.28, 0.68))
+_roller_front = cyl(0.26, 3.72, segs=12, axis=x, at=(0, 2.18, 0.68))
+
+# Twin curved side handrails (left and right, y = -2.35 .. +1.85, z = 1.05 .. 3.45)
+_rail_path_L = [(-2.12, -2.35, 1.05), (-2.12, -2.35, 3.15), (-2.12, -1.95, 3.45), (-2.12, 1.45, 3.45), (-2.12, 1.85, 3.15), (-2.12, 1.85, 1.05)]
+_rail_path_R = [(2.12, -2.35, 1.05), (2.12, -2.35, 3.15), (2.12, -1.95, 3.45), (2.12, 1.45, 3.45), (2.12, 1.85, 3.15), (2.12, 1.85, 1.05)]
+_rail_L = tube(_rail_path_L, r=0.14)
+_rail_R = tube(_rail_path_R, r=0.14)
+_brace_L = cyl(0.10, 2.40, segs=8, z0=1.05, at=(-2.12, -0.25, 0))
+_brace_R = cyl(0.10, 2.40, segs=8, z0=1.05, at=(2.12, -0.25, 0))
+
+# Brass intake & exhaust flared lip rings on the turbine shroud
+_shroud_ring_f = pipe(2.20, 1.62, 0.28, segs=16) | rot(90, 0, 0) | move(0, 2.38, 3.90)
+_shroud_ring_b = pipe(2.20, 1.62, 0.28, segs=16) | rot(90, 0, 0) | move(0, 3.72, 3.90)
+
+brass_hardware = _trim_L
+  | add(_trim_R)
+  | add(_foot, at=_foot_pts)
+  | add(_roller_rear)
+  | add(_roller_front)
+  | add(_rail_L)
+  | add(_rail_R)
+  | add(_brace_L)
+  | add(_brace_R)
+  | add(_shroud_ring_f)
+  | add(_shroud_ring_b)
+  | flat()
+  | unwrap()
+  | mat("brass_metal", color=(0.86, 0.66, 0.24), metallic=0.86, roughness=0.28)
+
+# 3. Recessed dark running belt (z = 0.42 .. 0.92)
+running_belt = box(3.56, 5.46, 0.50, z0=0.42, at=(0, -0.55, 0))
+  | flat()
+  | unwrap()
+  | mat("belt_rubber", color=(0.14, 0.16, 0.20), metallic=0.0, roughness=0.88)
+
+# 4. Raised chevron grip slats along the running belt (7 slats pointing +Y toward wind fan)
+_chev_poly = [(0.0, 0.34), (1.42, -0.14), (1.42, -0.34), (0.0, 0.14), (-1.42, -0.34), (-1.42, -0.14)]
+_chev_one = extrude2d(_chev_poly, 0.90, 0.99)
+belt_chevrons = _chev_one
+  | move(0, -2.75, 0)
+  | array(7, (0, 0.74, 0))
+  | flat()
+  | unwrap()
+  | mat("chevron_amber", color=(0.96, 0.64, 0.18), metallic=0.1, roughness=0.50)
+
+# 5. Ducted wind-turbine fan shroud housing (y = 2.35 .. 3.75, center z = 3.90, top z = 6.22)
+_shroud_drum = pipe(2.10, 1.66, 1.38, segs=16)
+  | rot(90, 0, 0)
+  | move(0, 3.05, 3.90)
+_shroud_fin_top = box(0.24, 1.10, 0.36, z0=5.86, at=(0, 3.05, 0))
+turbine_shroud = _shroud_drum
+  | add(_shroud_fin_top)
+  | flat()
+  | unwrap()
+  | mat("turbine_teal", color=(0.24, 0.54, 0.62), metallic=0.45, roughness=0.38)
+
+# 6. 6 pitched steel turbine fan blades + radial spider struts inside duct
+_blade_one = box(0.36, 0.10, 1.18, z0=0.42) | rot(0, 0, 26)
+_blades = _blade_one | radial(6, r=0, axis=y) | move(0, 3.05, 3.90)
+_spider = cyl(0.08, 3.40, segs=6, z0=-1.70) | radial(3, r=0, axis=y) | move(0, 3.55, 3.90)
+turbine_blades = _blades
+  | add(_spider)
+  | flat()
+  | unwrap()
+  | mat("turbine_steel", color=(0.76, 0.80, 0.86), metallic=0.85, roughness=0.25)
+
+# 7. Glowing cyan wind-turbine core hub + inner energy glow ring
+_core_cyl = cyl(0.54, 0.88, segs=12, axis=y, at=(0, 3.05, 3.90))
+_core_nose = cone(0.54, 0.12, 0.44, segs=12, z0=0.0) | rot(90, 0, 0) | move(0, 2.63, 3.90)
+_core_ring = pipe(1.68, 1.54, 0.18, segs=16) | rot(90, 0, 0) | move(0, 2.66, 3.90)
+turbine_core_glow = _core_cyl
+  | add(_core_nose)
+  | add(_core_ring)
+  | flat()
+  | unwrap()
+  | mat("wind_cyan_glow", color=(0.35, 0.95, 1.0), emissive=(0.18, 0.86, 1.0), emissive_strength=3.0)

@@ -1,0 +1,24 @@
+# HarborDecor TreeB — round-canopy coastal fig (Sky Harbor lobby + backdrop islands)
+# Z-up, 1.0 = 1 stud, base of trunk at origin, ~11 tall, canopy ~9 wide.
+# Short forked trunk and three stacked faceted canopy puffs in two greens (reads as "cosy tree").
+
+def blob(n, r, ph) = [(r * (1 + 0.12 * sin(3 * 2 * pi * i / n + ph)) * cos(2 * pi * i / n), r * (1 + 0.12 * sin(3 * 2 * pi * i / n + ph)) * sin(2 * pi * i / n)) for i in range(n)]
+
+trunk = cone(0.75, 0.5, 5.2, segs=6, z0=0)
+  | add(cone(0.4, 0.28, 3.0, segs=5, z0=0) | rot(0, 28, 0) | move(0.5, 0, 3.8))
+  | add(cone(0.4, 0.28, 3.0, segs=5, z0=0) | rot(0, -26, 20) | move(-0.4, 0.2, 3.9))
+  | flat()
+  | unwrap()
+  | mat("fig_trunk", color=(0.52, 0.36, 0.24), roughness=0.9)
+
+canopy = loft([(5.0, blob(10, 3.0, 0.2)), (6.4, blob(10, 4.6, 0.9)), (8.6, blob(10, 4.2, 1.5)), (10.2, blob(10, 2.2, 2.1)), (10.8, blob(10, 0.6, 2.6))], segs=10)
+  | flat()
+  | unwrap()
+  | mat("fig_leaf", color=(0.30, 0.69, 0.35), roughness=0.85)
+
+canopy_light = loft([(7.0, blob(8, 1.8, 0.5)), (8.2, blob(8, 2.6, 1.1)), (9.6, blob(8, 1.9, 1.9)), (10.3, blob(8, 0.6, 2.5))], segs=8)
+  | move(2.4, -1.6, 0.4)
+  | add(loft([(6.8, blob(8, 1.6, 2.0)), (7.9, blob(8, 2.2, 2.6)), (9.0, blob(8, 1.5, 3.1)), (9.6, blob(8, 0.5, 3.6))], segs=8) | move(-2.6, 1.4, 0.2))
+  | flat()
+  | unwrap()
+  | mat("fig_leaf_light", color=(0.40, 0.78, 0.38), roughness=0.85)

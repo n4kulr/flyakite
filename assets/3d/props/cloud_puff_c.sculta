@@ -1,0 +1,19 @@
+# Cloud Puff c — translucent faceted cumulus cluster for the sky corridor (flyakite)
+# Z-up, 1.0 = 1 stud, centred at origin, ~42 wide. Wide stretched horizon cumulus bank
+# made of four overlapping low domes with a soft flat underside.
+
+def dome(r, sx=1.0, sy=1.0, sz=1.0) = revolve([
+  (0.0, -0.32 * r),
+  (0.84 * r, -0.32 * r),
+  (1.00 * r, 0.08 * r),
+  (0.68 * r, 0.72 * r),
+  (0.0, 1.00 * r)
+], segs=6) | scale(sx, sy, sz)
+
+cloud = dome(7.4, 1.18, 0.92, 0.92) | move(-5.2, 0.4, -0.6)
+  | add(dome(6.8, 1.15, 0.90, 0.86) | move(5.8, -0.6, -0.8))
+  | add(dome(5.6, 1.12, 0.88, 0.76) | move(-14.6, -0.4, -1.4))
+  | add(dome(5.2, 1.15, 0.88, 0.72) | move(15.0, 0.6, -1.5))
+  | flat()
+  | unwrap()
+  | mat("cloud", color=(1.0, 1.0, 1.0, 0.7), roughness=1.0)

@@ -1,11 +1,21 @@
 * text=auto eol=lf
+*.sculta text eol=lf
+*.blink text eol=lf
+*.rbxmx text eol=lf
+*.rbxlx text eol=lf
 *.png binary
 *.jpg binary
 *.jpeg binary
 *.webp binary
+*.gif binary
+*.mp4 binary
+*.psd binary
+*.kra binary
 *.glb binary
 *.fbx binary
 *.blend binary
+*.stl binary
+*.3mf binary
 *.rbxl binary
 *.rbxm binary
 *.ogg binary

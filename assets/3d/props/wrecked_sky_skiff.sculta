@@ -1,0 +1,46 @@
+# WreckedSkySkiff — a broken sky-boat snagged on a floating rock (flyakite)
+# Z-up, 1.0 = 1 stud. Pivot = top centre of the rock. ~26 long, ~22 tall.
+# Tilted half-hull with a jagged break, snapped mast, torn sail and a glowing lost lantern.
+# Code may tint `rock` per biome.
+
+def wob(i, ph) = 1.0 + 0.12 * sin(3 * 2 * pi * i / 9 + ph)
+def rg(r, ph) = [(r * wob(i, ph) * cos(2 * pi * i / 9), 0.8 * r * wob(i, ph) * sin(2 * pi * i / 9)) for i in range(9)]
+
+rock = loft([(0.4, rg(12.0, 0.6)), (-5.0, rg(10.0, 1.9)), (-11.0, rg(5.5, 2.8)), (-15.0, rg(1.0, 0.3))], segs=9)
+  | flat()
+  | unwrap()
+  | mat("rock", color=(0.50, 0.44, 0.40), roughness=0.95)
+
+# Hull: lathe-ish boat body cut by a jagged plane, seated firmly into the rock top.
+_hull = revolve([(0, -9.0), (2.6, -7.0), (3.6, -1.0), (3.4, 6.0), (1.6, 10.0), (0, 11.0)], segs=8) | rot(-90, 0, 0) | scale(1.0, 1.0, 0.7)
+hull = _hull
+  | cut(box(20.0, 30.0, 10.0, z0=0.0))
+  | cut(box(12.0, 6.0, 10.0, z0=-6.0) | rot(0, 0, 25) | move(0, -9.5, 0))
+  | rot(0, 18, 8)
+  | move(1.0, 0, 2.0)
+  | flat()
+  | unwrap()
+  | mat("hull_wood", color=(0.52, 0.34, 0.22), roughness=0.85)
+
+# Mast, snapped bowspar, and short timber lantern post grounded into the rock.
+mast = cyl(0.45, 9.2, segs=5, z0=0.0) | rot(0, 24, 0) | move(-0.5, 2.0, 0.3)
+  | add(cyl(0.4, 6.0, segs=5, z0=0.0) | rot(70, 0, 30) | move(4.5, -6.0, 0.4))
+  | add(cyl(0.65, 1.1, segs=6, z0=0.1) | move(-3.8, 5.0, 0))
+  | flat()
+  | unwrap()
+  | mat("mast", color=(0.60, 0.40, 0.25), roughness=0.8)
+
+# Sail authored in the mast's local frame so its luff sits directly on the tilted mast centerline.
+sail = extrude2d([(0.0, 0.0), (4.5, 0.6), (3.6, -2.0), (5.0, -3.5), (1.5, -6.0), (0.0, -5.6)], -0.12, 0.12)
+  | rot(90, 0, 0)
+  | move(0.0, 0.0, 8.6)
+  | rot(0, 24, 0)
+  | move(-0.5, 2.0, 0.3)
+  | flat()
+  | unwrap()
+  | mat("sail_torn", color=(0.92, 0.86, 0.72), roughness=0.9)
+
+glow_lantern = box(1.0, 1.0, 1.3, z0=0.0) | move(-3.8, 5.0, 1.1)
+  | flat()
+  | unwrap()
+  | mat("glow_lantern", color=(1.0, 0.80, 0.42), emissive=(1.0, 0.78, 0.40), emissive_strength=2.0)

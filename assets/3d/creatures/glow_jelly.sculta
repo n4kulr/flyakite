@@ -1,0 +1,148 @@
+# Glow Jelly — World 5 Aurora Common/Uncommon creature (flyakite)
+# Z-up, 1.0 = 1 stud, +Y = face. Body centre ~ origin, ~3.0 frill span, ~2.9 tall incl. tentacles.
+# Plump toy-like sky jellyfish: scalloped translucent neon-pink/rose dome bell, glowing cyan inner
+# lantern core & scalloped rim collar, 5 graceful wavy trailing tentacles, adorable front face with
+# glossy dark eyes, rosy blush cheeks & symmetric catchlights, plus twin translucent ruffled side
+# frill-fins hinged at wing_L / wing_R. Target: 650-1,200 tris.
+
+def ball(r, k=5, n=10) = revolve([(r * sin(pi * i / k), -r * cos(pi * i / k)) for i in range(k + 1)], segs=n)
+
+# Scalloped 16-vertex horizontal ring (8 soft lobes around the bell skirt).
+def sring(r, amp) = [
+    ((r * (1.0 + amp * cos(8.0 * 2.0 * pi * i / 16))) * cos(2.0 * pi * i / 16),
+     (r * (1.0 + amp * cos(8.0 * 2.0 * pi * i / 16))) * sin(2.0 * pi * i / 16))
+    for i in range(16)
+  ]
+
+# 1. Plump scalloped dome bell (body centred near origin, smoothly rounded crown, ruffled skirt).
+body = loft([
+    (-0.22, sring(0.58, 0.04)),
+    (-0.14, sring(0.96, 0.095)),
+    (0.06,  sring(1.03, 0.06)),
+    (0.36,  sring(0.96, 0.02)),
+    (0.68,  sring(0.76, 0.0)),
+    (0.90,  sring(0.46, 0.0)),
+    (1.02,  sring(0.16, 0.0))
+  ], segs=16)
+  | smooth(angle=65)
+  | unwrap()
+  | mat("jelly_pink", color=(1.0, 0.45, 0.84), alpha=0.80, roughness=0.22)
+
+# 2. Glowing cyan inner lantern core shining through the translucent bell + flush crown jewel cap.
+glow_core = ball(0.48, 4, 10) | scale(1.06, 1.06, 0.88) | move(0.0, 0.0, 0.36)
+  | add(ball(0.22, 3, 8) | scale(1.22, 1.22, 0.48) | move(0.0, 0.0, 0.96))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("glow_core", color=(0.42, 0.98, 1.0), emissive=(0.24, 0.94, 1.0), emissive_strength=2.0)
+
+# 3. Glowing cyan scalloped cushion rim hugging the bell skirt cleanly (soft pillowed 8-lobe ring).
+glow_rim = loft([
+    (-0.27, sring(0.84, 0.09)),
+    (-0.21, sring(1.03, 0.11)),
+    (-0.13, sring(1.04, 0.10)),
+    (-0.07, sring(0.86, 0.06))
+  ], segs=16)
+  | smooth(angle=65)
+  | unwrap()
+  | mat("glow_rim", color=(0.36, 0.96, 1.0), emissive=(0.22, 0.92, 1.0), emissive_strength=2.1)
+
+# 4. Five smooth S-wave trailing tentacles anchored solidly inside the underside of the bell.
+_tsec = [(0.115 * cos(2.0 * pi * i / 5), 0.115 * sin(2.0 * pi * i / 5)) for i in range(5)]
+_tsec_mid = [(0.14 * cos(2.0 * pi * i / 6), 0.14 * sin(2.0 * pi * i / 6)) for i in range(6)]
+_t_center = sweep(_tsec_mid, bezier([
+    (0.0, -0.02, -0.06),
+    (0.24, -0.12, -0.68),
+    (-0.26, -0.42, -1.28),
+    (0.08, -0.58, -1.84)
+  ], segs=7), scale_end=0.22)
+_t_fr = sweep(_tsec, bezier([
+    (0.46, 0.30, -0.08),
+    (0.68, 0.24, -0.56),
+    (0.32, -0.08, -1.08),
+    (0.56, -0.26, -1.54)
+  ], segs=6), scale_end=0.24)
+_t_fl = sweep(_tsec, bezier([
+    (-0.46, 0.30, -0.08),
+    (-0.68, 0.24, -0.56),
+    (-0.32, -0.08, -1.08),
+    (-0.56, -0.26, -1.54)
+  ], segs=6), scale_end=0.24)
+_t_br = sweep(_tsec, bezier([
+    (0.40, -0.34, -0.08),
+    (0.62, -0.48, -0.60),
+    (0.22, -0.78, -1.14),
+    (0.46, -0.96, -1.64)
+  ], segs=6), scale_end=0.24)
+_t_bl = sweep(_tsec, bezier([
+    (-0.40, -0.34, -0.08),
+    (-0.62, -0.48, -0.60),
+    (-0.22, -0.78, -1.14),
+    (-0.46, -0.96, -1.64)
+  ], segs=6), scale_end=0.24)
+tentacles = _t_center
+  | add(_t_fr)
+  | add(_t_fl)
+  | add(_t_br)
+  | add(_t_bl)
+  | smooth(angle=65)
+  | unwrap()
+  | mat("jelly_lilac", color=(0.88, 0.46, 0.98), alpha=0.86, roughness=0.28)
+
+# 5. Adorable front face: glossy dark eyes hugging dome slope + symmetric catchlights + rosy blush.
+eye_dark = ball(0.145, 4, 8) | scale(0.95, 0.48, 1.15) | rot(-14, 0, -20) | move(0.33, 0.87, 0.32)
+  | add(ball(0.145, 4, 8) | scale(0.95, 0.48, 1.15) | rot(-14, 0, 20) | move(-0.33, 0.87, 0.32))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eye_dark", color=(0.04, 0.04, 0.09), metallic=0.25, roughness=0.08)
+
+glow_eyes = ball(0.044, 2, 6) | move(0.372, 0.916, 0.378)
+  | add(ball(0.044, 2, 6) | move(-0.372, 0.916, 0.378))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eye_catchlight", color=(1.0, 1.0, 1.0), emissive=(1.0, 1.0, 1.0), emissive_strength=2.0)
+
+blush = ball(0.10, 3, 8) | scale(1.25, 0.48, 0.72) | rot(-8, 0, -32) | move(0.51, 0.83, 0.14)
+  | add(ball(0.10, 3, 8) | scale(1.25, 0.48, 0.72) | rot(-8, 0, 32) | move(-0.51, 0.83, 0.14))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("blush", color=(1.0, 0.62, 0.72), roughness=0.58)
+
+# 6. Twin translucent ruffled side frill-fins hinged at wing_L / wing_R for gentle swimming flaps.
+def frill_r(k) = [
+    (-0.18, k * 0.36),
+    (0.16,  k * 0.44),
+    (0.46,  k * 0.34),
+    (0.70,  k * 0.18),
+    (0.56,  k * 0.04),
+    (0.76,  k * -0.10),
+    (0.54,  k * -0.24),
+    (0.60,  k * -0.38),
+    (0.32,  k * -0.44),
+    (0.04,  k * -0.38),
+    (-0.18, k * -0.32)
+  ]
+def frill_l(k) = [
+    (0.18,  k * 0.36),
+    (0.18,  k * -0.32),
+    (-0.04, k * -0.38),
+    (-0.32, k * -0.44),
+    (-0.60, k * -0.38),
+    (-0.54, k * -0.24),
+    (-0.76, k * -0.10),
+    (-0.56, k * 0.04),
+    (-0.70, k * 0.18),
+    (-0.46, k * 0.34),
+    (-0.16, k * 0.44)
+  ]
+
+_wing_R = loft([(-0.065, frill_r(0.80)), (0.0, frill_r(1.0)), (0.065, frill_r(0.80))], segs=11)
+  | smooth(angle=55)
+  | unwrap()
+  | mat("frill_aqua", color=(0.52, 0.96, 1.0), alpha=0.68, roughness=0.20)
+_wing_L = loft([(-0.065, frill_l(0.80)), (0.0, frill_l(1.0)), (0.065, frill_l(0.80))], segs=11)
+  | smooth(angle=55)
+  | unwrap()
+  | mat("frill_aqua", color=(0.52, 0.96, 1.0), alpha=0.68, roughness=0.20)
+
+inst(_wing_R, at=(0.86, 0.02, 0.02), rot=(0, 14, 0), name="wing_R")
+inst(_wing_L, at=(-0.86, 0.02, 0.02), rot=(0, -14, 0), name="wing_L")

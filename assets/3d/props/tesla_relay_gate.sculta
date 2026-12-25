@@ -1,0 +1,110 @@
+# TeslaRelayGate — volcanic basalt & copper-coil Tesla relay archway (flyakite, Storm -> Aurora)
+# Z-up, 1.0 = 1 stud. Pivot = base-centre between twin pylons at z = 0 (corridor along Y).
+# Pylon centres at x = +-162 (matches sky_torii_gate.sculta / WorldLayout flankClearX 136 + 26).
+# Towering dark-basalt spires on craggy floating rocks, stacked copper coil rings, iron containment
+# cages, glowing cyan `glow_orbs` atop both spires, and jagged neon-cyan `glow_arc` overhead.
+
+HX = 162.0
+N = 8
+def wob(i, ph) = 1.0 + 0.14 * sin(3 * 2 * pi * i / N + ph) + 0.08 * cos(5 * 2 * pi * i / N + 2 * ph)
+def rg(r, ph) = [(r * wob(i, ph) * cos(2 * pi * i / N), 0.88 * r * wob(i, ph) * sin(2 * pi * i / N)) for i in range(N)]
+
+# Low-poly faceted Tesla sphere (48 tris via 5-point revolve, segs=8).
+def orb(r) = revolve([(0, -r), (0.76 * r, -0.65 * r), (1.0 * r, 0.0), (0.76 * r, 0.65 * r), (0, r)], segs=8)
+
+# 1. Twin craggy stepped basalt floating rocks anchoring each spire (z = -36..1.2).
+_rock_base = loft([
+    (-36.0, rg(1.8, 0.4)),
+    (-24.0, rg(9.2, 1.3)),
+    (-11.0, rg(15.2, 2.2)),
+    (1.2, rg(15.6, 0.7))
+  ], segs=8)
+  | add(cone(4.6, 0.7, 16.0, segs=5) | rot(180, 16, 25) | move(11.0, 7.0, -9.5))
+  | add(cone(4.4, 0.7, 15.0, segs=5) | rot(180, -15, -20) | move(-11.0, -6.5, -10.0))
+
+rock = (_rock_base | rot(0, 0, 18) | move(-HX, 0, 0))
+  | add(_rock_base | rot(0, 0, -18) | move(HX, 0, 0))
+  | flat()
+  | unwrap()
+  | mat("basalt_rock", color=(0.17, 0.17, 0.24), roughness=0.94)
+
+# 2. Twin towering dark-basalt Tesla pylons (z = 0..65) with stepped fortress plinths.
+_pylon = revolve([
+    (0, -1.0), (11.2, -1.0), (11.2, 5.0), (8.8, 7.0), (8.4, 15.0),
+    (6.4, 17.0), (5.0, 44.5), (6.8, 46.5), (6.8, 49.5), (3.8, 50.5),
+    (3.2, 65.5), (0, 65.5)
+  ], segs=8)
+
+pylons = (_pylon | move(-HX, 0, 0))
+  | add(_pylon | move(HX, 0, 0))
+  | flat()
+  | unwrap()
+  | mat("basalt_pylon", color=(0.24, 0.25, 0.34), roughness=0.86)
+
+# 3. Stacked copper-coil torus rings + upper copper collector dish & conductor neck (z = 50..76).
+_coils = cyl(10.0, 3.0, segs=6, z0=50.5)
+  | add(cyl(9.2, 2.8, segs=6, z0=56.0))
+  | add(cyl(8.4, 2.6, segs=6, z0=61.2))
+  | add(revolve([
+      (0, 65.0), (3.6, 65.0), (7.8, 67.6), (7.8, 69.6),
+      (3.0, 70.4), (2.4, 76.0), (0, 76.0)
+    ], segs=6))
+
+copper_coils = (_coils | move(-HX, 0, 0))
+  | add(_coils | move(HX, 0, 0))
+  | flat()
+  | unwrap()
+  | mat("copper_coil", color=(0.82, 0.44, 0.22), metallic=0.82, roughness=0.30)
+
+# 4. Weathered iron containment cages: base/mid/upper collars + 4 clean exterior cage ribs.
+#    Ribs stop cleanly between the lower (z=48) and upper (z=68) rings with zero grazing coplanar cuts.
+_rib = box(1.5, 1.5, 22.0) | rot(0, -10, 0) | move(9.0, 0, 58.2)
+_cage = cyl(11.8, 2.4, segs=6, z0=4.2)
+  | add(cyl(7.8, 2.4, segs=6, z0=34.0))
+  | add(pipe(11.8, 10.2, 2.2, segs=6, z0=46.2))
+  | add(pipe(9.2, 7.6, 2.0, segs=6, z0=67.8))
+  | add(_rib)
+  | add(_rib | rot(0, 0, 90))
+  | add(_rib | rot(0, 0, 180))
+  | add(_rib | rot(0, 0, 270))
+
+iron_cages = (_cage | move(-HX, 0, 0))
+  | add(_cage | move(HX, 0, 0))
+  | flat()
+  | unwrap()
+  | mat("iron_cage", color=(0.38, 0.42, 0.50), metallic=0.72, roughness=0.42)
+
+# 5. Glowing neon-cyan Tesla orbs atop both spires (centred at z = 81.0, solidly seated on copper neck)
+#    plus vertical cyan power conduit bars inlaid proudly on corridor-facing pylon faces.
+glow_orbs = (orb(6.8) | move(-HX, 0, 81.0))
+  | add(orb(6.8) | move(HX, 0, 81.0))
+  | add(box(2.0, 2.6, 20.0, z0=19.0) | move(-HX + 5.3, 0, 0))
+  | add(box(2.0, 2.6, 20.0, z0=19.0) | move(HX - 5.3, 0, 0))
+  | flat()
+  | unwrap()
+  | mat("glow_orbs", color=(0.36, 0.96, 1.0), emissive=(0.30, 0.94, 1.0), emissive_strength=2.5)
+
+# 6. Dramatic jagged neon-cyan energy arc spanning the 324-stud corridor between both Tesla orbs!
+#    Primary bold bolt arching high + secondary crackling lower arc via watertight `tube`.
+glow_arc = tube([
+    (-162.0, 0.0, 82.0),
+    (-118.0, 4.0, 97.0),
+    (-72.0, -5.0, 84.0),
+    (-24.0, 5.0, 109.0),
+    (24.0, -5.0, 90.0),
+    (74.0, 4.0, 105.0),
+    (118.0, -4.0, 86.0),
+    (162.0, 0.0, 82.0)
+  ], r=2.6, segs=5)
+  | add(tube([
+    (-160.0, -1.5, 77.0),
+    (-104.0, -5.0, 66.0),
+    (-42.0, 4.0, 79.0),
+    (14.0, -4.0, 68.0),
+    (66.0, 4.0, 81.0),
+    (114.0, -4.0, 67.0),
+    (160.0, -1.5, 77.0)
+  ], r=1.4, segs=4))
+  | flat()
+  | unwrap()
+  | mat("glow_arc", color=(0.45, 0.98, 1.0), emissive=(0.35, 0.95, 1.0), emissive_strength=2.8)

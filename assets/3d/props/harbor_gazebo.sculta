@@ -1,0 +1,36 @@
+# Harbor Gazebo — cosy cove gazebo overlooking the bay (flyakite, Sky Harbor SW cove)
+# Z-up, 1.0 = 1 stud, base centre at origin (deck top z = 0.6). Octagonal stone-and-plank deck
+# (r5.6), four cedar posts at r4.4, a two-tier teal pagoda roof with upturned eaves, gold finial,
+# and a glowing lantern hanging at z = 5.6 (code adds the PointLight).
+
+deck = cyl(5.9, 0.35, segs=8, z0=0)
+  | add(cyl(5.5, 0.6, segs=8, z0=0))
+  | flat()
+  | unwrap()
+  | mat("gazebo_plank", color=(0.85, 0.67, 0.45), roughness=0.8)
+
+frame = box(0.7, 0.7, 6.4, z0=0.6, at=(3.11, 3.11, 0))
+  | add(box(0.7, 0.7, 6.4, z0=0.6), at=[(-3.11, 3.11, 0), (3.11, -3.11, 0), (-3.11, -3.11, 0)])
+  | add(pipe(4.8, 4.2, 0.4, segs=8, z0=6.6))
+  | flat()
+  | unwrap()
+  | mat("gazebo_cedar", color=(0.47, 0.31, 0.20), roughness=0.8)
+
+roof = cone(6.6, 2.4, 1.5, segs=8, z0=6.9)
+  | add(cone(7.0, 6.4, 0.3, segs=8, z0=6.75))
+  | add(cone(2.8, 0.3, 1.6, segs=8, z0=8.6))
+  | add(cyl(2.4, 0.4, segs=8, z0=8.3))
+  | flat()
+  | unwrap()
+  | mat("roof_teal", color=(0.24, 0.50, 0.54), roughness=0.7)
+
+finial = sphere(0.5, segs=6) | move(0, 0, 10.5)
+  | add(cyl(0.12, 1.6, segs=4, z0=6.0))
+  | flat()
+  | unwrap()
+  | mat("gold", color=(1.0, 0.80, 0.33), metallic=0.6, roughness=0.35)
+
+glow_lantern = revolve([(0, 4.95), (0.45, 5.0), (0.6, 5.4), (0.6, 5.9), (0.45, 6.2), (0, 6.25)], segs=8)
+  | flat()
+  | unwrap()
+  | mat("lantern_paper", color=(1.0, 0.79, 0.45), emissive=(1.0, 0.72, 0.35), emissive_strength=2.0)

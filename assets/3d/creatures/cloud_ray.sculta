@@ -1,0 +1,114 @@
+# Cloud Ray — Uncommon Cloud Sea creature (flyakite)
+# Z-up, 1.0 = 1 stud, +Y = head. Body centre ~ origin, ~3.8 wingspan, ~3.6 nose-to-tail tip.
+# A charming fluffy cloud-manta: plump sky-white body with soft azure belly, curved cambered
+# wings with cloud-puff scalloped trailing edges (wing_L / wing_R hinge), rounded cephalic fins,
+# a graceful S-curved whip tail, glowing cyan cloud-spots, and symmetric catchlights. Target: 600-950 tris.
+
+def ball(r, k=6, n=12) = revolve([(r * sin(pi * i / k), -r * cos(pi * i / k)) for i in range(k + 1)], segs=n)
+
+# 1. Plump, smooth cloud-white body (lofted front-to-back along Z then rotated so +Z -> +Y).
+def fl(w, h, zc) = [(w * cos(2 * pi * i / 12), zc + h * sin(2 * pi * i / 12)) for i in range(12)]
+body = loft([
+    (-0.78, fl(0.14, 0.09, 0.0)),
+    (-0.42, fl(0.46, 0.22, 0.02)),
+    (0.05, fl(0.68, 0.30, 0.04)),
+    (0.50, fl(0.58, 0.26, 0.02)),
+    (0.80, fl(0.36, 0.16, 0.0)),
+    (0.94, fl(0.14, 0.08, -0.02))
+  ], segs=12)
+  | rot(-90, 0, 0)
+  | smooth(angle=70)
+  | unwrap()
+  | mat("cloud_white", color=(0.95, 0.98, 1.0), roughness=0.68)
+
+# 2. Soft sky-azure belly cushion giving cheerful cloud-sky contrast.
+belly = ball(0.56, 5, 12) | scale(1.06, 1.42, 0.36) | move(0.0, 0.06, -0.13)
+  | smooth(angle=70)
+  | unwrap()
+  | mat("cloud_azure", color=(0.50, 0.80, 1.0), roughness=0.58)
+
+# 3. Soft rounded cephalic fins curving forward from the brow (cheerful manta silhouette).
+_ceph_r = ball(0.12, 4, 8) | scale(0.75, 2.2, 0.58) | rot(0, 0, -14) | move(0.24, 0.94, -0.01)
+_ceph_l = ball(0.12, 4, 8) | scale(0.75, 2.2, 0.58) | rot(0, 0, 14) | move(-0.24, 0.94, -0.01)
+horns = _ceph_r
+  | add(_ceph_l)
+  | smooth(angle=70)
+  | unwrap()
+  | mat("cloud_azure", color=(0.50, 0.80, 1.0), roughness=0.58)
+
+# 4. Graceful curved S-sweep whip tail with a soft azure cloud-curl silhouette.
+_tsec = [(0.072 * cos(2 * pi * i / 6), 0.062 * sin(2 * pi * i / 6)) for i in range(6)]
+tail = sweep(_tsec, bezier([(0.0, -0.68, 0.0), (0.30, -1.24, 0.10), (-0.30, -1.86, 0.04), (0.16, -2.42, 0.16)], segs=12), scale_end=0.20)
+  | smooth(angle=65)
+  | unwrap()
+  | mat("cloud_azure", color=(0.50, 0.80, 1.0), roughness=0.58)
+
+# 5. Glowing sky-cyan dorsal droplets nestled flush along the plush cloud back.
+glow_spots = ball(0.08, 3, 6) | scale(1.0, 1.15, 0.50) | move(0.22, 0.18, 0.24)
+  | add(ball(0.08, 3, 6) | scale(1.0, 1.15, 0.50) | move(-0.22, 0.18, 0.24))
+  | add(ball(0.068, 3, 6) | scale(1.0, 1.15, 0.50) | move(0.32, -0.18, 0.19))
+  | add(ball(0.068, 3, 6) | scale(1.0, 1.15, 0.50) | move(-0.32, -0.18, 0.19))
+  | add(ball(0.06, 3, 6) | scale(1.0, 1.15, 0.50) | move(0.0, -0.44, 0.15))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("glow_spots", color=(0.35, 0.90, 1.0), emissive=(0.28, 0.85, 1.0), emissive_strength=1.7)
+
+# 6. Glossy dark eyes + symmetric surface-hugging catchlights.
+eye_dark = ball(0.095, 4, 8) | scale(0.92, 0.58, 1.08) | rot(0, 0, 32) | move(0.28, 0.78, 0.08)
+  | add(ball(0.095, 4, 8) | scale(0.92, 0.58, 1.08) | rot(0, 0, -32) | move(-0.28, 0.78, 0.08))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eye_dark", color=(0.04, 0.04, 0.08), metallic=0.25, roughness=0.08)
+
+glow_eyes = ball(0.032, 2, 6) | move(0.315, 0.825, 0.11)
+  | add(ball(0.032, 2, 6) | move(-0.315, 0.825, 0.11))
+  | smooth(angle=70)
+  | unwrap()
+  | mat("eye_catchlight", color=(1.0, 1.0, 1.0), emissive=(1.0, 1.0, 1.0), emissive_strength=1.9)
+
+# 7. Fluffy scalloped cloud-manta wings (curved swept leading edge + 3 cloud-puff trailing scallops).
+#    Embedded smoothly into the body flank at hinge origin; mirrored cleanly for wing_L / wing_R.
+def wing_pts_r(k) = [
+    (-0.18, k * 0.52),
+    (0.24, k * 0.46),
+    (0.68, k * 0.30),
+    (1.12, k * 0.10),
+    (1.42, k * -0.06),
+    (1.44, k * -0.22),
+    (1.24, k * -0.34),
+    (1.04, k * -0.24),
+    (0.84, k * -0.40),
+    (0.62, k * -0.38),
+    (0.48, k * -0.26),
+    (0.28, k * -0.46),
+    (0.04, k * -0.48),
+    (-0.18, k * -0.44)
+  ]
+def wing_pts_l(k) = [
+    (0.18, k * 0.52),
+    (0.18, k * -0.44),
+    (-0.04, k * -0.48),
+    (-0.28, k * -0.46),
+    (-0.48, k * -0.26),
+    (-0.62, k * -0.38),
+    (-0.84, k * -0.40),
+    (-1.04, k * -0.24),
+    (-1.24, k * -0.34),
+    (-1.44, k * -0.22),
+    (-1.42, k * -0.06),
+    (-1.12, k * 0.10),
+    (-0.68, k * 0.30),
+    (-0.24, k * 0.46)
+  ]
+
+_wing_R = loft([(-0.075, wing_pts_r(0.86)), (0.0, wing_pts_r(1.0)), (0.085, wing_pts_r(0.84))], segs=14)
+  | smooth(angle=55)
+  | unwrap()
+  | mat("cloud_white", color=(0.95, 0.98, 1.0), roughness=0.68)
+_wing_L = loft([(-0.075, wing_pts_l(0.86)), (0.0, wing_pts_l(1.0)), (0.085, wing_pts_l(0.84))], segs=14)
+  | smooth(angle=55)
+  | unwrap()
+  | mat("cloud_white", color=(0.95, 0.98, 1.0), roughness=0.68)
+
+inst(_wing_R, at=(0.50, 0.08, 0.02), rot=(0, -8, 0), name="wing_R")
+inst(_wing_L, at=(-0.50, 0.08, 0.02), rot=(0, 8, 0), name="wing_L")

@@ -1,0 +1,114 @@
+# Hot Air Balloon — Festival Hot-Air Balloon filler prop (flyakite)
+# Coordinates: Z-up in Sculta (1.0 = 1 Roblox stud). ~10 diameter x 16h studs, basket base at z=0.
+# Plump lathed colorful balloon envelope with equator trim band, burner ring,
+# 4 taut suspension struts, and woven wicker basket below.
+
+def chamfer_sq(h, c) = [
+  (-h + c, -h), (h - c, -h), (h, -h + c), (h, h - c),
+  (h - c, h), (-h + c, h), (-h, h - c), (-h, -h + c)
+]
+def chamfer_sq_cw(h, c) = [
+  (-h + c, -h), (-h, -h + c), (-h, h - c), (-h + c, h),
+  (h - c, h), (h, h - c), (h, -h + c), (h - c, -h)
+]
+
+# 1. Woven wicker basket (z = 0.0 .. 2.20, hollow beveled square + woven horizontal bands)
+_basket_floor = extrude2d(chamfer_sq(1.18, 0.28), 0.0, 0.22)
+_basket_wall = extrude2d(chamfer_sq(1.20, 0.30), 0.18, 2.15, holes=[chamfer_sq_cw(1.00, 0.22)])
+_basket_rib1 = extrude2d(chamfer_sq(1.26, 0.32), 0.68, 0.84, holes=[chamfer_sq_cw(1.06, 0.24)])
+_basket_rib2 = extrude2d(chamfer_sq(1.26, 0.32), 1.42, 1.58, holes=[chamfer_sq_cw(1.06, 0.24)])
+
+wicker_basket = _basket_floor
+  | add(_basket_wall)
+  | add(_basket_rib1)
+  | add(_basket_rib2)
+  | flat()
+  | unwrap()
+  | mat("basket_wicker", color=(0.72, 0.50, 0.26), metallic=0.0, roughness=0.86)
+
+# Basket dark-leather rim trim + 4 hanging sandbags
+_rim_collar = extrude2d(chamfer_sq(1.30, 0.34), 2.08, 2.34, holes=[chamfer_sq_cw(0.96, 0.20)])
+_sandbag = cone(0.24, 0.12, 0.44, segs=6, z0=1.28)
+_sandbag_pts = [(1.30, 0, 0), (-1.30, 0, 0), (0, 1.30, 0), (0, -1.30, 0)]
+basket_trim = _rim_collar
+  | add(_sandbag, at=_sandbag_pts)
+  | flat()
+  | unwrap()
+  | mat("basket_leather", color=(0.42, 0.24, 0.14), metallic=0.0, roughness=0.72)
+
+# 2. 4 taut suspension struts + brass burner ring & burner frame (z = 2.15 .. 4.78)
+_strut_pp = cyl(0.065, 2.62, segs=6) | rot(3.2, -3.2, 0) | move(1.05, 1.05, 3.45)
+_strut_np = cyl(0.065, 2.62, segs=6) | rot(3.2, 3.2, 0) | move(-1.05, 1.05, 3.45)
+_strut_pn = cyl(0.065, 2.62, segs=6) | rot(-3.2, -3.2, 0) | move(1.05, -1.05, 3.45)
+_strut_nn = cyl(0.065, 2.62, segs=6) | rot(-3.2, 3.2, 0) | move(-1.05, -1.05, 3.45)
+_burner_ring = pipe(1.68, 1.42, 0.24, segs=12, z0=4.54)
+_burner_cross = box(3.05, 0.14, 0.14, z0=4.59) | add(box(0.14, 3.05, 0.14, z0=4.59))
+_burner_nozzle = cyl(0.36, 0.48, segs=8, z0=4.38)
+
+burner_rig = _burner_ring
+  | add(_burner_cross)
+  | add(_burner_nozzle)
+  | add(_strut_pp)
+  | add(_strut_np)
+  | add(_strut_pn)
+  | add(_strut_nn)
+  | flat()
+  | unwrap()
+  | mat("burner_brass", color=(0.84, 0.64, 0.24), metallic=0.84, roughness=0.30)
+
+# Glowing warm burner flame jet
+burner_flame = cone(0.30, 0.03, 0.92, segs=8, z0=4.82)
+  | flat()
+  | unwrap()
+  | mat("burner_flame", color=(1.0, 0.72, 0.22), emissive=(1.0, 0.56, 0.12), emissive_strength=3.0)
+
+# 3. Plump lathed colorful balloon envelope (3 stacked color-blocked watertight sections, z = 4.9 .. 15.72)
+envelope_skirt = revolve([
+  (0.0, 4.90),
+  (1.48, 4.90),
+  (1.95, 5.80),
+  (2.95, 6.95),
+  (3.98, 8.20),
+  (0.0, 8.20)
+], segs=14)
+  | flat()
+  | unwrap()
+  | mat("balloon_teal", color=(0.16, 0.62, 0.72), metallic=0.0, roughness=0.62)
+
+envelope_mid = revolve([
+  (0.0, 8.18),
+  (3.98, 8.18),
+  (4.68, 9.55),
+  (5.02, 11.15),
+  (4.84, 12.15),
+  (0.0, 12.15)
+], segs=14)
+  | flat()
+  | unwrap()
+  | mat("balloon_cream", color=(0.98, 0.90, 0.72), metallic=0.0, roughness=0.65)
+
+envelope_crown = revolve([
+  (0.0, 12.13),
+  (4.84, 12.13),
+  (4.32, 13.45),
+  (3.25, 14.55),
+  (1.78, 15.32),
+  (0.0, 15.72)
+], segs=14)
+  | flat()
+  | unwrap()
+  | mat("balloon_crimson", color=(0.88, 0.22, 0.18), metallic=0.0, roughness=0.60)
+
+# 4. Decorative equator trim band + 14 diamond bunting tabs + top crown cap finial
+_eq_band = pipe(5.14, 4.72, 0.92, segs=14, z0=10.74)
+  | add(pipe(5.20, 4.80, 0.22, segs=14, z0=11.09))
+_tab = cone(0.42, 0.04, 0.68, segs=4, z0=0.0) | rot(180, 0, 0) | move(0, 0, 10.90)
+_bunting = _tab | radial(14, r=5.04, axis=z)
+_top_cap = cyl(0.55, 0.20, segs=10, z0=15.60) | add(sphere(0.26, segs=8, at=(0, 0, 15.88)))
+
+equator_trim = _eq_band
+  | add(_bunting)
+  | add(_top_cap)
+  | flat()
+  | unwrap()
+  | mat("festival_gold", color=(0.96, 0.72, 0.16), metallic=0.25, roughness=0.40)

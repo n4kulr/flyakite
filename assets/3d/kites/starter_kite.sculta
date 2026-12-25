@@ -1,0 +1,78 @@
+# Sunburst Patang — starter kite (flyakite), low-poly rework (< 250 tris)
+# Z-up in Sculta (1.0 = 1 stud): +Y = nose, -Y = tail, +Z = front sail face (toward camera).
+# KiteController imports with ImportRotation (90, 0, 0) => nose +Y, sail facing +Z.
+# Sail 4.4 wide x 4.6 tall around the spar crossing (0, 0.35). Pivot = spar crossing.
+# Nodes: `sail` (main panel, texture/recolour target), `bridle` (string attach, behind the
+# crossing), `tail` (Trail attach at the tail vertex), `glow_core` (centre jewel).
+# Each half of the sail tilts 6 deg back from the spine so the kite reads cambered at no
+# extra cost (no deform/bend subdivisions).
+
+def half(s, k) = [(0.0, 0.35 + k * 1.95), (s * k * 2.2, 0.35), (0.0, 0.35 - k * 2.65)]
+
+# 1. Main crimson sail: two cambered halves meeting (overlapping) on the spine.
+sail = extrude2d(half(1, 1.0), -0.02, 0.02) | rot(0, 6, 0)
+  | add(extrude2d(half(-1, 1.0), -0.02, 0.02) | rot(0, -6, 0))
+  | flat()
+  | unwrap()
+  | mat("sail", color=(0.84, 0.10, 0.20), roughness=0.45)
+
+# 2. Orange upper panel (classic two-tone patang split), one per half, on the front face.
+sail_upper = extrude2d([(0.0, 2.2), (1.95, 0.4), (1.1, 0.06), (0.0, -0.4)], 0.02, 0.05) | rot(0, 6, 0)
+  | add(extrude2d([(0.0, 2.2), (0.0, -0.4), (-1.1, 0.06), (-1.95, 0.4)], 0.02, 0.05) | rot(0, -6, 0))
+  | flat()
+  | unwrap()
+  | mat("sail_upper", color=(1.0, 0.52, 0.10), roughness=0.42)
+
+# 3. Gold bamboo rim: hollow diamond frame per half (outer 1.0, inner 0.9).
+_rimh = extrude2d([(0.0, 2.3), (2.2, 0.35), (0.0, -2.3), (0.0, -2.04), (1.98, 0.35), (0.0, 2.1)], -0.04, 0.06)
+gold_rim = _rimh | rot(0, 6, 0)
+  | add(extrude2d([(0.0, 2.3), (0.0, 2.1), (-1.98, 0.35), (0.0, -2.04), (0.0, -2.3), (-2.2, 0.35)], -0.04, 0.06) | rot(0, -6, 0))
+  | flat()
+  | unwrap()
+  | mat("gold_rim", color=(1.0, 0.76, 0.20), metallic=0.8, roughness=0.25)
+
+# 4. Six-ray golden sunburst on the front face around the crossing.
+def ray(i) = ((0.52 + 0.3 * cos(pi * i)) * cos(2 * pi * i / 12 + pi / 2), 0.35 + (0.52 + 0.3 * cos(pi * i)) * sin(2 * pi * i / 12 + pi / 2))
+sunburst = extrude2d([ray(i) for i in range(12)], -0.04, 0.09)
+  | flat()
+  | unwrap()
+  | mat("sunburst", color=(1.0, 0.85, 0.30), metallic=0.8, roughness=0.2)
+
+# 5. Turquoise faceted jewel at the crossing.
+glow_core = cone(0.24, 0.0, 0.18, segs=4, z0=0.08) | rot(0, 0, 45) | move(0, 0.35, 0)
+  | flat()
+  | unwrap()
+  | mat("glow_core", color=(0.20, 0.92, 0.90), emissive=(0.10, 0.82, 0.82), emissive_strength=1.6)
+
+# 6. Bamboo spine + V-cambered cross spar tucked cleanly behind the 6-deg sail halves.
+frame = box(0.08, 4.5, 0.07, at=(0.0, 0.0, -0.08))
+  | flat()
+  | unwrap()
+  | mat("frame", color=(0.80, 0.60, 0.32), roughness=0.7)
+
+# V-cambered cross spar matching the +-6 deg sail tilt (zero front-face clipping).
+spar = extrude2d([(0.0, -0.09), (2.05, -0.305), (2.05, -0.365), (0.0, -0.15), (-2.05, -0.365), (-2.05, -0.305)], -0.035, 0.035)
+  | rot(90, 0, 0)
+  | move(0.0, 0.35, 0.0)
+  | flat()
+  | unwrap()
+  | mat("frame", color=(0.80, 0.60, 0.32), roughness=0.7)
+
+# 7. Turquoise wingtip pennants and a forked tail crest (simple triangles).
+pennants = extrude2d([(2.05, 0.55), (3.0, 0.62), (2.05, 0.12)], -0.03, 0.02) | move(0, 0, -0.22)
+  | add(extrude2d([(-2.05, 0.55), (-2.05, 0.12), (-3.0, 0.62)], -0.03, 0.02) | move(0, 0, -0.22))
+  | add(extrude2d([(0.0, -2.1), (0.5, -2.95), (0.0, -2.7), (-0.5, -2.95)], -0.03, 0.02))
+  | flat()
+  | unwrap()
+  | mat("pennants", color=(0.10, 0.76, 0.82), roughness=0.38)
+
+# 8. Attach helpers (seated cleanly behind the frame/tail so they never poke through the front).
+bridle = cone(0.11, 0.0, 0.15, segs=3, z0=-0.27) | move(0, 0.35, 0)
+  | flat()
+  | unwrap()
+  | mat("bridle", color=(0.80, 0.60, 0.32), roughness=0.7)
+
+tail = cone(0.09, 0.0, 0.08, segs=3, z0=-0.11) | move(0, -2.68, 0)
+  | flat()
+  | unwrap()
+  | mat("tail", color=(0.10, 0.76, 0.82), roughness=0.38)

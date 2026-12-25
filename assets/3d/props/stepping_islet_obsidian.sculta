@@ -1,0 +1,60 @@
+# Stepping Islet (Obsidian) — floating rock along the Storm / Aurora climb (flyakite)
+# Z-up, 1.0 = 1 stud. Pivot = top centre (walkable surface z = 0), ~22 studs wide, ~17 deep.
+# Jagged stepped dark basalt tiers + angled hexagonal obsidian crystal cluster + emissive glow_crystal core/vein.
+# Code may tint `shards` violet for Aurora.
+
+N = 8
+
+def wob(i, ph) = 1.0 + 0.08 * sin(3 * 2 * pi * i / N + ph) + 0.04 * cos(5 * 2 * pi * i / N)
+def ring(r, ph) = [(r * wob(i, ph) * cos(2 * pi * i / N), r * wob(i, ph) * sin(2 * pi * i / N)) for i in range(N)]
+
+# True 6-sided hexagonal prism + 6-sided pyramid tip crystal (30 tris each, zero booleans!).
+def hex_crys(r, hs, ht) = revolve([(0, -0.4), (r, -0.4), (r, hs), (0.04, hs + ht), (0, hs + ht)], segs=6)
+
+# 1. Dark volcanic basalt angular cap (~22 wide, walkable top at z = 0.0).
+cap = loft([(-1.2, ring(11.4, 0.4)), (0.0, ring(10.8, 0.4))], segs=N)
+  | flat()
+  | unwrap()
+  | mat("cap_basalt", color=(0.20, 0.20, 0.28), roughness=0.88)
+
+# 2. Jagged stepped dark basalt/slate tiers with angular overhangs (NO smooth cone!).
+rock_basalt = loft([
+    (-8.8, ring(7.4, 1.6)),
+    (-7.8, ring(9.6, 1.6)),
+    (-1.0, ring(11.1, 0.4))
+  ], segs=8)
+  | add(cone(2.6, 0.5, 8.2, segs=5) | rot(180, 14, 25) | move(7.4, 4.2, -5.2))
+  | add(cone(2.4, 0.5, 7.6, segs=5) | rot(180, -14, -155) | move(-7.4, -3.8, -5.0))
+  | flat()
+  | unwrap()
+  | mat("basalt_mid", color=(0.24, 0.24, 0.34), roughness=0.92)
+
+rock_slate = loft([
+    (-16.8, ring(0.9, 2.2)),
+    (-12.2, ring(4.4, 0.8)),
+    (-11.2, ring(6.6, 0.8)),
+    (-8.2, ring(7.8, 1.6))
+  ], segs=6)
+  | flat()
+  | unwrap()
+  | mat("basalt_dark", color=(0.16, 0.16, 0.24), roughness=0.94)
+
+# 3. Angled hexagonal obsidian crystal cluster (kept as `shards` for Aurora violet tint compatibility!).
+shards = (hex_crys(1.25, 4.6, 2.2) | rot(-10, -14, 12) | move(-5.2, 3.6, -0.2))
+  | add(hex_crys(0.88, 3.0, 1.5) | rot(-14, -22, 35) | move(-6.8, 1.4, -0.2))
+  | add(hex_crys(0.95, 3.4, 1.6) | rot(-16, -6, -18) | move(-3.4, 5.2, -0.2))
+  | add(hex_crys(0.80, 2.4, 1.3) | rot(12, 16, 20) | move(5.6, -3.8, -0.2))
+  | flat()
+  | unwrap()
+  | mat("shards", color=(0.30, 0.24, 0.46), metallic=0.35, roughness=0.18)
+
+# 4. Emissive glowing cyan crystal core & basalt underside veins so the islet pops in dark Storm/Aurora skies!
+def vein_shard(r, h) = revolve([(0, -0.5 * h), (r, -0.15 * h), (0.8 * r, 0.22 * h), (0, 0.5 * h)], segs=4)
+
+glow_crystal = (hex_crys(0.72, 2.8, 1.5) | rot(-6, -10, 45) | move(-4.6, 2.4, -0.2))
+  | add(vein_shard(1.05, 6.6) | rot(26, 30, 15) | move(7.8, -4.4, -6.8))
+  | add(vein_shard(1.05, 6.6) | rot(-26, -30, -15) | move(-7.8, 4.0, -7.0))
+  | add(vein_shard(0.95, 5.6) | rot(22, -26, 30) | move(2.4, 5.4, -11.4))
+  | flat()
+  | unwrap()
+  | mat("glow_crystal", color=(0.34, 0.96, 1.0), emissive=(0.28, 0.94, 1.0), emissive_strength=2.3)

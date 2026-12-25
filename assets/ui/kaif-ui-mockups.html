@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>flyakite — Kaif UI Mockup &amp; Handoff Spec</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground, #f4f6fb);
+  }
+  .sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  }
+  .intro-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card, #181c28);
+    border: 1px solid var(--border, rgba(255,255,255,0.12));
+    border-radius: var(--radius, 12px);
+    padding: 14px 16px;
+  }
+  .intro-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .intro-sub {
+    font-size: 12px;
+    color: var(--muted-foreground, #9aa4bc);
+    margin-top: 2px;
+  }
+  .token-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tok {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-family: var(--font-mono, monospace);
+    background: var(--secondary, rgba(255,255,255,0.06));
+    border: 1px solid var(--border, rgba(255,255,255,0.12));
+    border-radius: 999px;
+    padding: 3px 9px;
+  }
+  .sw {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid #131826;
+    display: inline-block;
+  }
+
+  /* Interactive Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tab-btn {
+    appearance: none;
+    border: 1px solid var(--border, rgba(255,255,255,0.14));
+    background: var(--card, #181c28);
+    color: var(--muted-foreground, #9aa4bc);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .tab-btn.active {
+    background: var(--primary, #f5a623);
+    color: #131826;
+    border-color: transparent;
+  }
+
+  /* Screen Card Container */
+  .screen-block {
+    background: var(--card, #181c28);
+    border: 1px solid var(--border, rgba(255,255,255,0.12));
+    border-radius: var(--radius, 12px);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .screen-block.hidden { display: none; }
+  .screen-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .screen-name {
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .screen-meta {
+    font-size: 11px;
+    font-family: var(--font-mono, monospace);
+    color: var(--muted-foreground, #9aa4bc);
+  }
+
+  /* Handcrafted Roblox Mockup Viewport (16:9 landscape phone / desktop) */
+  .rbx-viewport {
+    position: relative;
+    width: 100%;
+    height: 356px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2.5px solid #111626;
+    font-family: "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif;
+    user-select: none;
+  }
+  .bg-harbor {
+    background: linear-gradient(180deg, #ffba7a 0%, #f6a183 30%, #7cd5e0 54%, #269fb0 66%, #6ec567 66%, #4aa152 100%);
+  }
+  .bg-sky {
+    background: linear-gradient(180deg, #27418c 0%, #4e8fe0 40%, #9ad8ff 72%, #ffd7a6 100%);
+  }
+  .bg-storm {
+    background: linear-gradient(180deg, #1b1c3a 0%, #3a3269 48%, #59448d 82%, #29274c 100%);
+  }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 14, 26, 0.56);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  /* Chunky Tactile Roblox UI Pieces (Cartoon/Wood/Parchment/Coastal — NOT flat AI glass) */
+  .r-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 12px;
+    border: 2.5px solid #161b2c;
+    box-shadow: 0 3px 0 #161b2c, inset 0 2px 0 rgba(255,255,255,0.35);
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1.5px 0 #161b2c, 1px 0 0 #161b2c, -1px 0 0 #161b2c;
+    letter-spacing: 0.02em;
+  }
+  .p-green { background: linear-gradient(180deg, #43e07b, #1ca858); }
+  .p-gold { background: linear-gradient(180deg, #ffe066, #eb981c); }
+  .p-wood { background: linear-gradient(180deg, #b87e4d, #7c4d2b); }
+  .p-navy { background: linear-gradient(180deg, #3c4d7a, #212b4a); }
+  .p-cyan { background: linear-gradient(180deg, #5ce0ff, #1f9bd6); }
+  .p-orange { background: linear-gradient(180deg, #ffa048, #e85520); }
+  .p-purple { background: linear-gradient(180deg, #b574ff, #7738d6); }
+  .p-red { background: linear-gradient(180deg, #ff6b6b, #cf2c36); }
+  .p-parchment {
+    background: linear-gradient(180deg, #fff6e0, #f0dfb8);
+    color: #2c1e14;
+    text-shadow: none;
+  }
+
+  .r-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 11px;
+    border: 2.5px solid #161b2c;
+    box-shadow: 0 4px 0 #161b2c, inset 0 2px 0 rgba(255,255,255,0.38);
+    font-weight: 900;
+    font-size: 12px;
+    color: #fff;
+    text-shadow: 0 1.5px 0 #161b2c;
+    letter-spacing: 0.03em;
+  }
+  .rail {
+    position: absolute;
+    left: 12px;
+    top: 78px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 112px;
+  }
+  .top-left {
+    position: absolute;
+    left: 12px;
+    top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .top-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .top-right {
+    position: absolute;
+    right: 12px;
+    top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sq-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 2.5px solid #161b2c;
+    box-shadow: 0 3px 0 #161b2c, inset 0 2px 0 rgba(255,255,255,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1.5px 0 #161b2c;
+  }
+
+  /* Decorative world silhouettes inside viewport */
+  .island-deco {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .prompt-chip {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    background: #1b2236;
+    border: 2.5px solid #ffd24d;
+    border-radius: 12px;
+    padding: 7px 14px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+  }
+  .keycap {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: #ffd24d;
+    color: #161b2c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 13px;
+    box-shadow: 0 2px 0 #b87a0c;
+  }
+
+  /* Flight altitude bar */
+  .alt-bar {
+    position: absolute;
+    right: 14px;
+    top: 64px;
+    bottom: 84px;
+    width: 18px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #ff6cd6 0%, #8e5cff 28%, #54d4ff 56%, #42db84 82%, #ffb042 100%);
+    border: 2.5px solid #161b2c;
+    box-shadow: 0 3px 0 #161b2c;
+  }
+  .alt-dot {
+    position: absolute;
+    left: -5px;
+    width: 24px;
+    height: 10px;
+    border-radius: 6px;
+    background: #fff;
+    border: 2px solid #161b2c;
+    top: 42%;
+  }
+  .alt-callout {
+    position: absolute;
+    right: 38px;
+    top: 38%;
+    background: #212b4a;
+    border: 2px solid #54d4ff;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 3px 7px;
+    border-radius: 7px;
+    white-space: nowrap;
+  }
+
+  /* Carry tray & dock */
+  .flight-dock {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .carry-tray {
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    background: rgba(24, 32, 58, 0.88);
+    border: 2.5px solid #161b2c;
+    border-radius: 13px;
+    box-shadow: 0 3px 0 #161b2c;
+  }
+  .pet-slot {
+    width: 44px;
+    height: 44px;
+    border-radius: 9px;
+    border: 2px solid #161b2c;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1px 0 #161b2c;
+  }
+  .pet-slot.empty {
+    background: rgba(14, 18, 34, 0.55);
+    border-style: dashed;
+    border-color: rgba(255,255,255,0.28);
+    color: rgba(255,255,255,0.35);
+    text-shadow: none;
+  }
+
+  /* Modal Window */
+  .modal-win {
+    width: 540px;
+    max-width: 100%;
+    background: linear-gradient(180deg, #fff6e2 0%, #f1e1be 100%);
+    border: 3px solid #161b2c;
+    border-radius: 16px;
+    box-shadow: 0 6px 0 #161b2c;
+    overflow: hidden;
+    color: #241911;
+  }
+  .modal-hdr {
+    background: linear-gradient(180deg, #b87b48, #8a542b);
+    border-bottom: 3px solid #161b2c;
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #fff;
+    font-weight: 900;
+    font-size: 14px;
+    text-shadow: 0 1.5px 0 #161b2c;
+  }
+  .modal-body {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .upg-row {
+    background: #fffdf7;
+    border: 2px solid #d4bfa0;
+    border-radius: 10px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .upg-name { font-size: 12px; font-weight: 900; color: #241911; }
+  .upg-desc { font-size: 10.5px; color: #6b5642; font-weight: 700; }
+
+  /* Reveal Cards */
+  .reveal-grid {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+  }
+  .rev-card {
+    width: 128px;
+    border-radius: 13px;
+    border: 3px solid #161b2c;
+    box-shadow: 0 5px 0 #161b2c;
+    padding: 10px 8px;
+    text-align: center;
+    color: #fff;
+    text-shadow: 0 1.5px 0 #161b2c;
+  }
+  .rev-badge {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(16,20,34,0.45);
+    margin-bottom: 5px;
+  }
+  .rev-icon {
+    width: 52px;
+    height: 52px;
+    margin: 4px auto 6px;
+    border-radius: 50%;
+    border: 2.5px solid #161b2c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    background: rgba(255,255,255,0.28);
+  }
+
+  /* Pech Duel Bar */
+  .pech-bar {
+    position: relative;
+    width: 390px;
+    height: 26px;
+    border-radius: 13px;
+    border: 3px solid #161b2c;
+    background: linear-gradient(90deg, #ff5454 0%, #ff5454 24%, #42e07c 24%, #42e07c 68%, #ff9b36 68%, #ff9b36 82%, #ff3b4e 82%, #ff3b4e 100%);
+    box-shadow: 0 4px 0 #161b2c;
+  }
+  .pech-needle {
+    position: absolute;
+    left: 72%;
+    top: -6px;
+    width: 8px;
+    height: 32px;
+    background: #fff;
+    border: 2.5px solid #161b2c;
+    border-radius: 4px;
+  }
+  .pech-thumbs {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .thumb-big {
+    width: 92px;
+    height: 92px;
+    border-radius: 22px;
+    border: 3px solid #161b2c;
+    box-shadow: 0 5px 0 #161b2c, inset 0 3px 0 rgba(255,255,255,0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 2px 0 #161b2c;
+    font-size: 16px;
+  }
+
+  /* Spec Notes Footer */
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 8px;
+  }
+  .note {
+    background: var(--secondary, rgba(255,255,255,0.05));
+    border: 1px solid var(--border, rgba(255,255,255,0.1));
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .note b {
+    display: block;
+    font-size: 11px;
+    margin-bottom: 2px;
+    color: var(--foreground, #fff);
+  }
+  .note span {
+    color: var(--muted-foreground, #9aa4bc);
+  }
+  .checklist-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+  .checklist-tbl th, .checklist-tbl td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border, rgba(255,255,255,0.1));
+  }
+  .checklist-tbl th {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground, #9aa4bc);
+  }
+  code {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    background: rgba(255,255,255,0.08);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="intro-bar">
+    <div>
+      <div class="intro-title">flyakite — UI Art &amp; Screen Handoff for Kaif</div>
+      <div class="intro-sub">Fisch Coastal Timber &amp; Parchment × Steal a Brainrot Tactile Pop · Aligned to <code>docs/UI-CONTRACT.md</code></div>
+    </div>
+    <div class="token-row">
+      <span class="tok"><span class="sw" style="background:#ffe066"></span>Gold #FFE066</span>
+      <span class="tok"><span class="sw" style="background:#b87e4d"></span>Harbor Wood #B87E4D</span>
+      <span class="tok"><span class="sw" style="background:#fff6e0"></span>Parchment #FFF6E0</span>
+      <span class="tok"><span class="sw" style="background:#43e07b"></span>Cash #43E07B</span>
+      <span class="tok">Font: Cartoon + BuilderSansBold</span>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="lobby">1. Lobby HUD</button>
+    <button class="tab-btn" data-tab="flight">2. Flight HUD</button>
+    <button class="tab-btn" data-tab="upgrades">3. Upgrades &amp; Kites</button>
+    <button class="tab-btn" data-tab="reveal">4. Reveal &amp; Pen Vault</button>
+    <button class="tab-btn" data-tab="pech">5. Pech Duel</button>
+    <button class="tab-btn" data-tab="bestiary">6. Bestiary &amp; Checklist</button>
+    <button class="tab-btn" data-tab="all">View All</button>
+  </div>
+
+  <!-- SCREEN 1: LOBBY HUD -->
+  <div class="screen-block" data-screen="lobby">
+    <div class="screen-head">
+      <div class="screen-name">1. Lobby HUD (On-Foot Circular Sky Harbor + Training + Free-Roam Pens)</div>
+      <div class="screen-meta">ScreenGui: HUD · DisplayOrder: 10 · CoreUISafeInsets</div>
+    </div>
+    <div class="rbx-viewport bg-harbor">
+      <svg class="island-deco" viewBox="0 0 728 356" preserveAspectRatio="none">
+        <!-- Far 360 mountain silhouettes -->
+        <polygon points="0,192 78,124 166,192" fill="#8b7ca8" opacity="0.72"/>
+        <polygon points="120,192 225,108 320,192" fill="#776898" opacity="0.65"/>
+        <polygon points="410,192 520,112 628,192" fill="#7f70a0" opacity="0.68"/>
+        <polygon points="560,192 662,130 728,192" fill="#8f80ad" opacity="0.72"/>
+        <!-- Circular island deck hint -->
+        <ellipse cx="364" cy="285" rx="260" ry="72" fill="#e6cf98"/>
+        <ellipse cx="364" cy="276" rx="236" ry="62" fill="#67c261"/>
+        <ellipse cx="364" cy="274" rx="84" ry="26" fill="#c7955d" stroke="#161b2c" stroke-width="2.5"/>
+        <!-- Bunting line -->
+        <path d="M 190 198 Q 364 226 538 198" fill="none" stroke="#2c1e14" stroke-width="2"/>
+      </svg>
+
+      <div class="top-left" style="flex-direction:column;align-items:flex-start;gap:5px;">
+        <div class="r-pill p-green" style="font-size:14px;padding:4px 11px;">$1,420 <span style="font-size:10.5px;opacity:0.92;">+$48/s</span></div>
+        <div class="r-pill p-cyan" style="font-size:10.5px;padding:3px 9px;">WIND PWR 14</div>
+      </div>
+
+      <div class="top-center">
+        <div class="r-pill p-wood" style="font-size:12px;">SKY HARBOR · STRING LV 3</div>
+        <div class="r-pill p-navy" style="font-size:10px;padding:3px 9px;">Next: 180m to BREEZE MEADOW · Golden Hour in 4:10</div>
+      </div>
+
+      <div class="top-right">
+        <div class="sq-btn p-gold" title="Streak">7d</div>
+        <div class="sq-btn p-wood" title="Group">★</div>
+        <div class="sq-btn p-navy" title="Settings">⚙</div>
+      </div>
+
+      <div class="rail">
+        <div class="r-btn p-gold">UPGRADES</div>
+        <div class="r-btn p-cyan">SHOP</div>
+        <div class="r-btn p-purple">INDEX 8/60</div>
+        <div class="r-btn p-orange" style="font-size:10.5px;">STARTER 23:41</div>
+      </div>
+
+      <div class="prompt-chip">
+        <span class="keycap">E</span>
+        <span>Fly Kite · Sky Harbor Compass Pad</span>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="note"><b>Left Rail (Max 4 Buttons)</b><span><code>UpgradesBtn</code> (replaces old world stalls), <code>ShopBtn</code>, <code>BestiaryBtn</code>, conditional <code>StarterPackBtn</code>. Keep clear of mobile thumbstick.</span></div>
+      <div class="note"><b>Wood &amp; Coastal Style</b><span>Use warm timber headers, crisp dark ink outlines (<code>#161B2C</code>), and chunky 3–4px bottom lips — zero generic neon-dark SaaS cards.</span></div>
+      <div class="note"><b>World Island Variant</b><span>When teleported to Breeze / Cloud / Storm / Aurora decks, show a compact <code>LOBBY</code> return button top-right.</span></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: FLIGHT HUD -->
+  <div class="screen-block hidden" data-screen="flight">
+    <div class="screen-head">
+      <div class="screen-name">2. Active Kite Flight HUD (0m → 8,000m + Cel Carry Tray + Mobile Controls)</div>
+      <div class="screen-meta">ScreenGui: HUD (Flight Mode) · DisplayOrder: 10</div>
+    </div>
+    <div class="rbx-viewport bg-sky">
+      <div class="top-left">
+        <div class="r-pill p-green" style="font-size:15px;">$1,420</div>
+      </div>
+
+      <div class="top-center">
+        <div class="r-pill p-navy" style="font-size:13px;">
+          <span style="width:11px;height:11px;border-radius:50%;background:#54d4ff;border:2px solid #161b2c;display:inline-block;"></span>
+          CLOUD SANCTUARY <span style="color:#ff7b6b;">• PVP</span>
+          <span style="background:#141a2e;color:#ffd24d;padding:2px 7px;border-radius:8px;margin-left:4px;">1,640m</span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div class="r-btn p-red" style="font-size:11px;padding:6px 10px;">LAND [Q]</div>
+      </div>
+
+      <div class="alt-bar"><div class="alt-dot"></div></div>
+      <div class="alt-callout">STORM 2,850m · 1,210m UP!</div>
+
+      <!-- Mobile left SteerZone callout -->
+      <div style="position:absolute;left:14px;bottom:14px;width:96px;height:68px;border:2px dashed rgba(255,255,255,0.55);border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:900;background:rgba(16,22,40,0.32);">◀ STEER ▶<br/>(Touch Only)</div>
+
+      <div class="flight-dock">
+        <div class="carry-tray">
+          <div class="pet-slot p-gold"><span>PIGEON</span><span>$75</span></div>
+          <div class="pet-slot p-cyan"><span>SHEEP</span><span>$700</span></div>
+          <div class="pet-slot p-purple"><span>WHALE</span><span>$1.8K</span></div>
+          <div class="pet-slot empty">EMPTY</div>
+        </div>
+        <div class="r-btn p-gold" style="padding:13px 18px;font-size:14px;">REEL IN · $2.6K</div>
+      </div>
+
+      <!-- Mobile right HoldClimbBtn callout -->
+      <div style="position:absolute;right:14px;bottom:14px;width:72px;height:72px;border-radius:50%;border:2.5px dashed rgba(255,255,255,0.65);background:rgba(255,176,56,0.45);display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:10px;font-weight:900;">HOLD UP<br/>(Touch)</div>
+    </div>
+    <div class="notes">
+      <div class="note"><b>Altitude Tracker</b><span><code>AltitudeBar</code> spans 0m → 8,000m with biome gems (Harbor, Breeze, Cloud, Storm, Aurora) &amp; floating distance callout.</span></div>
+      <div class="note"><b>Touch Guardrails</b><span><code>SteerZone.Active = true</code>; <code>HoldClimbBtn</code> labeled literally <b>HOLD UP</b>; <code>ReelBtn</code> pulses fiery orange when full.</span></div>
+      <div class="note"><b>Clean Sky View</b><span>Left lobby rail hides automatically during flight so the kite, cel pets, and string stay unobstructed.</span></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: UPGRADES & KITES MODAL -->
+  <div class="screen-block hidden" data-screen="upgrades">
+    <div class="screen-head">
+      <div class="screen-name">3. Upgrades &amp; Kites Window (Replaces Starter-Area World Upgrade Stalls)</div>
+      <div class="screen-meta">ScreenGui: Upgrades · DisplayOrder: 30 · Enabled = false</div>
+    </div>
+    <div class="rbx-viewport bg-harbor">
+      <div class="scrim">
+        <div class="modal-win">
+          <div class="modal-hdr">
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="r-pill p-gold" style="font-size:11px;padding:3px 9px;">UPGRADES</span>
+              <span class="r-pill p-wood" style="font-size:11px;padding:3px 9px;opacity:0.85;">KITES</span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="r-pill p-green" style="font-size:11px;padding:3px 9px;">$1,420</span>
+              <span class="sq-btn p-red" style="width:26px;height:26px;font-size:12px;">✕</span>
+            </div>
+          </div>
+          <div class="modal-body">
+            <div class="upg-row">
+              <div><div class="upg-name">String Length · Lv 3</div><div class="upg-desc">Max 1,350m · 1.85x Climb &amp; Burst Speed · Unlocks Breeze</div></div>
+              <div class="r-btn p-green" style="padding:6px 12px;font-size:11.5px;">BUY $650</div>
+            </div>
+            <div class="upg-row">
+              <div><div class="upg-name">Carry Bag · Lv 2</div><div class="upg-desc">Hold 5 → 6 Pets per Kite Flight</div></div>
+              <div class="r-btn p-green" style="padding:6px 12px;font-size:11.5px;">BUY $450</div>
+            </div>
+            <div class="upg-row">
+              <div><div class="upg-name">Reel Speed · Lv 2</div><div class="upg-desc">+30% → +45% Faster Reel-In</div></div>
+              <div class="r-btn p-green" style="padding:6px 12px;font-size:11.5px;">BUY $287</div>
+            </div>
+            <div class="upg-row">
+              <div><div class="upg-name">Pen Capacity · 4 / 8 Pets</div><div class="upg-desc">More Free-Roaming Pets Earning Cash in Your Yard</div></div>
+              <div class="r-btn p-gold" style="padding:6px 12px;font-size:11.5px;">BUY $250</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:2px;">
+              <div class="upg-row" style="flex:1;background:#fff4d4;border-color:#e8b343;">
+                <div><div class="upg-name" style="font-size:11px;">2x Cash Pass</div><div class="upg-desc" style="font-size:10px;">SkuId: PassCash2x</div></div>
+                <div class="r-btn p-gold" style="padding:5px 10px;font-size:11px;">...</div>
+              </div>
+              <div class="upg-row" style="flex:1;background:#e8f8ff;border-color:#5ec4e8;">
+                <div><div class="upg-name" style="font-size:11px;">2x String Growth</div><div class="upg-desc" style="font-size:10px;">SkuId: PassStringGrowth</div></div>
+                <div class="r-btn p-cyan" style="padding:5px 10px;font-size:11px;">...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="note"><b>Dynamic Prices Only</b><span>Footer Robux cards MUST initialize <code>PriceLabel.Text = "..."</code> with <code>SkuId</code> &amp; <code>Surface="UpgradesFooter"</code>.</span></div>
+      <div class="note"><b>Kites Tab</b><span><code>KitesPage/KiteGrid</code> equips Golden Patang, Festival Kite, Phoenix Kite, and Prestige Kites (Silk Patang / Lightning / Storm Sovereign).</span></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: REVEAL & PEN VAULT -->
+  <div class="screen-block hidden" data-screen="reveal">
+    <div class="screen-head">
+      <div class="screen-name">4. Catch Reveal Pop-Ins &amp; Free-Roam Pen Vault</div>
+      <div class="screen-meta">ScreenGuis: Reveal (22) &amp; PenVault (30)</div>
+    </div>
+    <div class="rbx-viewport bg-sky">
+      <div class="scrim" style="flex-direction:column;gap:14px;">
+        <div class="r-pill p-gold" style="font-size:15px;">REELED IN 3 PETS · SENT TO YOUR PEN!</div>
+        <div class="reveal-grid">
+          <div class="rev-card p-cyan">
+            <div class="rev-badge">NORMAL · 1.2x</div>
+            <div class="rev-icon">🐑</div>
+            <div style="font-size:12px;font-weight:900;">PUFF SHEEP</div>
+            <div style="font-size:11px;color:#d6ffdf;">+$162/s</div>
+          </div>
+          <div class="rev-card p-gold" style="transform:scale(1.08);">
+            <div class="rev-badge" style="background:#7a4300;">★ GOLD · 1.8x</div>
+            <div class="rev-icon">🐦</div>
+            <div style="font-size:12px;font-weight:900;">GOLD PIGEON</div>
+            <div style="font-size:11px;color:#fff6b8;">+$50/s · UPGRADE!</div>
+          </div>
+          <div class="rev-card p-purple">
+            <div class="rev-badge" style="background:#3e1378;">✦ RAINBOW · 2.1x</div>
+            <div class="rev-icon">🐉</div>
+            <div style="font-size:12px;font-weight:900;">STORM DRAGON</div>
+            <div style="font-size:11px;color:#ffe0ff;">+$36.9K/s</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="r-pill p-parchment" style="font-size:11.5px;">Offline Vault: <b>$2,840</b> (68% Full)</div>
+          <div class="r-btn p-green">CLAIM $2,840</div>
+          <div class="r-btn p-gold">2x CLAIM (...)</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="note"><b>2D Creature Icons Only</b><span>Use uploaded 2D <code>ImageLabel</code> renders from Sculta (never 12 live <code>ViewportFrame</code>s on mobile!).</span></div>
+      <div class="note"><b>Pen Overflow Tag</b><span>Show <code>UpgradeTag</code> (<code>UPGRADE! +$X/s</code>) when a stronger pet auto-replaces &amp; sells the weakest free-roamer.</span></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 5: PECH DUEL -->
+  <div class="screen-block hidden" data-screen="pech">
+    <div class="screen-head">
+      <div class="screen-name">5. Mid-Air Pech String-Cutting Duel HUD</div>
+      <div class="screen-meta">ScreenGuis: DuelScrim (15) + PechDuel (20) + FlashOverlay (25)</div>
+    </div>
+    <div class="rbx-viewport bg-storm">
+      <div class="top-center" style="top:18px;gap:8px;">
+        <div class="r-pill p-orange" style="font-size:16px;">⚔ PECH DUEL · 3.8s</div>
+        <div class="pech-bar"><div class="pech-needle"></div></div>
+        <div style="display:flex;width:390px;justify-content:space-between;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1.5px 0 #161b2c;">
+          <span style="color:#5ef29a;">YOU: 68% CUT</span>
+          <span style="color:#ffbe55;">⚡ TAP SLACK ON ORANGE SPARKS!</span>
+          <span style="color:#ff7474;">RIVAL: 41%</span>
+        </div>
+      </div>
+
+      <div class="pech-thumbs">
+        <div class="thumb-big p-cyan"><span>SLACK</span><span style="font-size:10px;opacity:0.9;">1.2s CD</span></div>
+        <div class="thumb-big p-orange"><span>PULL</span><span style="font-size:10px;opacity:0.9;">HOLD</span></div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="note"><b>≥80×80 px Thumb Buttons</b><span><code>SlackBtn</code> (bottom-left) &amp; <code>PullBtn</code> (bottom-right) MUST have <code>UISizeConstraint.MinSize >= (80, 80)</code>.</span></div>
+      <div class="note"><b>HUD Dimming</b><span><code>DuelScrim</code> (<code>ScreenInsets.None</code>) dims HUD; <code>LeftRail</code> &amp; top banners suppress during duel.</span></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 6: BESTIARY, SHOP & CHECKLIST -->
+  <div class="screen-block" data-screen="bestiary" data-always-show="true">
+    <div class="screen-head">
+      <div class="screen-name">6. Sky Bestiary (with Mandatory "Info" Odds), Shop &amp; Kaif Build Checklist</div>
+      <div class="screen-meta">ScreenGuis: Bestiary (30), Shop (30), Streak (30), Settings (30), ContextualOffer (35), Notifications (40)</div>
+    </div>
+    <table class="checklist-tbl">
+      <thead>
+        <tr><th>ScreenGui</th><th>DisplayOrder</th><th>Key Elements Kaif Must Build</th><th>Must-Have Rules</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>HUD</code></td><td>10</td><td>Cash/Rate, Wind Power pill, LeftRail (4 btns), AltitudeBar, CarryBar, HoldClimbBtn, ReelBtn, LandBtn</td><td><code>CoreUISafeInsets</code> · ≥44px taps · no scripts</td></tr>
+        <tr><td><code>DuelScrim</code> / <code>PechDuel</code></td><td>15 / 20</td><td>DimOverlay · TensionCutBar · SurgeZone · SlackBtn &amp; PullBtn</td><td>Buttons ≥80×80px · Scrim uses <code>ScreenInsets.None</code></td></tr>
+        <tr><td><code>Reveal</code> / <code>FlashOverlay</code></td><td>22 / 25</td><td>CardContainer + <code>Templates/RevealCardTemplate</code> · SkipTapZone</td><td>2D icons only · no dark overlay on Reveal</td></tr>
+        <tr><td><code>Upgrades</code></td><td>30</td><td>String/Carry/Reel/PenSlots rows · Prestige Kites · KitesGrid · 2 upsell footer cards</td><td>Replaces lobby stalls · <code>PriceLabel="..."</code></td></tr>
+        <tr><td><code>PenVault</code></td><td>30</td><td>Free-roam PenGrid roster · Offline VaultFillBar · Claim / 2xClaim / VIP btns</td><td>Templates inside <code>Templates/</code> (<code>Visible=false</code>)</td></tr>
+        <tr><td><code>Bestiary</code></td><td>30</td><td>5 World tabs · <code>n/60</code> counter · Silhouettes (<code>0,0,0</code> tint) · <b>"Info"</b> OddsPopup</td><td>Odds MUST sum to <code>100.00%</code> (PRI rule)</td></tr>
+        <tr><td><code>Shop</code> / <code>Streak</code> / <code>Settings</code></td><td>30</td><td>PassesGrid, ProductsGrid, Codes · 7-day grid · ReduceMotion/Haptics/Audio sliders</td><td>All start <code>Enabled=false</code> · zero nested CanvasGroup</td></tr>
+        <tr><td><code>ContextualOffer</code> / <code>Notifications</code></td><td>35 / 40</td><td>Non-blocking offer card w/ instant DismissBtn · ServerBannerFrame + Toasts</td><td>Run validator in <code>docs/UI-CONTRACT.md §4</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+<script>
+  const tabs = document.querySelectorAll('.tab-btn');
+  const blocks = document.querySelectorAll('.screen-block');
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabs.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.tab;
+      blocks.forEach(el => {
+        const keep = el.dataset.alwaysShow === 'true';
+        el.classList.toggle('hidden', target !== 'all' && el.dataset.screen !== target && !(keep && target !== 'bestiary'));
+      });
+    });
+  });
+</script>
+</body>
+</html>

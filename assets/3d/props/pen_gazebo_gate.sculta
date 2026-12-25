@@ -1,0 +1,130 @@
+# Pen Gazebo Gate — Cozy Pet Yard Entrance Gate (flyakite)
+# Coordinates: Z-up in Sculta (1.0 = 1 Roblox stud). ~10w x 3d x 8.5h studs, base at z=0.
+# Twin timber posts with stone footings, decorative overhead crossbeam with sloped shingled
+# roof eaves, signboard plaque, and twin warm glowing hanging lanterns.
+
+def chamfer_sq(h, c) = [
+  (-h + c, -h), (h - c, -h), (h, -h + c), (h, h - c),
+  (h - c, h), (-h + c, h), (-h, h - c), (-h, -h + c)
+]
+
+# 1. Twin stepped stone footings (x = +-4.10, z = 0.0 .. 1.35)
+_foot = extrude2d(chamfer_sq(0.88, 0.18), 0.0, 0.56)
+  | add(extrude2d(chamfer_sq(0.68, 0.14), 0.54, 1.35))
+stone_footings = (_foot | move(-4.10, 0, 0))
+  | add(_foot | move(4.10, 0, 0))
+  | flat()
+  | unwrap()
+  | mat("yard_stone", color=(0.72, 0.70, 0.66), metallic=0.0, roughness=0.88)
+
+# 2. Twin timber posts, decorative knee braces, low side fence returns & overhead crossbeams
+_post_L = box(0.82, 0.82, 5.55, z0=1.30, at=(-4.10, 0, 0))
+_post_R = box(0.82, 0.82, 5.55, z0=1.30, at=(4.10, 0, 0))
+_post_cap_L = box(1.04, 1.04, 0.24, z0=6.62, at=(-4.10, 0, 0))
+_post_cap_R = box(1.04, 1.04, 0.24, z0=6.62, at=(4.10, 0, 0))
+
+# Decorative knee braces framing the entrance archway
+_brace_L = box(1.30, 0.34, 0.32) | rot(0, -42, 0) | move(-3.48, 0, 5.66)
+_brace_R = box(1.30, 0.34, 0.32) | rot(0, 42, 0) | move(3.48, 0, 5.66)
+
+# Short outer fence wing rails to complete the 10w cozy yard silhouette
+_wing_L = box(0.88, 0.22, 0.24, z0=2.35, at=(-4.72, 0, 0))
+  | add(box(0.88, 0.22, 0.24, z0=1.25, at=(-4.72, 0, 0)))
+  | add(box(0.28, 0.28, 2.75, z0=0.0, at=(-5.04, 0, 0)))
+_wing_R = box(0.88, 0.22, 0.24, z0=2.35, at=(4.72, 0, 0))
+  | add(box(0.88, 0.22, 0.24, z0=1.25, at=(4.72, 0, 0)))
+  | add(box(0.28, 0.28, 2.75, z0=0.0, at=(5.04, 0, 0)))
+
+# Overhead double crossbeam with lattice struts
+_main_beam = box(9.75, 0.72, 0.62, z0=6.00)
+_upper_beam = box(9.20, 0.56, 0.38, z0=6.78)
+_lattice_one = box(0.26, 0.32, 0.36, z0=6.55)
+_lattice_pts = [(-2.7 + i * 1.35, 0, 0) for i in range(5)]
+
+gate_timber = _post_L
+  | add(_post_R)
+  | add(_post_cap_L)
+  | add(_post_cap_R)
+  | add(_brace_L)
+  | add(_brace_R)
+  | add(_wing_L)
+  | add(_wing_R)
+  | add(_main_beam)
+  | add(_upper_beam)
+  | add(_lattice_one, at=_lattice_pts)
+  | flat()
+  | unwrap()
+  | mat("gazebo_cedar", color=(0.56, 0.34, 0.18), metallic=0.0, roughness=0.76)
+
+# 3. Sloped shingled roof eaves (width 10.3, depth 3.2, pitched ^ gable ridge at z = 8.48)
+_slope_base_F = box(10.20, 2.02, 0.20) | rot(-36, 0, 0) | move(0, 0.80, 7.62)
+_slope_base_B = box(10.20, 2.02, 0.20) | rot(36, 0, 0) | move(0, -0.80, 7.62)
+_shingle_F1 = box(10.28, 0.78, 0.14) | rot(-36, 0, 0) | move(0, 1.24, 7.42)
+_shingle_F2 = box(10.24, 0.78, 0.14) | rot(-36, 0, 0) | move(0, 0.62, 7.88)
+_shingle_B1 = box(10.28, 0.78, 0.14) | rot(36, 0, 0) | move(0, -1.24, 7.42)
+_shingle_B2 = box(10.24, 0.78, 0.14) | rot(36, 0, 0) | move(0, -0.62, 7.88)
+
+# Gable infill triangles under roof ends
+_gable = extrude2d([(-1.42, 0.0), (1.42, 0.0), (0.0, 1.08)], -0.18, 0.18)
+  | rot(90, 0, 0)
+  | rot(0, 0, 90)
+  | move(0, 0, 7.06)
+
+roof_shingles = _slope_base_F
+  | add(_slope_base_B)
+  | add(_shingle_F1)
+  | add(_shingle_F2)
+  | add(_shingle_B1)
+  | add(_shingle_B2)
+  | flat()
+  | unwrap()
+  | mat("roof_shingle_teal", color=(0.24, 0.50, 0.54), metallic=0.0, roughness=0.72)
+
+roof_ridge_trim = box(10.45, 0.36, 0.34, z0=8.16)
+  | add(_gable | move(-4.62, 0, 0))
+  | add(_gable | move(4.62, 0, 0))
+  | flat()
+  | unwrap()
+  | mat("roof_trim_wood", color=(0.40, 0.24, 0.14), metallic=0.0, roughness=0.74)
+
+# 4. Hanging signboard plaque (z = 4.94 .. 6.00)
+_sign_frame = box(4.25, 0.26, 1.06, z0=4.94)
+_sign_hangers = box(0.14, 0.14, 0.32, z0=5.94, at=(-1.55, 0, 0))
+  | add(box(0.14, 0.14, 0.32, z0=5.94, at=(1.55, 0, 0)))
+signboard_frame = _sign_frame
+  | add(_sign_hangers)
+  | flat()
+  | unwrap()
+  | mat("sign_wood_dark", color=(0.38, 0.22, 0.12), metallic=0.0, roughness=0.74)
+
+signboard_face = box(3.85, 0.32, 0.78, z0=5.08)
+  | flat()
+  | unwrap()
+  | mat("sign_parchment", color=(0.94, 0.87, 0.72), metallic=0.0, roughness=0.80)
+
+# Sculpted gold kite-crest emblem centered on front & back of signboard
+_emblem = extrude2d([(0.0, 0.26), (0.20, 0.0), (0.0, -0.26), (-0.20, 0.0)], -0.20, 0.20)
+  | rot(90, 0, 0)
+  | move(0, 0, 5.47)
+signboard_emblem = _emblem
+  | flat()
+  | unwrap()
+  | mat("sign_gold", color=(0.92, 0.70, 0.22), metallic=0.82, roughness=0.28)
+
+# 5. Twin warm glowing hanging lanterns (x = +-2.80, z = 4.48 .. 6.06)
+_lan_hw = cyl(0.06, 0.44, segs=6, z0=5.62)
+  | add(cone(0.42, 0.10, 0.28, segs=6, z0=5.38))
+  | add(cyl(0.36, 0.10, segs=6, z0=4.68))
+  | add(cone(0.24, 0.04, 0.22, segs=6, z0=4.48) | rot(180, 0, 0) | move(0, 0, 9.18))
+lantern_frames = (_lan_hw | move(-2.80, 0, 0))
+  | add(_lan_hw | move(2.80, 0, 0))
+  | flat()
+  | unwrap()
+  | mat("lantern_iron", color=(0.24, 0.26, 0.30), metallic=0.75, roughness=0.38)
+
+_lan_bulb = cyl(0.27, 0.64, segs=6, z0=4.76)
+hanging_lanterns = (_lan_bulb | move(-2.80, 0, 0))
+  | add(_lan_bulb | move(2.80, 0, 0))
+  | flat()
+  | unwrap()
+  | mat("lantern_warm_glow", color=(1.0, 0.86, 0.48), emissive=(1.0, 0.74, 0.28), emissive_strength=2.8)

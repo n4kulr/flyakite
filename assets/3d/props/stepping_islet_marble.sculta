@@ -1,0 +1,52 @@
+# Stepping Islet (Marble) — floating rock along the Cloud Sanctuary climb (flyakite)
+# Z-up, 1.0 = 1 stud. Pivot = top centre (walkable surface z = 0), ~23 studs wide, ~16 deep.
+# Bright white stepped geometric marble cliff tiers + gold-trimmed marble deck + fluted broken column + cloud puff.
+
+# Stylized low-poly rounded cloud puff (36 tris via 5-point revolve, segs=6).
+def puff(r) = revolve([(0, -r), (0.78 * r, -0.64 * r), (1.0 * r, 0.0), (0.78 * r, 0.64 * r), (0, r)], segs=6)
+
+# 1. Bright white octagonal marble deck (~22 wide, walkable top at z = 0.0) + gold cornice trim.
+slab = cyl(11.0, 1.2, segs=8, z0=-1.2) | rot(0, 0, 22.5)
+  | flat()
+  | unwrap()
+  | mat("slab_marble", color=(0.97, 0.98, 1.0), roughness=0.42)
+
+trim = revolve([(0, -2.1), (10.8, -2.1), (11.7, -1.2), (11.4, -0.6), (0, -0.6)], segs=8) | rot(0, 0, 22.5)
+  | flat()
+  | unwrap()
+  | mat("trim_gold", color=(1.0, 0.82, 0.36), metallic=0.65, roughness=0.30)
+
+# 2. Bright luminous alabaster stepped geometric floating cliff tiers (echoing Cloud Island!).
+rock_white = (cyl(9.6, 3.6, segs=8, z0=-5.5))
+  | add(box(9.0, 8.2, 4.4) | rot(0, 0, 16) | move(1.6, 1.8, -7.2))
+  | add(box(5.4, 5.0, 4.6) | rot(0, 0, -18) | move(-1.2, -1.0, -12.6))
+  | flat()
+  | unwrap()
+  | mat("alabaster_white", color=(0.97, 0.98, 1.0), roughness=0.60)
+
+rock_pale = (box(8.4, 7.6, 4.6) | rot(0, 0, -22) | move(-1.8, -1.6, -7.6))
+  | add(box(6.2, 5.6, 4.8) | rot(0, 0, 28) | move(1.0, -0.8, -11.4))
+  | add(box(3.4, 3.4, 4.2) | rot(0, 0, 10) | move(0.0, 0.4, -14.8))
+  | flat()
+  | unwrap()
+  | mat("alabaster_pale", color=(0.88, 0.91, 0.98), roughness=0.68)
+
+# 3. Fluted broken marble column + fallen drum off to one flank (keeps centre landing pad clear!).
+column = (cyl(0.88, 4.6, segs=8, z0=0.35) | move(4.8, 3.6, 0))
+  | add(cyl(0.88, 3.0, segs=8) | rot(0, 90, 34) | move(3.0, 0.4, 0.88))
+  | flat()
+  | unwrap()
+  | mat("column_marble", color=(0.98, 0.98, 1.0), roughness=0.40)
+
+column_gold = box(2.3, 2.3, 0.45, z0=-0.05) | move(4.8, 3.6, 0)
+  | flat()
+  | unwrap()
+  | mat("column_gold", color=(1.0, 0.82, 0.36), metallic=0.65, roughness=0.30)
+
+# 4. Fluffy rounded multi-sphere cloud puff tucked underneath the alabaster rim!
+cloud = (puff(3.4) | scale(1.25, 1.15, 0.72) | move(-8.6, -5.2, -3.6))
+  | add(puff(2.6) | scale(1.2, 1.1, 0.75) | move(-5.2, -8.4, -4.0))
+  | add(puff(2.4) | scale(1.15, 1.1, 0.78) | move(-10.5, -1.6, -3.9))
+  | flat()
+  | unwrap()
+  | mat("cloud_puff", color=(0.99, 0.99, 1.0), roughness=0.95)

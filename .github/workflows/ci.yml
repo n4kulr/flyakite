@@ -32,4 +32,7 @@ jobs:
         run: |
           rojo sourcemap -o sourcemap.json
           curl -fsSL https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.70.1/scripts/globalTypes.d.luau -o /tmp/globalTypes.d.luau
-          luau-lsp analyze --definitions=/tmp/globalTypes.d.luau --sourcemap=sourcemap.json src
+          luau-lsp analyze --definitions=/tmp/globalTypes.d.luau --sourcemap=sourcemap.json --ignore="src/shared/Generated/**" --ignore="src/server/Generated/**" src
+
+      - name: Run unit tests (Lune)
+        run: lune run scripts/test.luau

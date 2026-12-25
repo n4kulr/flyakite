@@ -1,0 +1,30 @@
+# Footbridge — gently humped plank bridge from the lawn to the lighthouse headland (flyakite)
+# Z-up, 1.0 = 1 stud. Pivot = TOP centre of the deck at the START (lawn end); the bridge runs
+# 15 along +X, rises 1.4 at mid-span and ends 0.4 higher (headland top). Width 4.2.
+
+L = 15.0
+def bz(t) = 0.4 * t + 1.4 * sin(pi * t)
+
+_seg = box(3.2, 4.2, 0.45)
+deck = _seg | rot(0, -atan2(bz(0.2) - bz(0.0), 3.0) * 180 / pi, 0) | move(1.5, 0, bz(0.1) - 0.22)
+  | add(_seg | rot(0, -atan2(bz(0.4) - bz(0.2), 3.0) * 180 / pi, 0) | move(4.5, 0, bz(0.3) - 0.22))
+  | add(_seg | rot(0, -atan2(bz(0.6) - bz(0.4), 3.0) * 180 / pi, 0) | move(7.5, 0, bz(0.5) - 0.22))
+  | add(_seg | rot(0, -atan2(bz(0.8) - bz(0.6), 3.0) * 180 / pi, 0) | move(10.5, 0, bz(0.7) - 0.22))
+  | add(_seg | rot(0, -atan2(bz(1.0) - bz(0.8), 3.0) * 180 / pi, 0) | move(13.5, 0, bz(0.9) - 0.22))
+  | flat()
+  | unwrap()
+  | mat("bridge_plank", color=(0.85, 0.67, 0.45), roughness=0.8)
+
+posts = box(0.6, 0.6, 3.2, z0=-0.4, at=(0.3, -2.3, 0))
+  | add(box(0.6, 0.6, 3.2, z0=-0.4, at=(0.3, 2.3, 0)))
+  | add(box(0.6, 0.6, 3.2, z0=0.0, at=(14.7, -2.3, 0)))
+  | add(box(0.6, 0.6, 3.2, z0=0.0, at=(14.7, 2.3, 0)))
+  | flat()
+  | unwrap()
+  | mat("bridge_cedar", color=(0.47, 0.31, 0.20), roughness=0.8)
+
+rails = tube([(0.3 + 14.4 * i / 8, -2.3, 2.5 + bz(i / 8) * 0.8) for i in range(9)], r=0.12)
+  | add(tube([(0.3 + 14.4 * i / 8, 2.3, 2.5 + bz(i / 8) * 0.8) for i in range(9)], r=0.12))
+  | flat()
+  | unwrap()
+  | mat("rope", color=(0.35, 0.26, 0.17), roughness=0.9)

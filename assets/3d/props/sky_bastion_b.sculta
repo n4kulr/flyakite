@@ -1,0 +1,43 @@
+# SkyBastion_B — floating rock with a ruined stone arch and twin turrets (flyakite)
+# Z-up, 1.0 = 1 stud at native size: ~60 wide x ~55 tall. Pivot = TOP centre of the rock (z = 0).
+# Biome kit: code tints `rock` and `cap` per world palette. Arch frames the sky corridor.
+
+N = 9
+def wob(i, ph) = 1.0 + 0.12 * sin(3 * 2 * pi * i / N + ph) + 0.07 * sin(5 * 2 * pi * i / N + 2 * ph)
+def rg(r, ph, sx, sy, cx, cy) = [(cx + sx * r * wob(i, ph) * cos(2 * pi * i / N), cy + sy * r * wob(i, ph) * sin(2 * pi * i / N)) for i in range(N)]
+
+rock = loft([(0.5, rg(28, 2.2, 1.0, 0.7, 0, 0)), (-5.0, rg(25, 0.9, 1.0, 0.7, 0, 0)), (-14.0, rg(17, 2.6, 1.0, 0.7, -2, 0)), (-22.0, rg(8, 0.3, 1.0, 0.7, -3, 1)), (-28.0, rg(1.5, 1.2, 1.0, 1.0, -3, 1))], segs=9)
+  | flat()
+  | unwrap()
+  | mat("rock", color=(0.58, 0.50, 0.44), roughness=0.95)
+
+cap = loft([(-0.2, rg(28.7, 2.2, 1.0, 0.7, 0, 0)), (1.2, rg(27.6, 2.2, 1.0, 0.7, 0, 0))], segs=9)
+  | flat()
+  | unwrap()
+  | mat("cap", color=(0.45, 0.76, 0.40), roughness=0.95)
+
+# Ruined arch: two square piers and a half-round span (open toward +/-Y), one broken stub.
+arch = box(4.0, 4.0, 18.0, z0=1.0) | move(-9.0, 0, 0)
+  | add(box(4.0, 4.0, 18.0, z0=1.0) | move(9.0, 0, 0))
+  | add(arc_tube(center=(0.0, 0.0, 18.5), rx=9.0, rz=8.0, start=0, end=180, r=2.0, segs=10))
+  | add(box(3.0, 3.0, 6.0, z0=1.0) | move(18.0, 6.0, 0))
+  | flat()
+  | unwrap()
+  | mat("arch_stone", color=(0.86, 0.82, 0.74), roughness=0.85)
+
+turrets = cyl(3.2, 12.0, segs=8, z0=1.0) | move(-19.0, -5.0, 0)
+  | add(cyl(2.8, 9.0, segs=8, z0=1.0) | move(20.0, -6.0, 0))
+  | flat()
+  | unwrap()
+  | mat("arch_stone", color=(0.86, 0.82, 0.74), roughness=0.85)
+
+roofs = cone(3.8, 0.2, 6.0, segs=8, z0=13.0) | move(-19.0, -5.0, 0)
+  | add(cone(3.4, 0.2, 5.0, segs=8, z0=10.0) | move(20.0, -6.0, 0))
+  | flat()
+  | unwrap()
+  | mat("roof", color=(0.24, 0.50, 0.54), roughness=0.6)
+
+glow_keystone = box(2.4, 1.6, 2.4) | rot(0, 45, 0) | move(0.0, 1.6, 26.5)
+  | flat()
+  | unwrap()
+  | mat("glow_keystone", color=(0.40, 0.90, 1.0), emissive=(0.35, 0.85, 1.0), emissive_strength=2.0)

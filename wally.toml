@@ -6,8 +6,9 @@ realm = "shared"
 
 # Day 3 note: when uncommenting dependencies below, also:
 # 1. Run `wally install` and commit the generated `wally.lock`
-# 2. Add `Packages` (under ReplicatedStorage) and `ServerPackages` (under ServerScriptService) to `default.project.json`
-# 3. Add `wally install` to `.github/workflows/ci.yml`
+# 2. Add `wally-package-types` to `rokit.toml` and run it after `wally install` so strict `luau-lsp` sees package types (e.g. `ProfileStore.Profile<T>`)
+# 3. Add `Packages` (under ReplicatedStorage) and `ServerPackages` (under ServerScriptService) to `default.project.json`
+# 4. Add `wally install` + `wally-package-types` to `.github/workflows/ci.yml`
 
 [dependencies]
 # Promise = "evaera/promise@4"

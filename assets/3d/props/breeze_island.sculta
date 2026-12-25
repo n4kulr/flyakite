@@ -1,0 +1,190 @@
+# Breeze Island — World 2 (BREEZE MEADOW) floating launch island (flyakite)
+# Z-up, 1.0 = 1 stud. Pivot = deck-top centre (walkable deck surface at z = 0).
+# Sculta +Y = Roblox -Z (North / open launch lane x in [-10, +10]).
+# Sculta -Y = Roblox +Z (South / Return Portal bay at (0, -18), open rail gap x in [-12.9, +12.9]).
+# Required nodes: `launch_pad` (top z = 1.0, r = 4.0), `glow_pad`, `glow_lanterns`,
+#                 `rotor_L`, `rotor_R` (separate inst() rotors with origin at exact hub).
+
+N = 14
+R_RAIL = 25.8
+R_CHORD = R_RAIL * cos(15 * pi / 180)
+
+def wob(i, ph) = 1.0 + 0.03 * sin(3 * 2 * pi * i / N + ph) + 0.015 * cos(5 * 2 * pi * i / N - ph)
+def ring(r, ph) = [(r * wob(i, ph) * cos(2 * pi * i / N), r * wob(i, ph) * sin(2 * pi * i / N)) for i in range(N)]
+
+def crag(i, ph) = 1.0 + 0.085 * sin(3 * 2 * pi * i / N + ph) + 0.045 * cos(7 * 2 * pi * i / N + 2 * ph)
+def rring(r, ph) = [(r * crag(i, ph) * cos(2 * pi * i / N), r * crag(i, ph) * sin(2 * pi * i / N)) for i in range(N)]
+
+# Stylized low-poly rounded puff (48 tris each via 5-point revolve, segs=8).
+def puff(r) = revolve([(0, -r), (0.76 * r, -0.65 * r), (1.0 * r, 0.0), (0.76 * r, 0.65 * r), (0, r)], segs=8)
+
+# 1. Lush bright emerald grass deck (r ~ 29.5, min_r ~ 28.2) + warm stone cornice rim (r ~ 31.8).
+deck = loft([(-1.5, ring(30.0, 0.4)), (0.0, ring(29.5, 0.4))], segs=N)
+  | flat()
+  | unwrap()
+  | mat("deck_grass", color=(0.38, 0.84, 0.34), roughness=0.92)
+
+rim = loft([(-3.0, ring(30.5, 0.4)), (-1.7, ring(32.2, 0.4)), (-1.0, ring(31.6, 0.4))], segs=N)
+  | flat()
+  | unwrap()
+  | mat("rim_stone", color=(0.88, 0.74, 0.54), roughness=0.88)
+
+# 2. Warm sunlit terracotta stepped terraced cliff strata (inspired by Studio gorge_2_breeze.jpg).
+rock_upper = loft([(-9.4, rring(25.0, 1.2)), (-6.0, rring(27.8, 1.2)), (-2.6, ring(30.2, 0.4))], segs=10)
+  | add(box(13.0, 8.0, 6.4) | rot(0, 0, 20) | move(24.0, 10.0, -5.8))
+  | add(box(12.5, 7.5, 6.0) | rot(0, 0, -24) | move(-23.8, 11.5, -5.7))
+  | add(box(13.5, 7.8, 6.2) | rot(0, 0, 14) | move(-23.5, -13.0, -5.8))
+  | add(box(13.0, 7.6, 6.0) | rot(0, 0, -18) | move(23.2, -13.2, -5.7))
+  | flat()
+  | unwrap()
+  | mat("terracotta_light", color=(0.88, 0.60, 0.40), roughness=0.90)
+
+#    Lower stepped strata: single sharp-terraced multi-step loft + 2 chunky cantilevered shelf blocks.
+rock_lower = loft([
+    (-33.5, rring(1.8, 1.5)),
+    (-26.5, rring(7.8, 0.7)),
+    (-25.5, rring(11.6, 0.7)),
+    (-18.2, rring(14.2, 2.4)),
+    (-17.0, rring(19.6, 2.4)),
+    (-8.8, rring(22.6, 1.2))
+  ], segs=8)
+  | add(box(11.0, 7.0, 6.8) | rot(0, 0, 30) | move(16.8, -10.0, -13.4))
+  | add(box(10.5, 6.8, 6.6) | rot(0, 0, -26) | move(-17.0, 9.0, -13.2))
+  | flat()
+  | unwrap()
+  | mat("terracotta_deep", color=(0.76, 0.48, 0.32), roughness=0.92)
+
+# 3. Central marble Kite Launch Pad (top z = 1.0, r = 4.0) + emerald glow disc.
+launch_pad = revolve([(0, -0.1), (4.7, -0.1), (4.7, 0.42), (4.0, 0.42), (4.0, 1.0), (0, 1.0)], segs=12)
+  | flat()
+  | unwrap()
+  | mat("launch_pad", color=(0.95, 0.93, 0.88), roughness=0.4)
+
+glow_pad = cyl(3.0, 0.12, segs=12, z0=0.96)
+  | flat()
+  | unwrap()
+  | mat("glow_pad", color=(0.22, 0.90, 0.52), emissive=(0.22, 0.90, 0.52), emissive_strength=2.0)
+
+# 4. Collision-safe, zero-overhang segmented timber railings (East & West flanks only).
+#    Leaves North launch overlook (x in [-12.9, +12.9]) and South Return Portal bay (x in [-12.9, +12.9]) WIDE OPEN!
+def rail_seg(a_deg) = (
+  box(0.40, 12.6, 0.38, z0=1.85)
+  | add(box(0.28, 12.6, 0.25, z0=0.90))
+  | rot(0, 0, a_deg)
+  | move(R_CHORD * cos(a_deg * pi / 180), R_CHORD * sin(a_deg * pi / 180), 0)
+)
+
+rail_east = rail_seg(-45)
+  | add(rail_seg(-15))
+  | add(rail_seg(15))
+  | add(rail_seg(45))
+  | flat()
+  | unwrap()
+  | mat("rail_timber", color=(0.70, 0.46, 0.28), roughness=0.82)
+
+rail_west = rail_seg(135)
+  | add(rail_seg(165))
+  | add(rail_seg(195))
+  | add(rail_seg(225))
+  | flat()
+  | unwrap()
+  | mat("rail_timber", color=(0.70, 0.46, 0.28), roughness=0.82)
+
+# Corner gateway lantern posts dead-center on the 4 wing endpoints (angles +-60, +-120 on R_RAIL).
+def pt(r, deg) = (r * cos(deg * pi / 180), r * sin(deg * pi / 180), 0)
+
+_corner_post = box(0.75, 0.75, 5.1, z0=-0.2)
+  | add(box(1.55, 1.55, 0.32, z0=6.22))
+_mid_post = box(0.62, 0.62, 2.45, z0=-0.2)
+
+rail_posts = _corner_post | move(R_RAIL * cos(60 * pi / 180), R_RAIL * sin(60 * pi / 180), 0)
+  | add(_corner_post, at=[pt(R_RAIL, 120), pt(R_RAIL, 240), pt(R_RAIL, 300)])
+  | add(_mid_post, at=[pt(R_RAIL, -30), pt(R_RAIL, 0), pt(R_RAIL, 30), pt(R_RAIL, 150), pt(R_RAIL, 180), pt(R_RAIL, 210)])
+  | flat()
+  | unwrap()
+  | mat("rail_timber", color=(0.70, 0.46, 0.28), roughness=0.82)
+
+_lamp = box(1.15, 1.15, 1.32, z0=4.90)
+glow_lanterns = _lamp | move(R_RAIL * cos(60 * pi / 180), R_RAIL * sin(60 * pi / 180), 0)
+  | add(_lamp, at=[pt(R_RAIL, 120), pt(R_RAIL, 240), pt(R_RAIL, 300)])
+  | flat()
+  | unwrap()
+  | mat("glow_lanterns", color=(0.24, 0.94, 0.56), emissive=(0.24, 0.94, 0.56), emissive_strength=2.2)
+
+# 5. Two whitewashed meadow windmills flanking North-West & North-East (|x| = 16.4, clear of North lane & rails!).
+WM_X = 16.4
+WM_Y = 11.4
+WM_YAW = 20.0
+WM_RAD = WM_YAW * pi / 180
+
+_wm_tower = revolve([(0, -0.2), (2.75, -0.2), (2.75, 0.6), (2.40, 0.6), (1.30, 10.6), (0, 10.6)], segs=6)
+windmill_towers = (_wm_tower | rot(0, 0, WM_YAW) | move(-WM_X, WM_Y, 0))
+  | add(_wm_tower | rot(0, 0, -WM_YAW) | move(WM_X, WM_Y, 0))
+  | flat()
+  | unwrap()
+  | mat("windmill_tower", color=(0.98, 0.96, 0.90), roughness=0.82)
+
+_wm_cap = cone(1.90, 0.12, 3.0, segs=6, z0=10.3)
+windmill_caps = (_wm_cap | rot(0, 0, WM_YAW) | move(-WM_X, WM_Y, 0))
+  | add(_wm_cap | rot(0, 0, -WM_YAW) | move(WM_X, WM_Y, 0))
+  | flat()
+  | unwrap()
+  | mat("windmill_cap", color=(0.88, 0.25, 0.22), roughness=0.68)
+
+# Separate inst() rotors (`rotor_L`, `rotor_R`) with local origin at exact hub (0, 0, 0).
+# Two long crossed sail spars + hub box (3 boxes = clean, low-tri rotor!).
+_rotor = box(0.95, 1.85, 0.95) | move(0, 0.65, 0)
+  | add(box(1.05, 0.20, 10.4) | rot(0, 18, 0))
+  | add(box(1.05, 0.20, 10.4) | rot(0, 108, 0))
+  | flat()
+  | unwrap()
+  | mat("windmill_sails", color=(1.0, 0.93, 0.68), roughness=0.78)
+
+HUB_OFF = 1.95
+HUB_Z = 9.2
+inst(_rotor, at=(-WM_X + HUB_OFF * sin(WM_RAD), WM_Y - HUB_OFF * cos(WM_RAD), HUB_Z), rot=(0, 0, WM_YAW), name="rotor_L")
+inst(_rotor, at=(WM_X - HUB_OFF * sin(WM_RAD), WM_Y - HUB_OFF * cos(WM_RAD), HUB_Z), rot=(0, 0, -WM_YAW), name="rotor_R")
+
+# 6. Two chunky stylized multi-canopy trees staggered outward from the windmills (echoing gorge_2_breeze.jpg!).
+_trunk = cone(1.05, 0.55, 6.4, segs=6, z0=-0.3)
+tree_trunks = (_trunk | rot(4, -5, 0) | move(-19.2, -7.2, 0))
+  | add(_trunk | rot(-3, 5, 15) | move(19.2, -6.4, 0))
+  | flat()
+  | unwrap()
+  | mat("tree_bark", color=(0.56, 0.36, 0.22), roughness=0.92)
+
+canopy_gold = puff(3.5) | scale(1.12, 1.05, 0.86) | move(-19.4, -7.2, 7.2)
+  | add(puff(2.5) | scale(1.06, 1.0, 0.88) | move(-16.5, -5.2, 6.2))
+  | add(puff(2.2) | scale(1.0, 1.0, 0.90) | move(-19.6, -7.4, 10.2))
+  | flat()
+  | unwrap()
+  | mat("canopy_gold", color=(0.98, 0.78, 0.20), roughness=0.85)
+
+canopy_emerald = puff(3.4) | scale(1.12, 1.05, 0.86) | move(19.4, -6.4, 7.0)
+  | add(puff(2.4) | scale(1.06, 1.0, 0.88) | move(16.6, -8.4, 6.0))
+  | add(puff(2.1) | scale(1.0, 1.0, 0.90) | move(19.6, -6.2, 9.9))
+  | flat()
+  | unwrap()
+  | mat("canopy_emerald", color=(0.24, 0.80, 0.36), roughness=0.88)
+
+# 7. Draping green vines tucked flush against the sunlit terracotta rim & cliff ledges.
+vines = box(1.1, 1.0, 8.2) | move(29.8, -4.5, -5.0)
+  | add(box(0.85, 0.85, 5.4) | move(29.5, -2.8, -3.6))
+  | add(box(1.1, 1.0, 8.8) | move(-29.5, 3.0, -5.3))
+  | add(box(0.85, 0.85, 5.6) | move(-29.2, 4.8, -3.7))
+  | add(box(1.1, 1.0, 7.6) | move(-15.0, 25.5, -4.7))
+  | add(box(1.1, 1.0, 7.2) | move(14.5, -25.8, -4.5))
+  | flat()
+  | unwrap()
+  | mat("vines", color=(0.22, 0.70, 0.26), roughness=0.92)
+
+# 8. Translucent glowing cyan side waterfall pouring off the East-Northeast flank ledge.
+waterfall = (
+    box(2.2, 4.8, 31.2) | move(31.6, 0, -15.6)
+    | add(box(5.4, 4.6, 0.9) | move(29.0, 0, -0.35))
+    | add(box(3.4, 6.0, 2.4) | move(31.6, 0, -30.5))
+  )
+  | rot(0, 0, 14)
+  | flat()
+  | unwrap()
+  | mat("waterfall", color=(0.38, 0.95, 1.0), emissive=(0.26, 0.88, 1.0), emissive_strength=1.5, alpha=0.72, roughness=0.15)

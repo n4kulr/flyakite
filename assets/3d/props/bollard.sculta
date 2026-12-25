@@ -1,0 +1,15 @@
+# Bollard — carved stone mooring bollard for the Compass Plaza. Z-up, ~1.5 x 1.5 x 1.9,
+# base centre at origin. Octagonal shaft with a domed mushroom cap and a brass band.
+
+bollard = cyl(0.62, 0.3, segs=8, z0=0)
+  | add(cone(0.52, 0.44, 1.2, segs=8, z0=0.28))
+  | add(cone(0.44, 0.74, 0.22, segs=8, z0=1.46))
+  | add(cone(0.74, 0.3, 0.24, segs=8, z0=1.66))
+  | flat()
+  | unwrap()
+  | mat("bollard_stone", color=(0.81, 0.67, 0.50), roughness=0.9)
+
+band = pipe(0.52, 0.4, 0.16, segs=8, z0=1.1)
+  | flat()
+  | unwrap()
+  | mat("brass", color=(0.84, 0.64, 0.28), metallic=0.6, roughness=0.4)
